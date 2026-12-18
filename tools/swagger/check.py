@@ -40,6 +40,14 @@ class Run:
         assert http.get("/docs").raise_for_status().text.count("data-role=") == 4
         assert http.get("/_ui/swagger-ui-bundle.js").status_code == 200
         assert http.get("/_ui/swagger-ui.css").status_code == 200
+        if (ROOT / "REVISION").is_file():
+            index = http.get("/admin/").raise_for_status()
+            assert "/admin/assets/" in index.text
+            assert "script-src 'self' 'unsafe-inline'" not in index.headers["content-security-policy"]
+            for asset in (ROOT / "admin/assets").iterdir():
+                data = http.get("/admin/assets/" + asset.name).raise_for_status().content
+                assert data == asset.read_bytes()
+                assert all(value.encode() not in data for value in env.credentials.values())
         assert http.post("/_lab/session/admin").status_code == 403
         assert (
             http.post(
@@ -71,7 +79,18 @@ class Run:
         if error:
             raise AssertionError(f"{label}: {error.json_path} violates {error.validator}")
 
-    def call(self, op, role="admin", *, args=None, body=None, headers=None, raw=None, expect=None):
+    def call(
+        self,
+        op,
+        role="admin",
+        *,
+        args=None,
+        body=None,
+        headers=None,
+        raw=None,
+        expect=None,
+        response_headers=None,
+    ):
         path, method, spec = self.index[op]
         args = dict(args or {})
         headers = dict(headers or {})
@@ -104,6 +123,8 @@ class Run:
         if r.status_code != status:
             raise AssertionError(f"{op} / {role} returned {r.status_code}, expected {status}")
         response = spec["responses"][str(status)]
+        for name, expected in (response_headers or {}).items():
+            assert name in response["headers"] and r.headers.get(name) == expected, (op, name)
         result = None
         if "content" in response:
             assert r.headers.get("content-type", "").startswith("application/json"), op

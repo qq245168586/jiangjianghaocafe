@@ -27,7 +27,7 @@ ALLOWED_HEADERS = {
     "wechatpay-signature",
     "wechatpay-signature-type",
 }
-FORWARD = {"content-type", "content-disposition"}
+FORWARD = {"content-type", "content-disposition", "x-stock-version"}
 ROLE_LOGIN = {"buyer": "mini", "guest": "mini", "admin": "staff", "sales": "staff"}
 
 
@@ -81,6 +81,8 @@ def application(env):
     doc = schema()
     app.openapi = lambda: doc
     app.mount("/_ui", StaticFiles(directory=swagger_ui_path), name="offline-ui")
+    if (ROOT / "admin/index.html").is_file():
+        app.mount("/admin", StaticFiles(directory=ROOT / "admin", html=True), name="management")
     allowed = {f"{host}:{env.public_port}" for host in (LOOPBACK, "localhost")}
 
     @app.middleware("http")
@@ -103,6 +105,11 @@ def application(env):
                 "content-security-policy": "default-src 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'",
             }
         )
+        if request.url.path.startswith("/admin/"):
+            response.headers["content-security-policy"] = (
+                "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
+                "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; form-action 'self'"
+            )
         return response
 
     @app.get("/")

@@ -90,4 +90,53 @@ class LocalServiceTest {
             transport.close()
         }
     }
+
+    @Test fun liveCatalogReportsReadAndFulfillment() {
+        val origin = System.getenv("CAFE_TEST_API") ?: ""
+        assumeTrue(origin.matches(Regex("""http://127\.0\.0\.1:\d+""")))
+        runBlocking {
+            val transport = newTransport()
+            try {
+                val admin = StaffApi(origin, transport)
+                val seller = StaffApi(origin, transport)
+                admin.login("admin", System.getenv("CAFE_ADMIN_PASSWORD"))
+                val employee = seller.login("sales", System.getenv("CAFE_SALES_PASSWORD"))
+                val all = admin.load()
+                val mine = seller.load()
+                assertEquals(employee.id, mine.reports.single().salesId)
+                assertTrue(all.reports.size > mine.reports.size)
+                assertTrue(all.reports.sumOf { it.netFen } > 0)
+                val message = mine.messages.first()
+                seller.markRead(message.id)
+                assertTrue(seller.load().messages.single { it.id == message.id }.read)
+                assertFalse(admin.load().messages.single { it.orderId == message.orderId }.read)
+                val shipped = all.orders.first { it.status == OrderStatus.SHIPPED }
+                assertEquals(shipped.totalFen, admin.payment(shipped.id).paidFen)
+                assertEquals(shipped.trackingNo, admin.parcel(shipped.id).trackingNo)
+                val bean = all.catalog.first { it.visible && it.skus.isNotEmpty() }
+                val sku = bean.skus.first()
+                assertFailsWith<ApiException> { seller.ledger(sku.id) }.also { assertEquals(Errors.Forbidden, it.code) }
+                val revision = admin.ledger(sku.id).version
+                val request = InventoryChange(2, "Delivery", revision)
+                val key = "request-" + sku.id
+                admin.adjustStock(sku.id, request, key)
+                admin.adjustStock(sku.id, request, key)
+                val after = admin.ledger(sku.id)
+                assertEquals(revision + 1, after.version)
+                assertEquals(2, after.movements.first().quantityDelta)
+                assertEquals(sku.available + 2, admin.load().catalog.single { it.id == bean.id }.skus.first().available)
+                assertFailsWith<ApiException> { admin.adjustStock(sku.id, request, key + "-stale") }
+                admin.adjustStock(sku.id, InventoryChange(-2, "Return", after.version), key + "-undo")
+                admin.publish(bean.id, Publish(false, bean.bean.version))
+                assertFalse(seller.load().catalog.any { it.id == bean.id })
+                val hidden = admin.load().catalog.single { it.id == bean.id }
+                admin.publish(bean.id, Publish(true, hidden.bean.version))
+                assertTrue(seller.load().catalog.any { it.id == bean.id })
+                admin.signOut()
+                seller.signOut()
+            } finally {
+                transport.close()
+            }
+        }
+    }
 }

@@ -7,6 +7,6 @@ const transport: Transport = async ({ path, method, headers, body }) => {
     credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer',
     method, headers, body: JSON.stringify(body), signal: AbortSignal.timeout(TIMEOUT_MS),
   })
-  return { status: response.status, data: await response.json() }
+  return { status: response.status, headers: response.headers, data: await response.json() }
 }
 export const makeStaffClient = () => createStaffClient(transport)

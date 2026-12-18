@@ -4,21 +4,31 @@
 
 [四页品牌与三端设计](output/pdf/00-品牌与三端设计.pdf) · [粤语主视觉](output/姜姜好咖啡-粤语主视觉.png) · [可交互设计评审](output/姜姜好咖啡-设计评审.html#brand) · [标志与四款咖啡豆包装](output/品牌素材/)
 
-## 本地开发版 · 2026 年 12 月 18 日
+## iOS 与网页管理端测试版 · 2026 年 12 月 18 日
 
 **[交互契约与测试验收](output/姜姜好咖啡-交互与测试验收.html)** · [TDD 与隐私保护](docs/engineering/06-TDD与隐私保护.md) · [自动化结果](output/acceptance.json)
 
 **服务端已在隔离测试环境实现并验证 84 项 OpenAPI 操作**，包含健康检查及支付、退款两个签名回调。FastAPI 提供 Swagger UI 并将请求转发到 Go 服务。测试使用虚构账号、商品、订单和临时密钥，不会真实收付款。
+
+### 连接深圳测试机
+
+1. 在配置好 SSH 别名 `cafe` 的 Mac 上进入项目根目录，运行 `npm run tunnel` 并保留终端。若隧道已连接，直接进入下一步。
+2. 另开交互终端运行 `npm run accounts`，通过 SSH 查看老板 `admin` 和销售 `sales` 的测试口令。请勿转发或写入脚本。
+3. 打开 [管理网页](http://127.0.0.1:8000/admin/) 或启动 [iOS 模拟器 Debug 应用](apps/staff/iosApp/README.md)。二者共用测试机数据。老板可查看全团队，销售只看自己负责的业务。
+
+两个管理端都能查业绩、看豆单、管理客户与订单、同步消息。老板还能调整库存、上下架商品和登记发货。网页另支持商品与规格编辑、执照上传、邀请采购人和员工、导出报表、打印订单及配送设置。请只使用虚构资料。
+
+### 开发和回归
 
 按 [Swagger 启动与测试指南](tools/swagger/README.md) 准备环境，在项目根目录运行以下命令。
 
 | 用途 | 命令 | 验证范围 |
 |---|---|---|
 | 本机调试 | `npm run swagger` | 打开 [Swagger UI](http://127.0.0.1:8000/docs)，选择模拟身份后调用接口。 |
-| 访问服务器测试实例 | `npm run tunnel` | 通过 SSH 别名 `cafe` 建立隧道，打开同一地址。本机服务和隧道择一使用。 |
+| 访问服务器测试实例 | `npm run tunnel` | 通过 SSH 别名 `cafe` 建立隧道，打开[管理网页](http://127.0.0.1:8000/admin/)或 [Swagger UI](http://127.0.0.1:8000/docs)。本机服务和隧道择一使用。 |
 | 全量接口回归 | `npm run test:swagger` | 用独立数据逐项检查 84 个操作。 |
-| SDK 联调 | `npm run test:api` | [现有联调清单](tools/spec/sdk.json)中的 17 项，含健康检查。 |
-| 综合回归 | `npm run test:all` | 包含服务端测试以及小程序、网页和共享管理 App 的 48 项输入输出契约。 |
+| SDK 联调 | `npm run test:api` | [现有联调清单](tools/spec/sdk.json)中的 39 项，含健康检查。 |
+| 综合回归 | `npm run test:all` | 包含服务端测试以及小程序、网页和共享管理 App 的 79 项输入输出契约、157 个用例。 |
 
 客户端尚未覆盖全部服务端功能，实际可操作范围见[联调指南](docs/engineering/05-联调指南.md)。
 

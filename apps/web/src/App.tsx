@@ -1,11 +1,15 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { bindActions, project, View } from './views'
 import { CustomerDetail } from './components/CustomerDetail'
 import { CustomerForm } from './components/CustomerForm'
 import { OrderDetail } from './components/OrderDetail'
+import { Tool } from '@staff/model'
+import { OperationsContext, toolsFor } from './operations'
+import { Catalogue } from './components/Catalogue'
+import { Reports, Team, ShippingSettings } from './components/Management'
 import { Input } from '@staff/fields'
 import {
-  LayoutDashboard, ClipboardList, Building2, Bell, LogOut, RefreshCw, Plus,
+  ChartNoAxesCombined, Coffee, Users, Settings2, CalendarDays, LayoutDashboard, ClipboardList, Building2, Bell, LogOut, RefreshCw, Plus,
 } from 'lucide-react'
 import { zh } from '@staff/zh'
 import { Panel, Tab, useWorkspace } from '@staff/workspace'
@@ -29,32 +33,52 @@ const destinations = {
   [Tab.Home]: { content: (vm: Model) => <Dashboard {...project(vm, View.Dashboard)} />, icon: LayoutDashboard },
   [Tab.Orders]: { content: directory, icon: ClipboardList },
   [Tab.Customers]: { content: directory, icon: Building2 },
-  [Tab.Messages]: { content: (vm: Model) => <Inbox {...project(vm, View.Inbox)} />, icon: Bell },
+  [Tab.Messages]: { content: (vm: Model) => <Inbox {...project({...vm,openOrder:vm.openMessage}, View.Inbox)} />, icon: Bell },
 }
 
+const tools = {
+  [Tool.Catalog]: { icon: Coffee, owner:false, content: (vm:Model) => <Catalogue admin={vm.admin} /> },
+  [Tool.Reports]: { icon: ChartNoAxesCombined, owner:false, content: (vm:Model) => <Reports admin={vm.admin} /> },
+  [Tool.Team]: { icon: Users, owner:true, content: (vm:Model) => <Team customers={vm.customers} sales={vm.sales} onOwner={vm.selectOwner} /> },
+  [Tool.Settings]: { icon: Settings2, owner:true, content: () => <ShippingSettings/> },
+}
+const dateLabel = new Intl.DateTimeFormat(zh.locale, { year:'numeric', month:'long', day:'numeric', weekday:'short', timeZone:zh.calendarZone })
 export function App() {
   const client = useMemo(makeStaffClient, [])
   const vm = bindActions(useWorkspace(client, Boolean(API_BASE_URL)))
+  const api = useMemo(() => toolsFor(client), [client])
+  const [refreshId, refresh] = useState(0)
   if (!vm.user) return <SessionForm {...project(vm, View.SessionForm)} />
-  const content = destinations[vm.tab].content
-  const showPicker = vm.admin && vm.tab !== Tab.Messages && !vm.linked
+  const tool = vm.tool && (vm.admin || !tools[vm.tool].owner) ? vm.tool : undefined
+  const content = tool ? tools[tool].content : destinations[vm.tab].content
+  const unread = vm.messages.filter(m => !m.read).length
+  const reload = () => { refresh(id => id + 1); void vm.refresh() }
+  const showPicker = !tool && vm.admin && vm.tab !== Tab.Messages && !vm.linked
   return (
+    <OperationsContext.Provider value={{api, offline:vm.offline,refreshId,expire:vm.logout}}>
     <div className="shell">
       <aside>
         <Brand />
         <nav>
+          <small>{zh.operations}</small>
           {Object.values(Tab).map(tab => {
             const Icon = destinations[tab].icon
             return (
-              <button key={tab} className={vm.tab === tab ? 'current' : ''}
-                      aria-current={vm.tab === tab ? 'page' : undefined} onClick={() => vm.navigate(tab)}>
+              <button key={tab} className={!tool && vm.tab === tab ? 'current' : ''}
+                      aria-current={!tool && vm.tab === tab ? 'page' : undefined} onClick={() => vm.navigate(tab)}>
                 <Icon />{vm.tabs[tab]}
               </button>
             )
           })}
+          <small>{zh.business}</small>
+          {Object.values(Tool).filter(id=>vm.admin || !tools[id].owner).map(id=>{
+            const Icon=tools[id].icon
+            return <button key={id} className={tool===id?'current':''} aria-current={tool===id?'page':undefined}
+              onClick={()=>vm.openTool(id)}><Icon/>{zh[id]}</button>
+          })}
         </nav>
         <section className="row profile">
-          <div><b>{vm.user.name}</b><small>{zh.role[vm.user.role]}</small></div>
+          <i className="avatar">{vm.user.name[0]}</i><div><b>{vm.user.name}</b><small>{zh.role[vm.user.role]}</small></div>
           <button title={zh.logout} aria-label={zh.logout} disabled={vm.busy} onClick={vm.logout}><LogOut /></button>
         </section>
       </aside>
@@ -62,19 +86,20 @@ export function App() {
         <header className="row">
           <span>{zh.company}</span>
           <div className="actions">
-            <button title={zh.refresh} aria-label={zh.refresh} disabled={vm.busy} onClick={vm.refresh}><RefreshCw /></button>
-            <button onClick={() => vm.navigate(Tab.Messages)}><Bell />{zh.messages}</button>
+            <span className="calendar"><CalendarDays/>{dateLabel.format(new Date())}</span>
+            <button title={zh.refresh} aria-label={zh.refresh} disabled={vm.busy} onClick={reload}><RefreshCw /></button>
+            <button onClick={() => vm.navigate(Tab.Messages)}><Bell />{zh.messages}{unread>0 && <b className="count">{unread}</b>}</button>
           </div>
         </header>
         <section className="content" aria-busy={vm.busy}>
           <div className="row heading">
-            <h1>{vm.tabs[vm.tab]}</h1>
+            <h1>{tool ? zh[tool] : vm.tabs[vm.tab]}</h1>
             <div className="actions">
               {showPicker && (
                 <SalesPicker sales={vm.sales} currentUserId={vm.user.id} value={vm.filter}
                              onPick={id => vm.setField(Input.Filter, id)} />
               )}
-              {vm.tab === Tab.Customers && (
+              {!tool && vm.tab === Tab.Customers && (
                 <button className="primary" onClick={() => vm.openCustomer()}><Plus />{zh.addCustomer}</button>
               )}
             </div>
@@ -82,7 +107,7 @@ export function App() {
           {vm.panel === undefined && (vm.offline || vm.error) && (
             <div className="row notice" role="alert">
               {vm.error || zh.stale}
-              <button disabled={vm.busy} onClick={vm.refresh}>{zh.retry}</button>
+              <button disabled={vm.busy} onClick={reload}>{zh.retry}</button>
             </div>
           )}
           {vm.notice && <div className="notice" role="status">{vm.notice}</div>}
@@ -91,5 +116,6 @@ export function App() {
       </main>
       {vm.panel !== undefined && <DetailDrawer {...project(vm, View.DetailDrawer)}>{panels[vm.panel](vm)}</DetailDrawer>}
     </div>
+    </OperationsContext.Provider>
   )
 }

@@ -4,13 +4,15 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 
 @Composable internal fun Detail(state: WorkspaceController, user: User, order: Order) {
     var carrier by remember(order.id) { mutableStateOf("") }
     var tracking by remember(order.id) { mutableStateOf("") }
     Panel {
         PairLine(order.customerName, Copy.status(order.status), Brand.caramel)
-        Caption(order.id)
+        Caption(order.id + Copy.gap + localTime(order.createdAt))
         Caption(Copy.orderSales + Copy.separator + order.salesName)
         HorizontalDivider()
         order.items.forEach { line ->
@@ -23,12 +25,27 @@ import androidx.compose.ui.Modifier
             OrderStatus.TO_SHIP -> Caption(Copy.received)
             else -> order.trackingNo?.let { Caption(listOfNotNull(order.carrier, it).joinToString(Copy.gap)) }
         }
+        state.payment?.takeIf { it.orderId == order.id }?.let { payment ->
+            if (payment.verifying) Caption(Copy.checkingPayment)
+            if (payment.paidAt != null) {
+                PairLine(Copy.getPaid, money(payment.paidFen), Style.success)
+                Caption(Copy.paidAt + Copy.separator + localTime(payment.paidAt))
+            }
+        }
+        state.parcel?.let { parcel ->
+            HorizontalDivider(color = Style.border)
+            Text(Copy.shippingHistory, fontWeight = FontWeight.SemiBold)
+            parcel.history.forEach { event ->
+                val label = OrderStatus.entries.find { it.name == event.text }?.let { Copy.status(it) } ?: event.text
+                Caption(localTime(event.at) + Copy.gap + label)
+            }
+        }
         if (user.canShip(order)) {
             OutlinedTextField(carrier, { carrier = it }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(Copy.carrier) })
+                label = { Text(Copy.carrier) }, shape = Style.control)
             OutlinedTextField(tracking, { tracking = it }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(Copy.number) })
-            Button({ state.ship(carrier, tracking) }, Modifier.fillMaxWidth(),
+                label = { Text(Copy.number) }, shape = Style.control)
+            Button({ state.ship(carrier, tracking) }, Modifier.fillMaxWidth().heightIn(min = 50.dp), shape = Style.control,
                 enabled = !state.busy && carrier.isNotBlank() && tracking.isNotBlank()) { Text(Copy.ship) }
         }
     }

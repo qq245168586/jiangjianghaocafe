@@ -187,4 +187,95 @@ class FlowTest {
             onNodeWithText(Copy.empty).assertExists()
         }
     }
+
+    @Test fun orderQuickFilterSearchAndReset() = runComposeUiTest {
+        open(repo.owner)
+        tap(Copy.title(Section.Orders))
+        onNodeWithText(Copy.status(OrderStatus.UNPAID)).assertExists()
+        type(Copy.orderQuery, repo.unpaid.id)
+        onNodeWithText(repo.paid.id).assertDoesNotExist()
+        type(Copy.orderQuery, "")
+        tap(Copy.shipFilter)
+        onNodeWithText(repo.unpaid.id).assertDoesNotExist()
+        onNodeWithText(repo.paid.id).assertExists()
+        tap(Copy.everyStatus)
+        onNodeWithText(repo.unpaid.id).assertExists()
+    }
+
+    @Test fun directorySearchAndDashboardShortcuts() = runComposeUiTest {
+        open(repo.seller)
+        tap(Copy.quickCustomers)
+        type(Copy.customerQuery, "missing")
+        onNodeWithText(Copy.empty).assertExists()
+        type(Copy.customerQuery, repo.buyer.name.lowercase())
+        tap(repo.buyer.name)
+        onNodeWithText(Copy.transfer).assertDoesNotExist()
+        tap(Copy.back)
+        tap(Copy.tabOverview)
+        tap(Copy.quickShipping)
+        onNodeWithText(repo.unpaid.id).assertDoesNotExist()
+        tap(repo.paid.id)
+        onNodeWithText(Copy.ship).assertDoesNotExist()
+    }
+
+    @Test fun privateDraftClearedAtSignOutAndCatalogHasEmptyState() = runComposeUiTest {
+        open(repo.owner)
+        tap(Copy.tabCatalog)
+        onNodeWithText(Copy.empty).assertExists()
+        tap(Copy.tabCustomers)
+        type(Copy.customerQuery, repo.buyer.name)
+        tap(Copy.logout)
+        type(Copy.account, repo.seller.id)
+        type(Copy.password, "valid")
+        tap(Copy.signIn)
+        tap(Copy.tabCustomers)
+        field(Copy.customerQuery).assertTextEquals(Copy.customerQuery, "")
+    }
+
+    private fun beans() {
+        val sku = Product("p", "Green", "Brazil", "Dark", "Cocoa", 250, 6399, 5)
+        val row = BeanDetail("bean", Bean("Green", "Brazil", "SOE", "Dark", "Cocoa", "gold", 1), true, listOf(sku))
+        val report = SalesReport(repo.seller.id, repo.seller.name, 15000, 2, 1, 1000, 2)
+        repo.data = repo.data.copy(catalog = listOf(row), reports = listOf(report))
+    }
+
+    @Test fun ownerReadsReportsAndEditsStock() = runComposeUiTest {
+        beans()
+        open(repo.owner)
+        tap(Copy.teamBoard)
+        onNodeWithText(Copy.rangeHelp).assertExists()
+        tap(Copy.quickOrders)
+        assertEquals(repo.seller.id, state.owner)
+        tap(Copy.tabCatalog)
+        type(Copy.productQuery, "cocoa")
+        tap("Green")
+        tap(Copy.hide)
+        tap(Copy.publish)
+        tap(Copy.adjust)
+        tap(Copy.outbound)
+        type(Copy.stockDelta, "6")
+        type(Copy.stockReason, "Audit")
+        onNodeWithText(Copy.stockSave).assertIsNotEnabled()
+        type(Copy.stockDelta, "2")
+        tap(Copy.stockSave)
+        assertEquals(3, state.data.catalog.single().skus.single().available)
+        assertEquals(1, repo.stockWrites)
+        assertEquals(2, repo.publications)
+    }
+
+    @Test fun sellerCatalogIsReadOnlyAndMessageMovesOutOfUnread() = runComposeUiTest {
+        beans()
+        open(repo.seller)
+        tap(Copy.tabCatalog)
+        tap("Green")
+        onNodeWithText(Copy.hide).assertDoesNotExist()
+        onNodeWithText(Copy.adjust).assertDoesNotExist()
+        tap(Copy.back)
+        tap(Copy.tabMessages)
+        tap(Copy.readFilter)
+        tap(Copy.newOrder + Copy.gap + repo.paid.id)
+        tap(Copy.back)
+        assertEquals(1, repo.reads)
+        onNodeWithText(Copy.empty).assertExists()
+    }
 }

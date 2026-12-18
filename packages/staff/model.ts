@@ -6,6 +6,8 @@ import { Draft } from './fields'
 
 export const Tab = { Home: 0, Orders: 1, Customers: 2, Messages: 3 } as const
 export type Tab = typeof Tab[keyof typeof Tab]
+export const Tool = { Catalog: 'catalog', Reports: 'reports', Team: 'staffTeam', Settings: 'settings' } as const
+export type Tool = typeof Tool[keyof typeof Tool]
 export const Panel = { Order: 0, Customer: 1, Create: 2 } as const
 export type Panel = typeof Panel[keyof typeof Panel]
 export const statuses = Object.values(OrderStatus)
@@ -44,6 +46,7 @@ export interface Inputs {
 export interface State extends Snapshot, Inputs {
   user?: User
   tab: Tab
+  tool?: Tool
   panel?: Panel
   busy: boolean
   offline: boolean
@@ -68,7 +71,7 @@ export const emptyFilters = { query: '', filter: '', status: undefined, linked: 
 
 export function initialState(): State {
   return {
-    ...closedPanel(), ...emptyFilters, user: undefined, account: '', password: '',
+    ...closedPanel(), ...emptyFilters, user: undefined, tool: undefined, account: '', password: '',
     busy: false, offline: false, notice: '', tab: Tab.Home,
     orders: [], customers: [], messages: [], sales: [],
   }

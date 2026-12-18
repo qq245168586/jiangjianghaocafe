@@ -82,6 +82,15 @@ def backend(binary, port, public_port, persistent=None):
         private=rsa.generate_private_key(public_exponent=65537, key_size=2048),
     )
     credentials = {k: secrets.token_urlsafe(24) for k in ROLE_KEY}
+    # Only the persistent SSH-only instance has stable staff passwords. Verification
+    # and buyer sessions stay independent from the interactive test instance.
+    if persistent:
+        for name in ("admin", "sales"):
+            secret = os.environ.get(ROLE_KEY[name])
+            if secret:
+                if len(secret) < 16:
+                    raise ValueError(ROLE_KEY[name])
+                credentials[name] = secret
     otp = str(secrets.randbelow(900000) + 100000)
     with tempfile.TemporaryDirectory(prefix="cafe-mock-") as temp:
         directory = Path(temp)

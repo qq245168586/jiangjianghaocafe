@@ -7,7 +7,7 @@ struct CafeStaffHost: App {
     var body: some Scene {
         WindowGroup {
             StaffRoot()
-                .ignoresSafeArea(.keyboard)
+                .ignoresSafeArea()
         }
     }
 }

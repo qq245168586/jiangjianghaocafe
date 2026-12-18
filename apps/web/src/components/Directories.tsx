@@ -56,8 +56,8 @@ export function Inbox({ vm }: ViewProps<typeof View.Inbox>) {
   return (
     <section className="card">
       {vm.messages.map(m => (
-        <button key={m.id} className="message" onClick={() => vm.openOrder(m.orderId)}>
-          <Bell />
+        <button key={m.id} className={m.read ? "message read" : "message"} onClick={() => vm.openOrder(m.orderId)}>
+          <Bell aria-label={m.read ? zh.read : zh.unread} />
           <div>
             <b>{zh.newOrder}{zh.separator}{m.customerName}</b>
             <p>{shortTime(m.createdAt)}{zh.separator}{m.orderId}</p>

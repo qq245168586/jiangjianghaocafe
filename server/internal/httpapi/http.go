@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 
 	"yuroast.local/server/internal/commerce"
 )
@@ -42,6 +43,14 @@ var statusByCode = map[commerce.Code]int{
 	commerce.InternalError:       http.StatusInternalServerError,
 }
 
+// A version response keeps the v1 JSON payload intact while publishing an
+// optimistic concurrency token to both browser and native clients.
+type versionedResponse struct {
+	body    any
+	header  string
+	version int
+}
+
 func reply(w http.ResponseWriter, result any, err error) {
 	w.Header().Set(contentType, jsonType)
 	if err != nil {
@@ -53,6 +62,10 @@ func reply(w http.ResponseWriter, result any, err error) {
 		result = struct {
 			Code commerce.Code `json:"code"`
 		}{code}
+	} else if v, ok := result.(versionedResponse); ok {
+		w.Header().Set(v.header, strconv.Itoa(v.version))
+		w.Header().Set("Access-Control-Expose-Headers", v.header)
+		result = v.body
 	}
 	_ = json.NewEncoder(w).Encode(result)
 }
@@ -85,11 +98,23 @@ func allowedOrigin(origin string) bool {
 	return u.Port() == webPort
 }
 
+// Browsers repeat the GET query on the Authorization preflight. Origin and
+// host allowlists still apply before any cross-origin response is granted.
+func reportQueryAllowed(r *http.Request) bool {
+	if r.URL.Path != salesReport {
+		return false
+	}
+	const requestedMethod = "Access-Control-Request-Method"
+	return r.Method == http.MethodGet || (r.Method == http.MethodOptions &&
+		r.Header.Get(originHeader) != "" && len(r.Header.Values(requestedMethod)) == 1 &&
+		r.Header.Get(requestedMethod) == http.MethodGet)
+}
+
 func localOnly(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		if (r.URL.RawQuery != "" && (r.Method != http.MethodGet || r.URL.Path != salesReport)) || r.URL.ForceQuery || len(r.Header.Values(authorizationHeader)) > 1 ||
+		if (r.URL.RawQuery != "" && !reportQueryAllowed(r)) || r.URL.ForceQuery || len(r.Header.Values(authorizationHeader)) > 1 ||
 			len(r.Header.Values(idempotencyHeader)) > 1 || len(r.Header.Values(contentType)) > 1 ||
 			len(r.Header.Values(originHeader)) > 1 ||
 			((r.Method == http.MethodGet || r.Method == http.MethodDelete) && (r.ContentLength != 0 || len(r.TransferEncoding) > 0)) {

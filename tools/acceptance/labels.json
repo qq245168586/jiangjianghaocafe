@@ -1,4 +1,9 @@
 {
+  "orderQuickFilterSearchAndReset":"订单搜索、状态筛选及重置","directorySearchAndDashboardShortcuts":"工作台跳转与客户查询",
+  "privateDraftClearedAtSignOutAndCatalogHasEmptyState":"退出清空草稿、豆单空状态","ownerReadsReportsAndEditsStock":"查看销售业绩与库存变更",
+  "sellerCatalogIsReadOnlyAndMessageMovesOutOfUnread":"销售只读、消息已读过滤","reportWindowUsesBeijingDays":"北京时间自然日边界",
+  "catalogStockRequiresBossAndFreshLedger":"调整权限、库存版本与幂等重试","messageOrderAndPrivateDetailsFollowSession":"支付及物流详情的会话隔离",
+  "liveCatalogReportsReadAndFulfillment":"真实 Go 服务的消息、履约、豆单与报告联调",
   "public":"未登录浏览","search":"分类和关键词筛选","select":"选择商品、快捷加购","sold":"售罄保护","offline":"断线提示与恢复","privacy":"敏感数据裁剪","labels":"标签显示与联动",
   "detail":"打开指定详情","quantity":"数量与小计联动","direct":"直接购买","missing":"缺失规格","stale":"商品下架或失效","empty":"空状态","adjust":"增减或移除","bounds":"库存上限和最小数量",
   "storage":"本地记录校验","shortage":"库存不足","disk":"存储写入失败","payload":"核对请求字段","invalid":"非法输入","recovery":"找回原订单","corrupt":"损坏的记录","conflict":"价格或提交冲突",

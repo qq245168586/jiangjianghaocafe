@@ -83,3 +83,48 @@ test('SDK06 | revoke only the obsolete token on a late server login response', a
  await api.messages()
  assert.ok(requests.at(-1).headers.Authorization==='Bearer '+secret)
 })
+test('SDK07 | admin commands use typed routes, scoped resource IDs and idempotency', async () => {
+ const calls=[]
+ const api=createStaffClient(async req=>{ calls.push(req);return ok({}) })
+ api.setToken(secret)
+ const query={from:'2026-01-01',to:'2026-12-31',salesId:'a&to=1999-01-01'}
+ const input={quantityDelta:2,reason:'recount',version:4}
+ const key=randomUUID()
+ await api.reports(query)
+ await api.adjustStock('sku/a',input,key)
+ await api.markRead('customer?#1')
+ await api.staffPayment('order/a')
+ await api.printCopy('order/a')
+ await api.editSku('catalog/a','sku/a',{})
+ await api.upload({})
+ await api.ocr('asset/a')
+ assert.deepEqual(calls.map(c=>c.method+' '+c.path),[
+  'GET /api/v1/staff/reports/sales?from=2026-01-01&to=2026-12-31&salesId=a%26to%3D1999-01-01',
+  'POST /api/v1/staff/skus/sku%2Fa/movements',
+  'PUT /api/v1/staff/messages/customer%3F%231/read',
+  'GET /api/v1/staff/orders/order%2Fa/payment',
+  'GET /api/v1/web/orders/order%2Fa/print',
+  'PUT /api/v1/staff/catalog/catalog%2Fa/skus/sku%2Fa',
+  'POST /api/v1/common/files',
+  'POST /api/v1/common/files/asset%2Fa/ocr',
+ ])
+ assert.deepEqual(calls[1].body,input)
+ assert.equal(calls[1].headers['Idempotency-Key'],key)
+ assert(!calls[2].body)
+ assert(calls.every(req=>req.headers.Authorization==='Bearer '+secret))
+ assert.throws(()=>api.editSku('catalog','..',{}),{code:ErrorCode.InvalidInput})
+ const customer=createMiniClient(async()=>ok([]))
+ for(const k of ['catalog','markRead','employees','staffPayment','publish','adjustStock'])assert.equal(k in customer,false)
+})
+test('SDK08 | inventory revisions come from the same HTTP response as movement rows', async () => {
+ const rows=[{reason:'RESERVE'},{reason:'EXPIRE'}]
+ let current='1'
+ const api=createStaffClient(async()=>({...ok(rows),headers:{get:key=>key==='X-Stock-Version'?current:null}}))
+ assert.deepEqual(await api.stockLedger('item'),{version:1,movements:rows})
+ assert.deepEqual(await api.movements('item'),rows)
+ for (current of [null,'','-1','0','1.2','0x10','1e2','1,2','9007199254740992']){
+  await assert.rejects(api.stockLedger('item'),{code:ErrorCode.InvalidStatus})
+ }
+ const incompatible=createStaffClient(async()=>ok(rows))
+ await assert.rejects(incompatible.stockLedger('item'),{code:ErrorCode.InvalidStatus})
+})

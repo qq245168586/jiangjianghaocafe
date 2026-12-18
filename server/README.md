@@ -1,4 +1,4 @@
-# 姜姜好咖啡 Go 服务 · 本机联调
+# 姜姜好咖啡 Go 服务 · 本机与测试机联调
 
 Go 服务只监听回环地址。隔离测试环境已实现 [84 项 OpenAPI 操作](../contracts/openapi.local.json)，含客户与门店、商品库存、采购与履约、售后退款、报表导出、员工权限和审计。FastAPI 提供 Swagger UI 并转发请求，业务规则由 Go 执行。请只使用虚构数据。
 
@@ -8,7 +8,11 @@ Go 服务只监听回环地址。隔离测试环境已实现 [84 项 OpenAPI 操
 
 运行 `npm run test:swagger` 会单独启动 FastAPI 和临时 TLS Go 服务，按 84 项契约发送 HTTP 请求，核验成功响应和预期拒绝。启动器注入模拟身份、验证码与临时验签材料，不连接微信商户。这个流程与日常网页开发各用独立数据。
 
-## 启动网页与小程序联调
+## 网页与 iOS 共用测试机
+
+运行 `npm run tunnel` 后访问[管理网页](http://127.0.0.1:8000/admin/)。另开本机交互终端执行 `npm run accounts`，通过 SSH 查看 `admin` 和 `sales` 的测试口令。iOS 模拟器 Debug 构建默认访问 `http://localhost:8000`，通过同一条隧道读写测试数据。客户端只用标准登录表单，模拟身份切换仅在 Swagger 中提供。
+
+## 本机启动网页与小程序联调
 
 先在项目根目录与 `apps/web`、`apps/mini` 各执行一次 `npm ci`，然后从项目根目录运行下列命令。启动器会生成本次使用的随机管理密码和采购凭据，退出后失效。
 
@@ -16,7 +20,7 @@ Go 服务只监听回环地址。隔离测试环境已实现 [84 项 OpenAPI 操
 npm run dev
 ```
 
-打开 [React 管理网页](http://127.0.0.1:5173)。原生微信小程序开发包位于 `apps/mini/dist/dev/mp-weixin`，请通过微信开发者工具导入。管理 App 使用 Kotlin Multiplatform（KMP）方案，共用管理网页的 `/api/v1/staff` 接口。设备回环地址通常指向设备自身，真机联调需另外准备可访问的测试服务。
+打开 [React 管理网页](http://127.0.0.1:5173)。原生微信小程序开发包位于 `apps/mini/dist/dev/mp-weixin`，请通过微信开发者工具导入。管理 App 使用 Kotlin Multiplatform（KMP）方案，共用管理网页的 `/api/v1/staff` 接口。本机 Go 默认端口为 8080。若要让模拟器改连此实例，构建时将 `CAFE_API_BASE_URL` 设为 `http://localhost:8080`。设备回环地址通常指向设备自身，真机联调需另外准备可访问的测试服务。
 
 ## 单独启动 Go 服务
 
@@ -56,7 +60,7 @@ go run ./cmd/cafe
 4. 测试建档时，可用虚构代码 `91330106MA0YU0002P`、模拟附件编号 `mock-license` 和虚构联系方式。改店名、全角输入或更换销售再次登记，服务仍会返回 `DUPLICATE_CUSTOMER`。个体户必须填写经营者姓名。
 5. 在 Swagger 实例中用未绑定采购人核对销售码 `LX0821`（林晓）或 `CY1001`（陈屿）。自助登记或接受邀请都需要与手机号匹配的 `BIND` 凭证。邀请 URL 只指向测试文档，绑定请用 `acceptInvite` 提交邀请编号和凭证。
 
-[本地契约](../contracts/openapi.local.json) 和 [完整契约](../contracts/openapi.json) 均包含 84 项操作，含健康检查和两个回调。现有 [SDK 联调清单](../tools/spec/sdk.json) 为 17 项，含健康检查。普通业务接口成功返回裸 JSON，失败返回 `{code}`。无权读取的订单和不存在的订单都返回 404。验签并处理成功的回调返回 204。
+[本地契约](../contracts/openapi.local.json) 和 [完整契约](../contracts/openapi.json) 均包含 84 项操作，含健康检查和两个回调。现有 [SDK 联调清单](../tools/spec/sdk.json) 为 39 项，含健康检查。库存流水的成功响应头 `X-Stock-Version` 提供下一次手工调整所需版本，预占及释放库存不会推进这一版本。普通业务接口成功返回裸 JSON，失败返回 `{code}`。无权读取的订单和不存在的订单都返回 404。验签并处理成功的回调返回 204。
 
 磁盘模式仅限隔离开发。恢复同一文件需要同一把密钥。错误密钥、明文旧版与篡改内容都会被拒绝，不会重新初始化或覆盖旧文件。请保留原备份，改用新文件验证。请勿把密钥写进项目或前端环境。临时凭据摘要不适用于生产密码库。
 
@@ -91,7 +95,7 @@ go test -race ./...
 
 订单、库存和客户并发测试见 [orders_test.go](internal/commerce/orders_test.go)。[payment_test.go](internal/commerce/payment_test.go) 通过测试专用查单实现验证金额、币种、商户、订单号、交易号、迟到款和重复入账。[http_test.go](internal/httpapi/http_test.go) 检查角色隔离、非法字段、跨域限制及跨端业务链。
 
-[通知处理器](internal/wechatpay/handler.go) 使用官方 SDK 和测试平台公钥。普通 `npm run dev` 不注册支付、退款回调。Swagger 测试实例配置完整的临时验签材料后启用两个回调，配置不完整时服务拒绝启动。测试无需商户凭据。运行仓库根目录的 `npm run test:go` 可检查模块完整性、竞态、临时 TLS 端口上的并发通知及状态防回退。`npm run test:api` 另验现有 SDK 的 17 项操作。见 [TDD 与隐私保护](../docs/engineering/06-TDD与隐私保护.md)。
+[通知处理器](internal/wechatpay/handler.go) 使用官方 SDK 和测试平台公钥。普通 `npm run dev` 不注册支付、退款回调。Swagger 测试实例配置完整的临时验签材料后启用两个回调，配置不完整时服务拒绝启动。测试无需商户凭据。运行仓库根目录的 `npm run test:go` 可检查模块完整性、竞态、临时 TLS 端口上的并发通知及状态防回退。`npm run test:api` 另验 TypeScript SDK 的 39 项操作，覆盖商品、库存、报表、员工、消息、附件、采购、发货及权限边界。见 [TDD 与隐私保护](../docs/engineering/06-TDD与隐私保护.md)。
 
 ## 上线前边界
 

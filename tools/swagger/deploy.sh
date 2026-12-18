@@ -8,7 +8,7 @@ host="${CAFE_TEST_HOST:-cafe}"
 ssh_options=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=12)
 remote=/opt/jiangjianghao-test
 rev=$(git rev-parse --verify HEAD)
-sources=(server tools/swagger brand/mark.svg contracts/openapi.local.json)
+sources=(server tools/swagger brand contracts/openapi.local.json apps/web packages)
 if [[ -n "$(git status --porcelain -- "${sources[@]}")" ]]; then
   echo 'Commit the test API changes before deploying.' >&2
   exit 1
@@ -25,9 +25,16 @@ if [[ ! -x "$go_bin" ]]; then go_bin=go; fi
   CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOCACHE="$root/server/.local/build" \
     "$go_bin" build -mod=readonly -trimpath -buildvcs=false -o ../cafe ./cmd/cafe
 )
-# Only the embedded binary, test harness, two synthetic fixtures and contract are needed.
+(
+  cd "$stage/app/apps/web"
+  cmp package-lock.json "$root/apps/web/package-lock.json"
+  ln -s "$root/apps/web/node_modules" node_modules
+  npm run build -- --mode tunnel --base /admin/
+  mv dist "$stage/app/admin"
+)
+# Bundle the static site without dependencies, source tree or environment files.
 bundle="$stage/$rev.tar.gz"
-COPYFILE_DISABLE=1 tar -czf "$bundle" -C "$stage/app" cafe REVISION tools/swagger \
+COPYFILE_DISABLE=1 tar --no-xattrs -czf "$bundle" -C "$stage/app" cafe REVISION tools/swagger admin \
   brand/mark.svg contracts/openapi.local.json server/internal/commerce/{demo,client_fixtures}.json
 digest=$(shasum -a 256 "$bundle"|cut -d ' ' -f1)
 printf 'Deploying %s on %s\n' "$rev" "$host"

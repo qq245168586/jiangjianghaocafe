@@ -37,7 +37,7 @@ const models = {
   Order:'id customerId customerName salesId salesName totalFen:count status:UNPAID|TO_SHIP|SHIPPED|COMPLETED|CLOSED createdAt:time items:OrderLine[] carrier? trackingNo?',
   OrderLine:'skuId artworkKey? name quantity:count priceFen:count weightGrams:count',
   Shipment:'carrier trackingNo',
-  Message:'id orderId customerName totalFen:count createdAt:time',
+  Message:'id orderId customerName totalFen:count createdAt:time read?:bool',
   // Planned extension models. Commands allow only explicit fields.
   Receipt:'id state version:count',
   Challenge:'mobile purpose:ACTIVATE|RESET|STEP_UP|BIND',

@@ -28,7 +28,7 @@ targets:
       configs:
         Debug:
           "CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]": NO
-          "CAFE_API_BASE_URL[sdk=iphonesimulator*]": "http://localhost:8080"
+          "CAFE_API_BASE_URL[sdk=iphonesimulator*]": "http://localhost:8000"
     preBuildScripts:
       - name: Build CafeStaff shared framework
         shell: /bin/bash
@@ -41,3 +41,18 @@ targets:
           ./gradlew :composeApp:embedAndSignAppleFrameworkForXcode
     scheme:
       gatherCoverageData: false
+      testTargets:
+        - CafeStaffUITests
+  CafeStaffUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: CafeStaffHost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.yuroast.staff.uitests
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: CafeStaffHost

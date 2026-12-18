@@ -16,7 +16,7 @@ const compile = await build({
   `, resolveDir: process.cwd() },
 })
 const { createWorkspaceStore, Role, Panel, Tab, CustomerType, OrderStatus, ApiError, ErrorCode,
-  paidSummary, shortTime, select } = await import('data:text/javascript;base64,' + Buffer.from(compile.outputFiles[0].contents).toString('base64'))
+  paidTimeline, periodDays, priceInFen, paidSummary, shortTime, select } = await import('data:text/javascript;base64,' + Buffer.from(compile.outputFiles[0].contents).toString('base64'))
 
 const record = (id, purpose, scenario) => test(id + ' ' + purpose, scenario)
 const source = JSON.parse(readFileSync('../../server/internal/commerce/demo.json', 'utf8'))
@@ -299,4 +299,38 @@ record('WEB-S22','component projections do not carry credentials or unrestricted
     for(const key of ['token','setField','poll','logout']) assert.ok(!Object.hasOwn(vm,key))
     assert.ok(Object.isFrozen(vm))
   }
+})
+
+record('WEB-S23','timeline is Shanghai-local, includes today, excludes future, expired and unpaid', () => {
+  const now = Date.parse('2026-12-31T17:00:00Z')
+  const base = { ...sale, createdAt:'2026-12-31T16:00:00Z' }
+  const daily = paidTimeline([
+    {...base, createdAt:'2026-12-31T15:59:59Z'}, base, base,
+    {...base,status: OrderStatus.Unpaid}, {...base,status:OrderStatus.Closed},
+    {...base, createdAt:'2026-12-24T15:59:59Z'}, {...base, createdAt:'2027-01-01T16:00:00Z'},
+  ], 7, now)
+  assert.deepEqual(periodDays(7,now), {from:'2026-12-26',to:'2027-01-01'})
+  assert.equal(daily.length,7)
+  assert.deepEqual(daily.map(d=>d.amount), [0,0,0,0,0,150,300])
+  assert.equal(daily.at(-1).count,2)
+  assert.equal(daily.at(-1).date,'2027-01-01')
+})
+record('WEB-S24','price entry is decimal yuan with exact fen precision', () => {
+  assert.equal(priceInFen('0.01'),1)
+  assert.equal(priceInFen('16.3'),1630)
+  assert.equal(priceInFen('1.15'),115)
+  assert.equal(priceInFen('100000'),10000000)
+  for(const amount of ['','1.001','  ','100000.01','-1','1e3']) assert.equal(priceInFen(amount),undefined)
+})
+record('WEB-S25','opening a message marks only that read, preserving its detail and account isolation', async () => {
+  const t = fixture()
+  const m={id:'m1',orderId:sale.id,read:false,createdAt:sale.createdAt}
+  t.client.messages=async()=>[m]
+  t.client.markRead=async id=>{assert.equal(id,m.id);return {id}}
+  await t.signIn()
+  await t.act.openMessage(sale.id)
+  assert.equal(t.state().messages[0].read,true)
+  assert.equal(t.state().order.id,sale.id)
+  t.act.logout()
+  assert.deepEqual(t.state().messages,[])
 })

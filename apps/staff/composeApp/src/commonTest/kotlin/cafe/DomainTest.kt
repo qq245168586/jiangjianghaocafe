@@ -31,5 +31,7 @@ class DomainTest {
     @Test fun integerMoney() {
         assertEquals("¥1520.00", money(unPaid.totalFen))
         assertEquals("¥0.01", money(1))
+        assertEquals("-¥12.05", money(-1205))
+        assertEquals("-¥0.01", money(-1))
     }
 }

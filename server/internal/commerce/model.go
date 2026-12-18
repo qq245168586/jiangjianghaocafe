@@ -129,6 +129,7 @@ type Order struct {
 	Shipment
 }
 type Message struct {
+	Read         bool      `json:"read,omitempty"`
 	ID           string    `json:"id"`
 	OrderID      string    `json:"orderId"`
 	CustomerName string    `json:"customerName"`

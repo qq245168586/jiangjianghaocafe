@@ -1,0 +1,61 @@
+"""Use the installed simulator and the server's two test accounts. No app login shortcuts."""
+import os
+import plistlib
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+BUILD = ROOT / ".local/ios/Build/Products"
+HOST = os.environ.get("CAFE_TEST_HOST", "cafe")
+CREDENTIAL_KEYS = ("CAFE_ADMIN_PASSWORD", "CAFE_SALES_PASSWORD")
+
+
+def credentials():
+    if all(os.environ.get(k) for k in CREDENTIAL_KEYS):
+        return {k:os.environ[k] for k in CREDENTIAL_KEYS}
+    if not re.fullmatch("[A-Za-z0-9][A-Za-z0-9._-]*", HOST):
+        raise ValueError("Invalid test host")
+    output = subprocess.check_output([
+        "ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", HOST,
+        "grep -E '^CAFE_(ADMIN|SALES)_PASSWORD=' /etc/jiangjianghao-test.env",
+    ], text=True)
+    pairs = dict(line.split("=", 1) for line in output.splitlines())
+    return {k: pairs[k] for k in CREDENTIAL_KEYS}
+
+
+def main(device):
+    if not re.fullmatch(r"[a-fA-F0-9-]{36}", device):
+        raise ValueError("Pass an iOS simulator UDID")
+    draft = next(BUILD.glob("CafeStaffHost_iphonesimulator*-arm64.xctestrun"))
+    config = plistlib.loads(draft.read_bytes())
+    test_vars = config["CafeStaffUITests"]["EnvironmentVariables"]
+    secrets = credentials()
+    test_vars.update(secrets)
+    # Xcode resolves __TESTROOT__ relative to this short-lived, mode-0600 file.
+    with tempfile.NamedTemporaryFile(dir=BUILD, suffix=".xctestrun") as run:
+        plistlib.dump(config, run)
+        run.flush()
+        command = [
+            "xcodebuild", "test-without-building", "-xctestrun", run.name,
+            "-destination", "platform=iOS Simulator,id=" + device,
+            "-parallel-testing-enabled", "NO", "-collect-test-diagnostics", "never",
+            "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "150",
+        ]
+        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                   env={k:v for k,v in os.environ.items() if k not in CREDENTIAL_KEYS})
+        passed = False
+        for line in process.stdout:
+            for value in secrets.values():
+                line = line.replace(value, "***")
+            if "Executed 1 test, with 0 failures" in line or ("testBothRoles" in line and "passed" in line):
+                passed = True
+            print(line, end="", flush=True)
+        if process.wait() or not passed:
+            raise SystemExit("iOS UI checks did not pass")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

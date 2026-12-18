@@ -6,7 +6,7 @@
 
 ## 联调与发行
 
-- Debug 模拟器构建使用 `http://localhost:8080`，关闭模拟器签名。先在 Mac 启动 [本机 Go 服务](../../../server/README.md)，使用服务启动时配置的管理账号。
+- Debug 模拟器默认使用 `http://localhost:8000`，通过 Mac 的 SSH 隧道访问测试机，关闭模拟器签名。已有连接可直接使用。断开后从仓库根目录运行 `npm run tunnel`，在另一个交互终端运行 `npm run accounts` 查看 admin 和 sales 的测试密码。若改用 `npm run dev` 的本机开发服务，构建时传入 `CAFE_API_BASE_URL=http://localhost:8080`。
 - 仅 Debug 的 Info.plist 允许本地网络加载，不全局关闭传输安全检查。真机的 localhost 指向设备自身，需要单独配置可访问的 HTTPS 源站。
 - 发行前在 CI 或 Xcode 构建设置中提供 `CAFE_API_BASE_URL` 的 HTTPS 地址，配置 Apple 团队、证书与签名。Release 配置未包含网络例外。
 - 编译 Swift 源文件前，Xcode 运行 `:composeApp:embedAndSignAppleFrameworkForXcode` 生成并链接 `CafeStaff`。请保证 Xcode 的脚本环境能找到项目适用的 JDK 和 Gradle 工具链。集成方式参见 [JetBrains 直接集成指南](https://kotlinlang.org/docs/multiplatform/multiplatform-direct-integration.html)。
@@ -33,3 +33,18 @@ xcodebuild -project apps/staff/iosApp/CafeStaffHost.xcodeproj \
 ~~~
 
 本轮构建与运行记录见[联调指南](../../../docs/engineering/05-联调指南.md)。不包含真机签名和商店分发。
+
+## 模拟器操作和双账号测试
+
+以下命令从仓库根目录运行，假设已启动一台 iPhone 模拟器。模拟器安装包仅适用于 Apple Silicon。
+
+~~~sh
+source apps/staff/env.sh
+UDID=$(xcrun simctl list devices booted -j | python3 -c 'import json,sys;print(next(d["udid"] for rows in json.load(sys.stdin)["devices"].values() for d in rows if d["name"].startswith("iPhone")))')
+xcodebuild -project apps/staff/iosApp/CafeStaffHost.xcodeproj -scheme CafeStaffHost -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$PWD/.local/ios" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build-for-testing
+python3 apps/staff/scripts/test-ios.py "$UDID"
+xcrun simctl install "$UDID" .local/ios/Build/Products/Debug-iphonesimulator/CafeStaffHost.app
+xcrun simctl launch "$UDID" cn.yuroast.staff
+~~~
+
+测试脚本默认由 SSH 在运行时获得测试机账号。它仅更新权限为 0600 的短期测试运行配置，完成后清除临时配置。密码不会被写入 App 或放到登录页。验证结果保存在本机 Xcode 测试报告中，报告按私有调试资料处理。

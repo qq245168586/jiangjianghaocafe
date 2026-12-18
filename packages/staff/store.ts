@@ -2,7 +2,7 @@ import { Role, ApiError, ErrorCode, errorText, CustomerType } from '@client'
 import type { StaffClient, OrderStatus, CreateCustomer, Customer } from '@client'
 import { POLL_INTERVAL_MS } from './config'
 import {
-  Tab, Panel, initialState, closedPanel, emptyFilters, fieldsFor, isAdmin, canShip,
+  Tab, Tool, Panel, initialState, closedPanel, emptyFilters, fieldsFor, isAdmin, canShip,
   type State, type Inputs, type Snapshot,
 } from './model'
 import { zh } from './zh'
@@ -51,9 +51,19 @@ export function createWorkspaceStore(client: StaffClient, apiAvailable: boolean)
 
   function navigate(tab: Tab, status?: OrderStatus, linked?: Customer) {
     if (state.busy) return
-    patch({ ...closedPanel(state.user?.id), query: '', tab, status,
+    patch({ ...closedPanel(state.user?.id), query: '', tab, status, tool: undefined,
       linked: linked && { id: linked.id, name: linked.name },
       filter: linked || tab === Tab.Messages ? '' : state.filter })
+  }
+  function openTool(tool: Tool) {
+    if (!state.user || state.busy) return
+    if ((tool === Tool.Team || tool === Tool.Settings) && !isAdmin(state)) return
+    patch({ ...closedPanel(state.user.id), ...emptyFilters, tool, notice: '' })
+  }
+  function selectOwner(id: string) {
+    if (!isAdmin(state) || !state.sales.some(owner => owner.id === id) || state.busy) return
+    navigate(Tab.Customers)
+    patch({ filter: id })
   }
   function logout() {
     const pending = state.user ? client.logout() : undefined
@@ -161,6 +171,23 @@ export function createWorkspaceStore(client: StaffClient, apiAvailable: boolean)
       if (active()) patch({ ...closedPanel(state.user?.id), order, panel: Panel.Order })
     })
   }
+  async function openMessage(orderId: string) {
+    if (state.busy || !state.user) return
+    const entry = state.messages.find(row => row.orderId === orderId)
+    if (!entry) return
+    const opened = openOrder(orderId)
+    const stamp = generation
+    await opened
+    if (stamp !== generation || state.order?.id !== orderId || entry.read) return
+    try {
+      await client.markRead(entry.id)
+      if (stamp === generation) patch({
+        messages: state.messages.map(m => m.id === entry.id ? { ...m, read: true } : m)
+      })
+    } catch (error) {
+      if (stamp === generation) fail(error)
+    }
+  }
   function openCustomer(customer?: Customer) {
     if (state.busy || !state.user) return
     if (customer) {
@@ -203,8 +230,8 @@ export function createWorkspaceStore(client: StaffClient, apiAvailable: boolean)
   }
   const refresh = () => state.user ? run(sync) : undefined
   const actions = {
-    setField, setDraft, navigate, clear, close, login, logout, refresh, poll,
-    openOrder, openCustomer, ship, transfer, create,
+    setField, setDraft, navigate, openTool, selectOwner, clear, close, login, logout, refresh, poll,
+    openOrder, openMessage, openCustomer, ship, transfer, create,
   }
   return { subscribe, getState, actions, resetSession }
 }

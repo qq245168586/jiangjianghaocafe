@@ -9,20 +9,21 @@ import (
 )
 
 const (
-	catalogCollection = staff + "/catalog"
-	catalogItem       = catalogCollection + "/{id}"
-	catalogVisibility = catalogItem + "/visibility"
-	catalogSku        = catalogItem + "/skus/{skuId}"
-	catalogSkuID      = "skuId"
-	stockHistory      = staff + "/skus/{id}/movements"
-	salesReport       = staff + "/reports/sales"
-	exportCollection  = staff + "/exports"
-	settingsRoute     = staff + "/settings"
-	quotesRoute       = mini + "/quotes"
-	exportDownload    = "/mock-exports/"
-	dateFrom          = "from"
-	dateTo            = "to"
-	salesFilter       = "salesId"
+	catalogCollection  = staff + "/catalog"
+	catalogItem        = catalogCollection + "/{id}"
+	catalogVisibility  = catalogItem + "/visibility"
+	catalogSku         = catalogItem + "/skus/{skuId}"
+	catalogSkuID       = "skuId"
+	stockHistory       = staff + "/skus/{id}/movements"
+	stockVersionHeader = "X-Stock-Version"
+	salesReport        = staff + "/reports/sales"
+	exportCollection   = staff + "/exports"
+	settingsRoute      = staff + "/settings"
+	quotesRoute        = mini + "/quotes"
+	exportDownload     = "/mock-exports/"
+	dateFrom           = "from"
+	dateTo             = "to"
+	salesFilter        = "salesId"
 )
 
 type catalogLink struct {
@@ -56,7 +57,8 @@ func (a *api) registerCatalog() {
 		return a.service.AdjustStock(actor, r.PathValue(resourceID), r.Header.Get(idempotencyHeader), in)
 	}))
 	a.route(get+stockHistory, adminOnly, func(actor commerce.User, r *http.Request) (any, error) {
-		return a.service.Movements(actor, r.PathValue(resourceID))
+		rows, version, err := a.service.StockLedger(actor, r.PathValue(resourceID))
+		return versionedResponse{body: rows, header: stockVersionHeader, version: version}, err
 	})
 	a.route(get+settingsRoute, adminOnly, func(actor commerce.User, _ *http.Request) (any, error) {
 		return a.service.Settings(actor)

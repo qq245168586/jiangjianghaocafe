@@ -6745,6 +6745,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Stock-Version": {
+                "description": "本次库存流水对应的手工调账版本。下一次调整请原样传入 version。",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
             }
           },
           "400": {
@@ -9925,6 +9935,9 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "read": {
+            "type": "boolean"
           }
         }
       },

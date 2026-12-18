@@ -2,7 +2,9 @@
 
 Kotlin Multiplatform 与 Compose Multiplatform 共用 [业务模块与 UI](composeApp/src/commonMain/kotlin/cafe)。Android、iOS 使用上游 Kotlin 2.2.21 和 Compose 1.9.2。鸿蒙使用配套的 CPF Kotlin 2.2.21-1.3.0、Compose 1.9.2-1.3.0 与同版本 OHPM 渲染库。鸿蒙 Gradle 工程放在 `ark/`，直接引用同一份 commonMain。独立构建目录用于隔离插件、目标平台与依赖仓库。
 
-当前实现包括账号登录、按角色展示订单和客户、建档查重、归属转交、订单详情、站内提醒与老板登记发货。消息在打开期间定期同步。登录凭据只在内存使用。服务器单独校验所有操作。平台包名暂为 `cn.yuroast.staff`，发布前按实际登记核对。
+[iOS 调试版](iosApp/README.md) 默认通过 Mac 上的 SSH 隧道连接深圳测试机。在仓库根目录运行 `npm run tunnel` 保持连接，用另一个终端运行 `npm run accounts` 查看两个管理账号。正式登录页只显示账号和密码框。
+
+当前实现包括按角色查看近 30 天业绩、筛选订单和客户、建档查重、归属转交、查看支付及物流状态、站内提醒与老板登记发货。老板可上下架豆款和增减库存，销售只读在售商品。消息在打开期间定期同步。登录凭据只在内存使用。服务器单独校验所有操作。平台包名暂为 `cn.yuroast.staff`，发布前按实际登记核对。
 
 [交互约定](contracts.json) · [TDD 与自动化验收](TDD.md) · [中文文案资源](resources/zh-Hans.json)
 
@@ -37,6 +39,6 @@ hvigorw --mode module -p product=default -p module=entry@default -p buildMode=de
 
 ## 核验与发布
 
-在项目根目录运行 `source apps/staff/env.sh && node tools/check-kmp.cjs`，脚本会为 JVM 测试启动临时 Go 服务并注入随机账号凭据，测试结束后关闭。单独运行 jvmTest 时会跳过两个需要 Go 的联调用例，其余交互、领域、隐私与契约测试仍执行。
+在项目根目录运行 `source apps/staff/env.sh && node tools/check-kmp.cjs`，脚本会为 JVM 测试启动临时 Go 服务并注入随机账号凭据，测试结束后关闭。单独运行 jvmTest 时会跳过三个需要 Go 的联调用例，其余交互、领域、隐私与契约测试仍执行。
 
-不提交本机的 local.properties、签名、构建缓存、私钥和开发包。Release 需要显式配置 HTTPS 地址，禁止打入测试账号或采购凭据。当前仅本机开发，未对接真实微信、证照存储或系统推送。旧的 `harmony/` 是独立 ArkTS 样例，不是本目录的构建产物。
+不提交本机的 local.properties、签名、构建缓存、私钥和开发包。Release 需要显式配置 HTTPS 地址，禁止打入测试账号或采购凭据。目前针对 SSH 隧道内的隔离测试环境，未对接真实微信、证照存储或系统推送。旧的 `harmony/` 是独立 ArkTS 样例，不是本目录的构建产物。

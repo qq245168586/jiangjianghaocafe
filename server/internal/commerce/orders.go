@@ -85,7 +85,13 @@ func (s *Service) Messages(actor User) ([]Message, error) {
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return append([]Message{}, s.data.Inboxes[actor.ID]...), nil
+	// The same order has separate notification IDs for its owner and each
+	// administrator. Only expose receipts from this account's inbox.
+	rows := append([]Message{}, s.data.Inboxes[actor.ID]...)
+	for i := range rows {
+		rows[i].Read = s.data.Team.Read[rows[i].ID]
+	}
+	return rows, nil
 }
 
 // notify iterates the account set once, even when an administrator owns the order.

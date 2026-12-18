@@ -1,15 +1,20 @@
 const assert=require('node:assert/strict')
-const {randomUUID}=require('node:crypto')
+const {createHash,randomUUID}=require('node:crypto')
 const {execFileSync}=require('node:child_process')
 const Ajv=require('ajv')
 const {start,stop,at}=require('./local.cjs')
 const spec=require('../contracts/openapi.local.json')
 const sdk=require('./spec/sdk.json')
-const ajv=new Ajv({strict:false,allErrors:true,formats:{'date-time':s=>Number.isFinite(Date.parse(s)),password:true}})
+const ajv=new Ajv({strict:false,allErrors:true,formats:{
+  'date-time':s=>Number.isFinite(Date.parse(s)),
+  date:s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s,
+  uri:s=>URL.canParse(s), password:true
+}})
 const routes=Object.entries(spec.paths).flatMap(([path,methods])=>Object.entries(methods).map(([m,op])=>{
   if(!sdk.includes(op.operationId))return null
   const compile=s=>ajv.compile({...s,components:spec.components})
   return {id:op.operationId,method:m.toUpperCase(),pattern:new RegExp('^'+path.replace(/\{\w+\}/g,'[^/]+')+'$'),
+    parameters:op.parameters.filter(p=>p.in!=='path').map(p=>({...p,validate:compile(p.schema)})),
     body:op.requestBody&&compile(op.requestBody.content['application/json'].schema),
     ok:compile(op.responses[200].content['application/json'].schema)}
 })).filter(Boolean)
@@ -21,14 +26,27 @@ async function check() {
   const {createMiniClient,createStaffClient,OrderStatus,ErrorCode,CustomerType}=require('../.local/client')
   const {base,config}=await start(true)
   const request=async ({path,method,headers,body})=>{
-    const route=routes.find(r=>r.method===method&&r.pattern.test(path))
+    const url=new URL(path,base)
+    assert.equal(url.origin,base)
+    const route=routes.find(r=>r.method===method&&r.pattern.test(url.pathname))
     assert.ok(route,method+' '+path)
+    const params=new URLSearchParams(url.search)
+    for(const p of route.parameters){
+      const v=p.in==='query'?params.get(p.name):headers[p.name]
+      if(p.required||v!=null)validate(p.validate,v,route.id+' '+p.name)
+      if(p.in==='query'){
+        assert(params.getAll(p.name).length<=1)
+        params.delete(p.name)
+      }
+    }
+    assert.equal(params.size,0)
     if(route.body)validate(route.body,body,route.id)
+    else assert.equal(body,undefined)
     const response=await fetch(base+path,{method,headers,body:JSON.stringify(body)})
     const data=await response.json()
     if(response.ok){ validate(route.ok,data,route.id);received.add(route.id) }
     else assert.deepEqual(Object.keys(data),['code'])
-    return {status:response.status,data}
+    return {status:response.status,headers:response.headers,data}
   }
   await request({path:'/healthz',method:'GET'})
   const admin=createStaffClient(request),sales=createStaffClient(request),buyer=createMiniClient(request)
@@ -80,6 +98,7 @@ async function check() {
   await assert.rejects(sales.staffOrder(own.id),{code:ErrorCode.NotFound})
   assert.equal((await admin.messages()).filter(m=>m.orderId===own.id).length,1)
   assert.equal((await sales.messages()).filter(m=>m.orderId===own.id).length,0)
+  await management({admin,sales,base,owner,employee,ready,order,created})
   for (const client of [buyer, sales, admin]) {
     const receipt = await client.logout()
     assert.equal(receipt.state,'REVOKED')
@@ -94,5 +113,81 @@ async function check() {
   fs.mkdirSync(at('.local/tdd'),{recursive:true,mode:0o700})
   fs.writeFileSync(at('.local/tdd/sdk-results.json'),JSON.stringify([...received].sort()))
   console.log('OK',received.size,'operations · 3 sessions · 8 simultaneous retries · scope, inventory, transfer, notifications and shipping verified')
+}
+async function management({admin,sales,base,owner,employee,ready,order,created}) {
+  const {ExportKind,UploadKind,Role,ErrorCode}=require('../.local/client')
+  const {examples}=require('../server/internal/commerce/client_fixtures.json')
+  const forbidden={code:ErrorCode.Forbidden}
+  const conflict={code:ErrorCode.InvalidStatus}
+  const hidden={code:ErrorCode.NotFound}
+
+  // Signed links stay on the temporary service and never receive a session header.
+  async function download(link,prefix,init){
+    const url=new URL(link)
+    assert.equal(url.origin,base)
+    assert(url.pathname.startsWith(prefix))
+    return fetch(url,{...init,redirect:'error'})
+  }
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4ssoPAASCAe0LkviQAAAAAElFTkSuQmCC','base64')
+  const contentType='image/png'
+  const attachment=await admin.upload({kind:UploadKind.License,contentType,bytes:png.length,
+    sha256:createHash('sha256').update(png).digest('hex')})
+  const put=await download(attachment.uploadUrl,'/mock-storage/',{method:'PUT',headers:{'content-type':contentType},body:png})
+  assert.equal(put.status,204)
+  await assert.rejects(sales.readFile(attachment.ref),hidden)
+  const link=await admin.readFile(attachment.ref)
+  assert.deepEqual(Buffer.from(await (await download(link.url,'/mock-storage/')).arrayBuffer()),png)
+  assert.equal((await download(link.url,'/mock-storage/')).status,404)
+  assert.equal((await admin.ocr(attachment.ref)).creditCode,examples.buyer.creditCode)
+  const invite=await admin.invite(created.id,{...examples.invitation,version:created.version})
+  assert.equal(new URL(invite.url).origin,base)
+
+  const message=(await admin.messages()).find(m=>m.orderId===order.id)
+  assert(!message.read)
+  await admin.markRead(message.id)
+  assert((await admin.messages()).find(m=>m.id===message.id).read)
+  assert(!(await sales.messages()).find(m=>m.orderId===order.id).read)
+  assert.equal((await admin.staffPayment(order.id)).paidFen,0)
+  assert.equal((await admin.staffPayment(ready.id)).paidFen,ready.totalFen)
+  assert.equal((await admin.staffParcel(ready.id)).trackingNo,'SF00123')
+  assert.equal((await sales.printCopy(order.id)).totalFen,order.totalFen)
+
+  const now=new Date().getUTCFullYear()
+  const range={from:(now-1)+'-01-01',to:(now+1)+'-12-31'}
+  const rows=await sales.reports(range)
+  assert.deepEqual(rows.map(row=>row.salesId),[employee.id])
+  assert.deepEqual(await admin.reports({...range,salesId:employee.id}),rows)
+  await assert.rejects(sales.reports({...range,salesId:owner.id}),forbidden)
+  const job=await sales.newExport({...range,kind:ExportKind.Sales})
+  await assert.rejects(admin.getExport(job.id),hidden)
+  const csv=await download((await sales.getExport(job.id)).url,'/mock-exports/')
+  assert.equal(csv.status,200)
+  assert.equal((await csv.text()).trim().split(/\r?\n/).length,2)
+
+  await assert.rejects(sales.employees(),forbidden)
+  const employeeInvite=await admin.inviteStaff({...require('./swagger/fixtures.json').bodies.inviteStaff,role:Role.Sales})
+  assert((await admin.employees()).some(person=>person.id===employeeInvite.id))
+  const settings=await admin.settings()
+  assert.equal((await admin.updateSettings(settings)).version,settings.version+1)
+  await assert.rejects(admin.updateSettings(settings),conflict)
+
+  const bean={name:'Lot 15',origin:'Yunnan',category:'SOE',roast:'light',flavor:'cocoa',mainImage:'mock-product'}
+  await assert.rejects(sales.createBean(bean),forbidden)
+  const draft=await admin.createBean(bean)
+  assert(!draft.visible&&!(await sales.catalog()).some(item=>item.id===draft.id))
+  const edited=await admin.updateBean(draft.id,{...draft.bean,name:'Lot 16'})
+  const code='test-roast-250'
+  const sku=await admin.editSku(edited.id,code,{code,priceFen:8900,weightGrams:250,threshold:2})
+  const product=(await admin.catalog()).find(item=>item.id===draft.id)
+  await admin.publish(draft.id,{version:product.bean.version,visible:true})
+  assert((await sales.catalog()).find(item=>item.id===draft.id).visible)
+  await assert.rejects(sales.movements(sku.id),forbidden)
+  const ledger=await admin.stockLedger(sku.id)
+  const key=randomUUID(),update={quantityDelta:4,reason:'receipt',version:ledger.version}
+  const result=await admin.adjustStock(sku.id,update,key)
+  assert.deepEqual(await admin.adjustStock(sku.id,update,key),result)
+  await assert.rejects(admin.adjustStock(sku.id,update,randomUUID()),conflict)
+  assert.deepEqual(await admin.stockLedger(sku.id),{version:ledger.version+1,movements:[result]})
+  assert.equal((await admin.catalog()).find(item=>item.id===draft.id).skus[0].available,4)
 }
 check().catch(err=>{console.error(err.message);process.exitCode=1}).finally(stop)

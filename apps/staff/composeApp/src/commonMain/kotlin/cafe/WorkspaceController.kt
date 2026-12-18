@@ -7,6 +7,14 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+private const val MaxStockReason = 240
+private const val MaxShelfBags = 1_000_000
+private data class StockAttempt(val id: String, val change: InventoryChange, val key: String) {
+    override fun toString() = Copy.masked
+}
 
 internal class WorkspaceController(private val api: StaffRepository, private val scope: CoroutineScope) {
     var user by mutableStateOf<User?>(null)
@@ -18,6 +26,14 @@ internal class WorkspaceController(private val api: StaffRepository, private val
     var section by mutableStateOf(Section.Overview)
     var detail by mutableStateOf<Order?>(null)
         private set
+    var payment by mutableStateOf<PayState?>(null)
+        private set
+    var parcel by mutableStateOf<Parcel?>(null)
+        private set
+    var stock by mutableStateOf<StockLedger?>(null)
+        private set
+    private var pendingStock: StockAttempt? = null
+    private var stockEpoch = 0
     var profile by mutableStateOf<Customer?>(null)
         private set
     var error by mutableStateOf<String?>(null)
@@ -27,7 +43,22 @@ internal class WorkspaceController(private val api: StaffRepository, private val
     private var generation = 0
     private var running: Job? = null
 
-    fun close() { registering = false; detail = null; profile = null; error = null }
+    fun close() {
+        registering = false
+        detail = null
+        profile = null
+        payment = null
+        parcel = null
+        closeStock()
+    }
+
+    fun closeStock() {
+        stockEpoch++
+        stock = null
+        pendingStock = null
+        error = null
+    }
+
     fun signOut() {
         generation++
         running?.cancel()
@@ -71,8 +102,12 @@ internal class WorkspaceController(private val api: StaffRepository, private val
         val result = api.load()
         if (current == generation) {
             data = result.copy(customers = result.customers.map(Customer::maskPhone))
-            detail = data.orders.find { it.id == detail?.id }
             profile = data.customers.find { it.id == profile?.id }
+            val before = detail
+            val order = data.orders.find { it.id == before?.id }
+            if (order != before || (order != null && payment == null)) {
+                showOrder(order, current)
+            }
         }
     }
 
@@ -105,13 +140,107 @@ internal class WorkspaceController(private val api: StaffRepository, private val
         }
     }
 
+    private suspend fun showOrder(order: Order?, current: Int) {
+        currentCoroutineContext().ensureActive()
+        if (generation != current) return
+        detail = order
+        payment = null
+        parcel = null
+        if (order == null) return
+        val paid = api.payment(order.id)
+        currentCoroutineContext().ensureActive()
+        if (generation != current || detail?.id != order.id) return
+        check(paid.orderId == order.id)
+        val waybill = if (order.status == OrderStatus.SHIPPED || order.status == OrderStatus.COMPLETED)
+            api.parcel(order.id) else null
+        currentCoroutineContext().ensureActive()
+        if (generation == current && detail?.id == order.id) {
+            payment = paid.takeIf { it.status == order.status }
+            parcel = waybill
+        }
+    }
+
     fun openOrder(id: String) {
         if (user == null || id.isBlank()) return
+        execute { navigateOrder(id) }
+    }
+
+    private suspend fun navigateOrder(id: String) {
+        val result = api.detail(id)
+        currentCoroutineContext().ensureActive()
+        check(result.id == id)
+        profile = null
+        showOrder(result, generation)
+    }
+
+    fun openMessage(row: Message) {
+        if (user == null) return
+        val incoming = data.messages.find { it.id == row.id && it.orderId == row.orderId } ?: return
         execute {
-            val result = api.detail(id)
+            if (!incoming.read) {
+                api.markRead(incoming.id)
+                currentCoroutineContext().ensureActive()
+                data = data.copy(messages = data.messages.map {
+                    if (it.id == incoming.id) it.copy(read = true) else it
+                })
+            }
+            navigateOrder(incoming.orderId)
+        }
+    }
+
+    fun publish(row: BeanDetail, visible: Boolean) {
+        if (user?.role != Role.ADMIN || row.visible == visible || (visible && row.skus.isEmpty())) return
+        val current = data.catalog.find { it.id == row.id } ?: return
+        if (current.bean.version != row.bean.version || current.visible != row.visible) {
+            error = Copy.changed
+            return
+        }
+        execute {
+            api.publish(row.id, Publish(visible, row.bean.version))
+            load()
+        }
+    }
+
+    private fun hasSku(sku: Product) = data.catalog.any { entry -> sku in entry.skus }
+
+    fun openStock(sku: Product) {
+        if (user?.role != Role.ADMIN || !hasSku(sku)) return
+        execute {
+            closeStock()
+            val ticket = stockEpoch
+            val ledger = api.ledger(sku.id)
             currentCoroutineContext().ensureActive()
-            profile = null
-            detail = result
+            if (ticket == stockEpoch) stock = ledger
+        }
+    }
+
+    @OptIn(ExperimentalUuidApi::class)
+    fun adjustStock(sku: Product, delta: Int, reason: String) {
+        if (user?.role != Role.ADMIN || busy) return
+        val snapshot = stock?.takeIf { it.skuId == sku.id } ?: return
+        if (!hasSku(sku)) {
+            error = Copy.changed
+            return
+        }
+        val note = reason.trim()
+        if (delta == 0 || delta !in -sku.available..(MaxShelfBags - sku.available) || note.length !in 1..MaxStockReason) {
+            error = Copy.invalid
+            return
+        }
+        val change = InventoryChange(delta, note, snapshot.version)
+        val attempt = pendingStock?.takeIf { it.id == sku.id && it.change == change }
+            ?: StockAttempt(sku.id, change, Uuid.random().toString())
+        execute {
+            pendingStock = attempt
+            try {
+                api.adjustStock(attempt.id, attempt.change, attempt.key)
+            } catch (e: ApiException) {
+                if (e.code == Errors.Conflict || e.code == Errors.Shortage) closeStock()
+                throw e
+            }
+            currentCoroutineContext().ensureActive()
+            closeStock()
+            load()
         }
     }
 
@@ -126,7 +255,7 @@ internal class WorkspaceController(private val api: StaffRepository, private val
         execute {
             val result = api.ship(row.id, carrier.trim(), number.trim())
             currentCoroutineContext().ensureActive()
-            detail = result
+            showOrder(result, generation)
             load()
         }
     }

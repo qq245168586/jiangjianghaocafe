@@ -39,6 +39,13 @@ if [[ ! -e "$envfile" ]]; then
   (umask 077; printf 'CAFE_SNAPSHOT_KEY=%s\n' "$(openssl rand -base64 32)" > "$envfile")
 fi
 chmod 600 "$envfile"
+for key in CAFE_ADMIN_PASSWORD CAFE_SALES_PASSWORD; do
+  if ! grep -q "^$key=" "$envfile"; then
+    secret=$(openssl rand -hex 10)
+    printf '%s=%s\n' "$key" "$secret" >> "$envfile"
+    unset secret
+  fi
+done
 previous=$(readlink -f "$base/current" || true)
 switch_to() {
   ln -s "$1" "$base/current-$$"
@@ -61,6 +68,7 @@ switch_to "$release"
 url=http://127.0.0.1:8000
 for attempt in {1..35}; do
   if curl -fs "$url/healthz" | grep -F '"status":"ok"' >/dev/null && \
+     curl -fs "$url/admin/" | grep -F '/admin/assets/' >/dev/null && \
      curl -fs "$url/docs" | grep -F "${rev:0:10}" >/dev/null && \
      curl -fs "$url/checks" | grep -F "${rev:0:12}" >/dev/null; then
     systemctl is-active "$unit"

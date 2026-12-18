@@ -107,7 +107,8 @@
         "customerName": "string",
         "id": "string",
         "orderId": "string",
-        "totalFen": "number"
+        "totalFen": "number",
+        "read?": "boolean | undefined"
       },
       "Tab": {
         "Customers": 2,
@@ -375,7 +376,8 @@
       "WEB-UI06",
       "WEB-UI07",
       "WEB-UI12",
-      "WEB-UI18"
+      "WEB-UI18",
+      "WEB-S25"
     ],
     "props": {
       "vm": {
@@ -570,6 +572,338 @@
     ],
     "props": {
       "status": "OrderStatus"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.BeanEditor",
+    "name": "咖啡豆资料编辑",
+    "version": 1,
+    "inputs": [
+      "可选豆款、图片与资料、忙碌和关闭状态"
+    ],
+    "outputs": [
+      "校验必填、编辑保留版本，新建先保存为未上架豆款"
+    ],
+    "cases": [
+      "WEB-UI25"
+    ],
+    "source": "src/components/Inventory.tsx",
+    "props": {
+      "close": "() => void",
+      "initial?": "BeanDetail | undefined",
+      "onSave": "() => void"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.BuyerInvitation",
+    "name": "邀请采购人",
+    "version": 1,
+    "inputs": [
+      "客户编号、当前版本及采购手机号"
+    ],
+    "outputs": [
+      "生成一次性邀请码及期限，退出面板清除内容"
+    ],
+    "cases": [
+      "WEB-UI24"
+    ],
+    "source": "src/components/CustomerDetail.tsx",
+    "props": {
+      "id": "string",
+      "version": "number"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.Catalogue",
+    "name": "咖啡豆单与库存",
+    "version": 1,
+    "inputs": [
+      "管理员权限、可见豆款、搜索和上下架选项"
+    ],
+    "outputs": [
+      "销售只读，老板可按版本上下架、管理规格和库存"
+    ],
+    "cases": [
+      "WEB-UI22",
+      "WEB-UI25"
+    ],
+    "source": "src/components/Catalogue.tsx",
+    "props": {
+      "admin": "boolean"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.DeliveryEditor",
+    "name": "配送信息编辑",
+    "version": 1,
+    "inputs": [
+      "当前配置版本、退货地址、客服电话、基础运费、区域"
+    ],
+    "outputs": [
+      "金额按分提交，保存时保留配置版本"
+    ],
+    "cases": [
+      "WEB-UI26",
+      "WEB-S24"
+    ],
+    "source": "src/components/Management.tsx",
+    "props": {
+      "initial": "Settings",
+      "reload": "() => void"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.OrderReceipt",
+    "name": "订单商品明细",
+    "version": 1,
+    "inputs": [
+      "服务端订单快照与规格行"
+    ],
+    "outputs": [
+      "显示商品、数量、运费差额和订单合计，可打印复用"
+    ],
+    "cases": [
+      "WEB-UI24"
+    ],
+    "source": "src/components/OrderDetail.tsx",
+    "props": {
+      "order": "Order"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.PaymentAndParcel",
+    "name": "收款与物流查询",
+    "version": 1,
+    "inputs": [
+      "当前授权订单状态、运单号"
+    ],
+    "outputs": [
+      "只读展示已收金额及收款时间、物流历史，切换时重查"
+    ],
+    "cases": [
+      "WEB-UI21",
+      "WEB-UI24"
+    ],
+    "source": "src/components/OrderDetail.tsx",
+    "props": {
+      "order": "Order"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.ProductPhoto",
+    "name": "商品主图",
+    "version": 1,
+    "inputs": [
+      "接口返回的图片标识"
+    ],
+    "outputs": [
+      "内置包装图或申请短时文件链接，离开时撤销临时资源"
+    ],
+    "cases": [
+      "WEB-UI22",
+      "WEB-UI25"
+    ],
+    "source": "src/components/Catalogue.tsx",
+    "props": {
+      "imageId": "string"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.QueryNotice",
+    "name": "异步查询状态",
+    "version": 1,
+    "inputs": [
+      "加载状态、公开错误及重试回调"
+    ],
+    "outputs": [
+      "按状态显示加载或错误提示，点击重试发起新查询"
+    ],
+    "cases": [
+      "WEB-UI22",
+      "WEB-UI23"
+    ],
+    "source": "src/components/Common.tsx",
+    "props": {
+      "error?": "string | undefined",
+      "loading": "boolean",
+      "reload": "() => void"
+    },
+    "returns": "Element | null"
+  },
+  {
+    "id": "WEB.Reports",
+    "name": "销售报表",
+    "version": 1,
+    "inputs": [
+      "管理员权限及北京时间日期范围"
+    ],
+    "outputs": [
+      "查询权限内销售净额、袋重、买家数和单数，受控下载 CSV"
+    ],
+    "cases": [
+      "WEB-UI23"
+    ],
+    "source": "src/components/Management.tsx",
+    "props": {
+      "admin": "boolean"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.Sheet",
+    "name": "业务操作抽屉",
+    "version": 1,
+    "inputs": [
+      "标题、内容、忙碌状态和关闭事件"
+    ],
+    "outputs": [
+      "同步原生模态框焦点，操作中禁止关闭"
+    ],
+    "cases": [
+      "WEB-UI22",
+      "WEB-UI23",
+      "WEB-UI25"
+    ],
+    "source": "src/components/Common.tsx",
+    "props": {
+      "busy": "boolean",
+      "children": "ReactNode",
+      "close": "() => void",
+      "title": "string"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.ShippingSettings",
+    "name": "配送设置",
+    "version": 1,
+    "inputs": [
+      "老板身份、配送配置与刷新信号"
+    ],
+    "outputs": [
+      "展示配送配置和保存状态，销售不可进入"
+    ],
+    "cases": [
+      "WEB-UI26"
+    ],
+    "source": "src/components/Management.tsx",
+    "props": {},
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.SpecEditor",
+    "name": "新增包装规格",
+    "version": 1,
+    "inputs": [
+      "目标豆款、规格编码、克重、价格与预警线"
+    ],
+    "outputs": [
+      "阻止重复编号和金额误差，保存新规格后刷新列表"
+    ],
+    "cases": [
+      "WEB-UI25",
+      "WEB-S24"
+    ],
+    "source": "src/components/Inventory.tsx",
+    "props": {
+      "close": "() => void",
+      "detail": "BeanDetail",
+      "onSave": "() => void",
+      "products": "Product[]"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.StockEditor",
+    "name": "库存调整与流水",
+    "version": 1,
+    "inputs": [
+      "已授权规格、变动数量、原因、批次、烘焙日期、台账版本"
+    ],
+    "outputs": [
+      "同次重试共用提交键，提交成功更新库存及流水，失效版本重新查询"
+    ],
+    "cases": [
+      "WEB-UI22"
+    ],
+    "source": "src/components/Inventory.tsx",
+    "props": {
+      "close": "() => void",
+      "item": "Product",
+      "onSave": "() => void"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.Team",
+    "name": "团队管理",
+    "version": 1,
+    "inputs": [
+      "当前客户、有效销售、员工列表及邀请资料"
+    ],
+    "outputs": [
+      "按归属查看销售名下客户，创建销售邀请，权限由服务端复核"
+    ],
+    "cases": [
+      "WEB-UI23"
+    ],
+    "source": "src/components/Management.tsx",
+    "props": {
+      "customers": "Customer[]",
+      "onOwner": "(id: string) => void",
+      "sales": "User[]"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.Trend",
+    "name": "订单金额趋势",
+    "version": 1,
+    "inputs": [
+      "按权限与归属筛选后的订单，时间窗口和悬停或键盘选择"
+    ],
+    "outputs": [
+      "按北京时间显示已付款订单在下单日的金额及订单数，未付款及关闭订单不计入"
+    ],
+    "cases": [
+      "WEB-UI21",
+      "WEB-S23"
+    ],
+    "source": "src/components/Trend.tsx",
+    "props": {
+      "orders": "Order[]"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.UploadButton",
+    "name": "图片上传",
+    "version": 1,
+    "inputs": [
+      "图片用途、大小、类型、提交状态和成功回调"
+    ],
+    "outputs": [
+      "校验上传大小及类型，申请短时凭证后上传并返回文件引用"
+    ],
+    "cases": [
+      "WEB-UI24",
+      "WEB-UI25"
+    ],
+    "source": "src/components/Common.tsx",
+    "props": {
+      "disabled": "boolean",
+      "kind": "UploadKind",
+      "label": "string",
+      "onBusy": "(busy: boolean) => void",
+      "onComplete": "(ref: string) => void"
     },
     "returns": "Element"
   }

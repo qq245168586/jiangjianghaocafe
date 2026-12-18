@@ -83,6 +83,7 @@ export interface Order {
   trackingNo?: string
 }
 export interface Message {
+  read?: boolean
   id: string
   orderId: string
   customerName: string
@@ -96,4 +97,10 @@ export interface ClientRequest {
   headers: Record<string, string>
   body?: unknown
 }
-export type Transport = (request: ClientRequest) => Promise<{ status: number; data: unknown }>
+export interface ClientResponse<T = unknown> {
+  status: number
+  data: T
+  // Minimal platform-neutral subset of the Fetch headers contract.
+  headers?: { get(name: string): string | null }
+}
+export type Transport = (request: ClientRequest) => Promise<ClientResponse>

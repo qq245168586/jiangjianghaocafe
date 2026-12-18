@@ -2,7 +2,7 @@
 
 iOS、Android 和鸿蒙使用同一份 Kotlin 业务页面。本记录覆盖本地开发版已实现的页面、控件和调用逻辑。产品设计稿包含的其他规划状态仍以研发评审为准。
 
-[22 项契约](contracts.json) · [共享界面](composeApp/src/commonMain/kotlin/cafe/) · [中文资源](resources/zh-Hans.json) · [交互测试](composeApp/src/jvmTest/kotlin/cafe/) · [领域测试](composeApp/src/commonTest/kotlin/cafe/DomainTest.kt)
+[37 项契约](contracts.json) · [共享界面](composeApp/src/commonMain/kotlin/cafe/) · [中文资源](resources/zh-Hans.json) · [交互测试](composeApp/src/jvmTest/kotlin/cafe/) · [领域测试](composeApp/src/commonTest/kotlin/cafe/DomainTest.kt)
 
 ## 怎么复测
 
@@ -13,13 +13,20 @@ source apps/staff/env.sh
 node tools/check-kmp.cjs
 ~~~
 
-完整执行应得到 35 项通过，失败与跳过均为零。报告在 apps/staff/composeApp/build/reports/tests/jvmTest/index.html。单独运行 Gradle 不提供临时服务环境时，两个 Go 联调用例会跳过。只需复测部分功能时，可在 apps/staff 中指定测试类。
+完整执行应得到 44 项通过，失败与跳过均为零。报告在 apps/staff/composeApp/build/reports/tests/jvmTest/index.html。单独运行 Gradle 不提供临时服务环境时，三个 Go 联调用例会跳过。只需复测部分功能时，可在 apps/staff 中指定测试类。
 
 ~~~sh
 source env.sh
 ./gradlew :composeApp:jvmTest --tests cafe.FlowTest --tests cafe.ComposeTest
 ./gradlew :composeApp:jvmTest --tests cafe.ContractTest --tests cafe.PrivacyTest
 ~~~
+
+## iOS 管理端增量
+
+- `FlowTest` 新增订单状态与查询交集、首页快捷入口、换号后清空客户查询、老板查看业绩并增减库存、销售只读与消息已读共 5 项。账户、订单和客户的原有输入输出保持不变。
+- `WorkspaceTest` 验证库存编辑关闭后丢弃迟到的流水响应、失败重试复用同一个提交键、未读标识和支付物流详情不在换号后残留、近 30 天取北京时间自然日。
+- `LocalServiceTest` 在一次隔离的 Go 实例上连测老板与员工的报表、上下架、库存版本、消息及履约。库存调整先读取 X-Stock-Version，避免将预留流水误当作手工调账的版本。
+- [模拟器界面测试](iosApp/UITests/WorkspaceTests.swift) 独立编译到测试包，逐个切换身份访问订单、客户、豆单和消息。该测试与页面截图不计入 JVM 总数。
 
 ## 本轮先失败再修复
 
@@ -33,7 +40,7 @@ source env.sh
 | ContractTest | 2 / 3 | 缺少可核对的交互约定，初始化契约后逐项核验参数、输出与用例。 |
 | PrivacyTest.delayedHttpLoginCannotRestoreOrOverwriteActiveToken | 1 / 1 | 回环 HTTP 测试刻意延迟旧登录，退出后另一请求仍带旧授权。登录改用原子会话标识，旧响应不再恢复凭据，若已签发令牌则请求撤销。同时覆盖退出后重新登录。 |
 
-2026 年 12 月 18 日全量复测共 35 项通过，零失败，零跳过。真实 HTTP 交互的两个用例使用项目内的 Go 服务。额外并发和注销失败验证使用测试专用的回环 HTTP 服务。
+2026 年 12 月 18 日全量复测共 44 项通过，零失败，零跳过。真实 HTTP 交互的三个用例使用项目内的 Go 服务。额外并发和注销失败验证使用测试专用的回环 HTTP 服务。
 
 | 测试组 | 通过数 | 验证方式 |
 |---|---:|---|

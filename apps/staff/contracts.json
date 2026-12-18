@@ -476,5 +476,290 @@
     "cases": [
       "ContractTest.platformHostsExposeOnlySharedScreen"
     ]
+  },
+  {
+    "id": "staff.Symbol",
+    "name": "图标",
+    "version": 1,
+    "kind": "composable",
+    "permission": "public",
+    "signature": "glyph: Glyph, tint: Color = Brand.espresso, size: Int = 21",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Theme.kt",
+    "inputs": [
+      "图标键、色值与像素密度无关的尺寸"
+    ],
+    "outputs": [
+      "按主题绘制矢量，无业务写操作"
+    ],
+    "cases": [
+      "FlowTest.orderQuickFilterSearchAndReset"
+    ]
+  },
+  {
+    "id": "staff.Mountains",
+    "name": "品牌背景",
+    "version": 1,
+    "kind": "composable",
+    "permission": "public",
+    "signature": "",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Theme.kt",
+    "inputs": [
+      "宿主提供的品牌图像加载器"
+    ],
+    "outputs": [
+      "显示山景，资源不可用时保留底色"
+    ],
+    "cases": [
+      "FlowTest.directorySearchAndDashboardShortcuts"
+    ]
+  },
+  {
+    "id": "staff.Pack",
+    "name": "咖啡包装图",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "key: String?",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Theme.kt",
+    "inputs": [
+      "可选的商品图案标识"
+    ],
+    "outputs": [
+      "只加载已打包的图片，缺失时显示咖啡豆标志"
+    ],
+    "cases": [
+      "FlowTest.ownerReadsReportsAndEditsStock",
+      "FlowTest.sellerCatalogIsReadOnlyAndMessageMovesOutOfUnread"
+    ]
+  },
+  {
+    "id": "staff.Badge",
+    "name": "状态标签",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "label: String, positive: Boolean, neutral: Boolean = false",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Theme.kt",
+    "inputs": [
+      "文本和状态语义"
+    ],
+    "outputs": [
+      "用文字及颜色区分处理状态"
+    ],
+    "cases": [
+      "FlowTest.orderQuickFilterSearchAndReset",
+      "FlowTest.sellerCatalogIsReadOnlyAndMessageMovesOutOfUnread"
+    ]
+  },
+  {
+    "id": "staff.StatusLabel",
+    "name": "订单状态",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "status: OrderStatus",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Theme.kt",
+    "inputs": [
+      "服务端订单状态枚举"
+    ],
+    "outputs": [
+      "显示对应状态文案，不提供付款操作"
+    ],
+    "cases": [
+      "FlowTest.orderQuickFilterSearchAndReset"
+    ]
+  },
+  {
+    "id": "staff.Choice",
+    "name": "单选筛选项",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "label: String, selected: Boolean, action: () -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Workbench.kt",
+    "inputs": [
+      "文字、选中状态和回调"
+    ],
+    "outputs": [
+      "展示选中状态并发送选择事件"
+    ],
+    "cases": [
+      "FlowTest.orderQuickFilterSearchAndReset",
+      "FlowTest.directorySearchAndDashboardShortcuts"
+    ]
+  },
+  {
+    "id": "staff.Shortcut",
+    "name": "首页快捷操作",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "icon: Glyph, title: String, action: () -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Workbench.kt",
+    "inputs": [
+      "图标、标题、点击回调"
+    ],
+    "outputs": [
+      "仅在点击时进入对应的业务列表"
+    ],
+    "cases": [
+      "FlowTest.directorySearchAndDashboardShortcuts",
+      "FlowTest.ownerReadsReportsAndEditsStock"
+    ]
+  },
+  {
+    "id": "staff.Lookup",
+    "name": "列表查找",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "label: String, value: String, change: (String) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Workbench.kt",
+    "inputs": [
+      "标签、查询文字和修改回调"
+    ],
+    "outputs": [
+      "回传搜索文字或清空，退出时清除查询"
+    ],
+    "cases": [
+      "FlowTest.orderQuickFilterSearchAndReset",
+      "FlowTest.directorySearchAndDashboardShortcuts",
+      "FlowTest.privateDraftClearedAtSignOutAndCatalogHasEmptyState"
+    ]
+  },
+  {
+    "id": "staff.OrderFilters",
+    "name": "订单状态筛选",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "status: OrderStatus?, select: (OrderStatus?) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Workbench.kt",
+    "inputs": [
+      "可选状态与筛选回调"
+    ],
+    "outputs": [
+      "按状态选择或恢复全部，仅过滤当前权限内订单"
+    ],
+    "cases": [
+      "FlowTest.orderQuickFilterSearchAndReset"
+    ]
+  },
+  {
+    "id": "staff.Performance",
+    "name": "销售业绩明细",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "workspace: Workspace, select: (String) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Workbench.kt",
+    "inputs": [
+      "当前身份允许查看的销售报表，销售选择回调"
+    ],
+    "outputs": [
+      "按近 30 天净额排序，点击按销售查看订单"
+    ],
+    "cases": [
+      "FlowTest.ownerReadsReportsAndEditsStock",
+      "WorkspaceTest.reportWindowUsesBeijingDays",
+      "LocalServiceTest.liveCatalogReportsReadAndFulfillment"
+    ]
+  },
+  {
+    "id": "staff.BeanRow",
+    "name": "豆单商品行",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "row: BeanDetail, open: () -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Workbench.kt",
+    "inputs": [
+      "服务端豆款、规格列表和点击回调"
+    ],
+    "outputs": [
+      "展示首个最低价规格和上下架状态，点击进入商品"
+    ],
+    "cases": [
+      "FlowTest.ownerReadsReportsAndEditsStock",
+      "FlowTest.sellerCatalogIsReadOnlyAndMessageMovesOutOfUnread"
+    ]
+  },
+  {
+    "id": "staff.BeanScreen",
+    "name": "商品及库存",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "state: WorkspaceController, user: User, row: BeanDetail",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Workbench.kt",
+    "inputs": [
+      "已登录身份、控制器和豆款"
+    ],
+    "outputs": [
+      "按规格显示可售库存，老板可上下架和调整库存"
+    ],
+    "cases": [
+      "FlowTest.ownerReadsReportsAndEditsStock",
+      "FlowTest.sellerCatalogIsReadOnlyAndMessageMovesOutOfUnread",
+      "FlowTest.privateDraftClearedAtSignOutAndCatalogHasEmptyState",
+      "LocalServiceTest.liveCatalogReportsReadAndFulfillment"
+    ]
+  },
+  {
+    "id": "staff.StockEditor",
+    "name": "调整可售库存",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "state: WorkspaceController, sku: Product, ledger: StockLedger",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Workbench.kt",
+    "inputs": [
+      "当前规格及带版本号的库存流水"
+    ],
+    "outputs": [
+      "验证袋数和原因，禁止超量出库，失败重试复用提交键"
+    ],
+    "cases": [
+      "FlowTest.ownerReadsReportsAndEditsStock",
+      "WorkspaceTest.catalogStockRequiresBossAndFreshLedger",
+      "LocalServiceTest.liveCatalogReportsReadAndFulfillment"
+    ]
+  },
+  {
+    "id": "staff.ReadState",
+    "name": "消息阅读状态",
+    "version": 1,
+    "kind": "section",
+    "permission": "staff",
+    "source": "composeApp/src/commonMain/kotlin/cafe/App.kt",
+    "inputs": [
+      "当前身份可见的消息和未读开关"
+    ],
+    "outputs": [
+      "打开消息时标为已读并跳转到对应订单，换账号清空状态"
+    ],
+    "cases": [
+      "FlowTest.sellerCatalogIsReadOnlyAndMessageMovesOutOfUnread",
+      "WorkspaceTest.messageOrderAndPrivateDetailsFollowSession",
+      "LocalServiceTest.liveCatalogReportsReadAndFulfillment"
+    ]
+  },
+  {
+    "id": "staff.Settlement",
+    "name": "到账及配送进度",
+    "version": 1,
+    "kind": "section",
+    "permission": "staff",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Detail.kt",
+    "inputs": [
+      "当前订单、服务端支付状态及物流记录"
+    ],
+    "outputs": [
+      "展示已收金额、到账时间及物流进度，仅老板能为已收款待发货订单发货"
+    ],
+    "cases": [
+      "WorkspaceTest.messageOrderAndPrivateDetailsFollowSession",
+      "LocalServiceTest.liveCatalogReportsReadAndFulfillment"
+    ]
   }
 ]

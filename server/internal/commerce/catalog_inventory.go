@@ -49,20 +49,27 @@ func (st *state) addMovement(m Movement, batch, roastDate string) {
 	st.Catalog.Ledger[m.SKUID] = append(st.Catalog.Ledger[m.SKUID], movementRecord{Movement: m, Batch: batch, RoastDate: roastDate})
 }
 func (s *Service) Movements(actor User, skuID string) ([]Movement, error) {
+	rows, _, err := s.StockLedger(actor, skuID)
+	return rows, err
+}
+
+// StockLedger reads the manual adjustment revision and movement list under one
+// lock. Reservations and cancellations add rows without advancing this version.
+func (s *Service) StockLedger(actor User, skuID string) ([]Movement, int, error) {
 	if actor.Role != Admin {
-		return nil, Forbidden
+		return nil, 0, Forbidden
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	if _, ok := s.data.product(skuID); !ok {
-		return nil, NotFound
+		return nil, 0, NotFound
 	}
 	records := s.data.Catalog.Ledger[skuID]
 	result := make([]Movement, len(records))
 	for i, row := range records {
 		result[len(result)-1-i] = row.Movement
 	}
-	return result, nil
+	return result, s.data.Catalog.Revisions[skuID] + initialVersion, nil
 }
 func (st *state) lockedBags(skuID string) int {
 	locked := 0

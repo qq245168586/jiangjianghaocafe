@@ -38,7 +38,7 @@ internal fun Customer.maskPhone(): Customer = copy(phone =
 }
 @Serializable data class Message(
     val id: String, val orderId: String, val customerName: String, val totalFen: Long,
-    val createdAt: String,
+    val createdAt: String, val read: Boolean = false,
 ) {
     override fun toString() = Copy.masked
 }
@@ -51,13 +51,18 @@ internal fun Customer.maskPhone(): Customer = copy(phone =
 internal data class Workspace(
     val orders: List<Order> = emptyList(), val customers: List<Customer> = emptyList(),
     val messages: List<Message> = emptyList(), val staff: List<User> = emptyList(),
+    val catalog: List<BeanDetail> = emptyList(), val reports: List<SalesReport> = emptyList(),
 ) {
     override fun toString() = Copy.masked
 }
-internal enum class Section { Overview, Orders, Customers, Messages }
+internal enum class Section { Overview, Orders, Customers, Catalog, Messages }
 internal fun User.canShip(order: Order) = role == Role.ADMIN && order.status == OrderStatus.TO_SHIP
 internal fun User.canTransfer() = role == Role.ADMIN
 internal fun Workspace.forSales(id: String?): Workspace {
     if (id == null) return this
-    return copy(orders = orders.filter { it.salesId == id }, customers = customers.filter { it.salesId == id })
+    return copy(
+        orders = orders.filter { it.salesId == id },
+        customers = customers.filter { it.salesId == id },
+        reports = reports.filter { it.salesId == id },
+    )
 }

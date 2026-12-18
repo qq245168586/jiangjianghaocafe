@@ -81,7 +81,10 @@ def check(run):
     movement = run.call("adjustStock", args=stock, headers=headers, body=EXAMPLES["adjustStock"])
     again = run.call("adjustStock", args=stock, headers=headers, body=EXAMPLES["adjustStock"])
     assert movement == again and movement["quantityDelta"] == 12
-    assert run.call("movements", args=stock) == [movement]
+    revision = EXAMPLES["adjustStock"]["version"] + 1
+    assert run.call("movements", args=stock, response_headers={"X-Stock-Version": str(revision)}) == [
+        movement
+    ]
     detail = run.call("productDetail", None, args=stock)
     assert detail["id"] == draft["id"] and detail["skus"][0]["available"] == 12
 

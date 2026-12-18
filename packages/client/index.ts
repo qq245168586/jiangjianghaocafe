@@ -1,9 +1,15 @@
 import type {
-  ClientRequest, CreateCustomer, Customer, Message, Order, PlaceOrder, Product,
+  ClientRequest, ClientResponse, CreateCustomer, Customer, Message, Order, PlaceOrder, Product,
   Revocation, Session, Transport, User,
 } from './models'
+import type {
+  Bean, BeanDetail, Export, FileLink, InventoryChange, Invitation, InviteLink,
+  LicenseData, Movement, Parcel, PayState, Publish, Receipt, Report, ReportQuery,
+  Settings, Spec, StaffInvite, StockLedger, Upload, UploadTicket,
+} from './management'
 import { ApiError, ErrorCode } from './locale'
 export * from './models'
+export * from './management'
 export * from './locale'
 
 const version = '/api/v1'
@@ -20,8 +26,18 @@ const paths = {
   customers: staff + '/customers',
   messages: staff + '/messages',
   sales: staff + '/sales',
+  catalog: staff + '/catalog',
+  sku: staff + '/skus',
+  reports: staff + '/reports/sales',
+  employees: staff + '/employees',
+  settings: staff + '/settings',
+  exports: staff + '/exports',
+  files: version + '/common/files',
+  print: version + '/web/orders',
 } as const
-const headers = { json: 'Content-Type', auth: 'Authorization', retry: 'Idempotency-Key' } as const
+const headers = {
+  json: 'Content-Type', auth: 'Authorization', retry: 'Idempotency-Key', stockVersion: 'X-Stock-Version',
+} as const
 const authScheme = 'Bearer '
 const mediaType = 'application/json'
 const http = { read: 'GET', create: 'POST', replace: 'PUT', remove: 'DELETE', ok: 200, redirect: 300 } as const
@@ -35,18 +51,22 @@ function connection(transport: Transport) {
   let token = ''
   let generation = 0
   const setToken = (next: string) => { token = next; generation++ }
-  async function request<T>(path: string, method: ClientRequest['method'] = http.read,
-    body?: unknown, key?: string, credential: string | null = token): Promise<T> {
+  async function exchange<T>(path: string, method: ClientRequest['method'] = http.read,
+    body?: unknown, key?: string, credential: string | null = token): Promise<ClientResponse<T>> {
     const requestHeaders: Record<string, string> = {}
     if (body !== undefined) requestHeaders[headers.json] = mediaType
     if (credential) requestHeaders[headers.auth] = authScheme + credential
     if (key) requestHeaders[headers.retry] = key
-    const { status, data } = await transport({ path, method, body, headers: requestHeaders })
+    const result = await transport({ path, method, body, headers: requestHeaders })
+    const { status, data } = result
     if (status < http.ok || status >= http.redirect) {
       const code = (data as {code?: unknown} | null)?.code
       throw new ApiError(typeof code === 'string' ? code : ErrorCode.InternalError, status)
     }
-    return data as T
+    return result as ClientResponse<T>
+  }
+  async function request<T>(...args: Parameters<typeof exchange>): Promise<T> {
+    return (await exchange<T>(...args)).data
   }
   async function login(path: string, body: object): Promise<Session> {
     setToken('')
@@ -70,7 +90,7 @@ function connection(transport: Transport) {
     setToken('')
     return pending
   }
-  return { setToken, request, login, logout }
+  return { setToken, request, exchange, login, logout }
 }
 
 export function createMiniClient(transport: Transport) {
@@ -86,14 +106,60 @@ export function createMiniClient(transport: Transport) {
   }
 }
 
+function salesQuery({ from, to, salesId }: ReportQuery): string {
+  const range = salesId === undefined ? { from, to } : { from, to, salesId }
+  return Object.entries(range).map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&')
+}
+
+const ledgerPath = (skuId: string) => resource(paths.sku, skuId) + '/movements'
+
 export function createStaffClient(transport: Transport) {
-  const { setToken, request, login, logout } = connection(transport)
+  const { setToken, request, exchange, login, logout } = connection(transport)
+
+  // Reservations and cancellations append movements but do not advance the manual revision.
+  // Always read rows and revision together. A missing or corrupt revision must prevent editing.
+  async function stockLedger(skuId: string): Promise<StockLedger> {
+    const { data, headers: responseHeaders } = await exchange<Movement[]>(ledgerPath(skuId))
+    const revision = responseHeaders?.get(headers.stockVersion)
+    if (!revision || !/^[1-9][0-9]*$/.test(revision) || !Number.isSafeInteger(Number(revision))) {
+      throw new ApiError(ErrorCode.InvalidStatus)
+    }
+    return { movements: data, version: Number(revision) }
+  }
+
   return {
     setToken, logout,
     staffLogin: (account: string, password: string) => login(paths.staffLogin, { account, password }),
     staffOrders: () => request<Order[]>(paths.staffOrders),
     staffOrder: (id: string) => request<Order>(resource(paths.staffOrders, id)),
     messages: () => request<Message[]>(paths.messages),
+    markRead: (id: string) => request<Receipt>(resource(paths.messages, id) + '/read', http.replace),
+    staffPayment: (id: string) => request<PayState>(resource(paths.staffOrders, id) + '/payment'),
+    staffParcel: (id: string) => request<Parcel>(resource(paths.staffOrders, id) + '/parcel'),
+    printCopy: (id: string) => request<Order>(resource(paths.print, id) + '/print'),
+    employees: () => request<User[]>(paths.employees),
+    inviteStaff: (input: StaffInvite) => request<Receipt>(paths.employees, http.create, input),
+    settings: () => request<Settings>(paths.settings),
+    updateSettings: (input: Settings) => request<Receipt>(paths.settings, http.replace, input),
+    reports: (query: ReportQuery) => request<Report[]>(paths.reports + '?' + salesQuery(query)),
+    newExport: (input: Export) => request<Receipt>(paths.exports, http.create, input),
+    getExport: (id: string) => request<FileLink>(resource(paths.exports, id)),
+    upload: (input: Upload) => request<UploadTicket>(paths.files, http.create, input),
+    readFile: (id: string) => request<FileLink>(resource(paths.files, id) + '/link'),
+    ocr: (id: string) => request<LicenseData>(resource(paths.files, id) + '/ocr', http.create),
+    catalog: () => request<BeanDetail[]>(paths.catalog),
+    createBean: (input: Bean) => request<BeanDetail>(paths.catalog, http.create, input),
+    updateBean: (id: string, input: Bean) => request<BeanDetail>(resource(paths.catalog, id), http.replace, input),
+    publish: (id: string, input: Publish) =>
+      request<Receipt>(resource(paths.catalog, id) + '/visibility', http.replace, input),
+    editSku: (id: string, skuId: string, input: Spec) =>
+      request<Product>(resource(resource(paths.catalog, id) + '/skus', skuId), http.replace, input),
+    stockLedger,
+    movements: (skuId: string) => request<Movement[]>(ledgerPath(skuId)),
+    adjustStock: (skuId: string, input: InventoryChange, key: string) =>
+      request<Movement>(ledgerPath(skuId), http.create, input, key),
+    invite: (id: string, input: Invitation) =>
+      request<InviteLink>(resource(paths.customers, id) + '/invitations', http.create, input),
     customers: () => request<Customer[]>(paths.customers),
     sales: () => request<User[]>(paths.sales),
     createCustomer: (input: CreateCustomer) => request<Customer>(paths.customers, http.create, input),

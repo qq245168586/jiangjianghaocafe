@@ -39,6 +39,17 @@
          </BuildableReference>
       </MacroExpansion>
       <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "0B0FFBD6E3EDE860FDFB8218"
+               BuildableName = "CafeStaffUITests.xctest"
+               BlueprintName = "CafeStaffUITests"
+               ReferencedContainer = "container:CafeStaffHost.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>

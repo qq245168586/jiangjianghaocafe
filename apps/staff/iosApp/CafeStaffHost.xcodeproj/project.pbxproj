@@ -7,13 +7,36 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		15E60E1E9BCB6796BF476B50 /* mist.png in Resources */ = {isa = PBXBuildFile; fileRef = 4135F3CD896037ACE40EEAAD /* mist.png */; };
 		16BF3A271B243FDF991FD65E /* CafeStaffHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 468D2B39E3D19D611DA5BBC9 /* CafeStaffHost.swift */; };
+		2CEB0CEF9AFCBE562281DDC2 /* pine.png in Resources */ = {isa = PBXBuildFile; fileRef = 29B234B58180EBA17C729FD8 /* pine.png */; };
 		31E341EDBBF90F5F89E34FCE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 109EB36584FEF9F594CDBB6F /* Assets.xcassets */; };
+		4D3DD0C70C6A7547B0A5AA0F /* gold.png in Resources */ = {isa = PBXBuildFile; fileRef = B0645D3CADC813E2FA152967 /* gold.png */; };
+		4EC2DC2CA6AC4E33A33378A1 /* WorkspaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34D0DB33C811BECCA064FF85 /* WorkspaceTests.swift */; };
+		8EE73A7EC601CDC77CBDC8A3 /* ridge.png in Resources */ = {isa = PBXBuildFile; fileRef = 5A674850BC36198259BE814F /* ridge.png */; };
+		922B686FB82853477F189EAE /* sun.png in Resources */ = {isa = PBXBuildFile; fileRef = 35004611EA2C0FBE622552A8 /* sun.png */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		892814BFCBFD5CA2A8A0D85C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EF0D9C3E631F6BBDF85D7621 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 92F26B676F473BE298A4DC08;
+			remoteInfo = CafeStaffHost;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		109EB36584FEF9F594CDBB6F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		29B234B58180EBA17C729FD8 /* pine.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = pine.png; sourceTree = "<group>"; };
+		34D0DB33C811BECCA064FF85 /* WorkspaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceTests.swift; sourceTree = "<group>"; };
+		35004611EA2C0FBE622552A8 /* sun.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = sun.png; sourceTree = "<group>"; };
+		4135F3CD896037ACE40EEAAD /* mist.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = mist.png; sourceTree = "<group>"; };
 		468D2B39E3D19D611DA5BBC9 /* CafeStaffHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CafeStaffHost.swift; sourceTree = "<group>"; };
+		5A674850BC36198259BE814F /* ridge.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = ridge.png; sourceTree = "<group>"; };
+		71A7C2980BCAEEBAE210088F /* CafeStaffUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CafeStaffUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B0645D3CADC813E2FA152967 /* gold.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = gold.png; sourceTree = "<group>"; };
 		DE1D5FD0F648D2F0AF32CE6A /* CafeStaffHost.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CafeStaffHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -22,8 +45,29 @@
 			isa = PBXGroup;
 			children = (
 				DE1D5FD0F648D2F0AF32CE6A /* CafeStaffHost.app */,
+				71A7C2980BCAEEBAE210088F /* CafeStaffUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		123BB8390AE8EDC1EE65C4A6 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				34D0DB33C811BECCA064FF85 /* WorkspaceTests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		5777F2355225C2A57D98997C /* Artwork */ = {
+			isa = PBXGroup;
+			children = (
+				B0645D3CADC813E2FA152967 /* gold.png */,
+				4135F3CD896037ACE40EEAAD /* mist.png */,
+				29B234B58180EBA17C729FD8 /* pine.png */,
+				5A674850BC36198259BE814F /* ridge.png */,
+				35004611EA2C0FBE622552A8 /* sun.png */,
+			);
+			path = Artwork;
 			sourceTree = "<group>";
 		};
 		DEA1918EE7751516897E087D /* Source */ = {
@@ -31,6 +75,7 @@
 			children = (
 				109EB36584FEF9F594CDBB6F /* Assets.xcassets */,
 				468D2B39E3D19D611DA5BBC9 /* CafeStaffHost.swift */,
+				5777F2355225C2A57D98997C /* Artwork */,
 			);
 			path = Source;
 			sourceTree = "<group>";
@@ -39,6 +84,7 @@
 			isa = PBXGroup;
 			children = (
 				DEA1918EE7751516897E087D /* Source */,
+				123BB8390AE8EDC1EE65C4A6 /* UITests */,
 				009FBFEE66B15B255DDA6472 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -46,6 +92,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		0B0FFBD6E3EDE860FDFB8218 /* CafeStaffUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 66A22B94A1EAF883B0A01CFE /* Build configuration list for PBXNativeTarget "CafeStaffUITests" */;
+			buildPhases = (
+				961737968F727E6BBED9E6C4 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				15087E2F5A51DF729EE90E60 /* PBXTargetDependency */,
+			);
+			name = CafeStaffUITests;
+			packageProductDependencies = (
+			);
+			productName = CafeStaffUITests;
+			productReference = 71A7C2980BCAEEBAE210088F /* CafeStaffUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		92F26B676F473BE298A4DC08 /* CafeStaffHost */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 382ED4D1B6AC9FDA0C39939C /* Build configuration list for PBXNativeTarget "CafeStaffHost" */;
@@ -74,6 +138,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					0B0FFBD6E3EDE860FDFB8218 = {
+						TestTargetID = 92F26B676F473BE298A4DC08;
+					};
 				};
 			};
 			buildConfigurationList = 56493349DFB0F4BB9C60CBF8 /* Build configuration list for PBXProject "CafeStaffHost" */;
@@ -91,6 +158,7 @@
 			projectRoot = "";
 			targets = (
 				92F26B676F473BE298A4DC08 /* CafeStaffHost */,
+				0B0FFBD6E3EDE860FDFB8218 /* CafeStaffUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -101,6 +169,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				31E341EDBBF90F5F89E34FCE /* Assets.xcassets in Resources */,
+				4D3DD0C70C6A7547B0A5AA0F /* gold.png in Resources */,
+				15E60E1E9BCB6796BF476B50 /* mist.png in Resources */,
+				2CEB0CEF9AFCBE562281DDC2 /* pine.png in Resources */,
+				8EE73A7EC601CDC77CBDC8A3 /* ridge.png in Resources */,
+				922B686FB82853477F189EAE /* sun.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -129,6 +202,14 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		961737968F727E6BBED9E6C4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4EC2DC2CA6AC4E33A33378A1 /* WorkspaceTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		EB66D1FC68B9D8155CA8F70D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -139,7 +220,33 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		15087E2F5A51DF729EE90E60 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 92F26B676F473BE298A4DC08 /* CafeStaffHost */;
+			targetProxy = 892814BFCBFD5CA2A8A0D85C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		4ECAF6533EABB1F3BA62D855 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cn.yuroast.staff.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CafeStaffHost;
+			};
+			name = Debug;
+		};
 		74772AC7F9DE6EB41DAB17D4 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -218,11 +325,29 @@
 			};
 			name = Release;
 		};
+		C7E44C67E8C8494B35656BFF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cn.yuroast.staff.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CafeStaffHost;
+			};
+			name = Release;
+		};
 		E4C5DB6E3BDEA326B7AEF2E4 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				"CAFE_API_BASE_URL[sdk=iphonesimulator*]" = "http://localhost:8080";
+				"CAFE_API_BASE_URL[sdk=iphonesimulator*]" = "http://localhost:8000";
 				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
@@ -322,6 +447,15 @@
 			buildConfigurations = (
 				F85483D2F06010FF093660AD /* Debug */,
 				98EA81AB48107A7E810A793F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		66A22B94A1EAF883B0A01CFE /* Build configuration list for PBXNativeTarget "CafeStaffUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4ECAF6533EABB1F3BA62D855 /* Debug */,
+				C7E44C67E8C8494B35656BFF /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

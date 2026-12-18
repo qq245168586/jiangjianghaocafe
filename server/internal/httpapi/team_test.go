@@ -56,3 +56,41 @@ func TestStrictOpenAPIFields(t *testing.T) {
 		t.Fatal("boolean, including false, must be supplied")
 	}
 }
+
+func TestMessageReadReceiptIsScopedAndOptional(t *testing.T) {
+	c, cfg := newClient(t)
+	admin := c.signIn(staff, staffLogin{commerce.AdminID, cfg.AdminPassword}, commerce.Admin)
+	sales := c.signIn(staff, staffLogin{commerce.SalesID, cfg.SalesPassword}, commerce.Sales)
+	type marker struct {
+		ID, OrderID string
+		Read        *bool
+	}
+	inbox := func(actor client) []marker {
+		var rows []marker
+		if err := json.Unmarshal(actor.invoke(get+staff+messagesPath, nil, 200), &rows); err != nil || len(rows) == 0 {
+			t.Fatalf("inbox: %v", err)
+		}
+		return rows
+	}
+	first := inbox(sales)[0]
+	if first.Read != nil {
+		t.Fatal("unread messages must retain the v1 shape")
+	}
+	path := put + staff + messagesPath + "/" + first.ID + "/read"
+	admin.invoke(path, nil, 404)
+	sales.invoke(path, nil, 200)
+	sales.invoke(path, nil, 200)
+	again := inbox(sales)[0]
+	if again.ID != first.ID || again.Read == nil || !*again.Read {
+		t.Fatal("missing read marker after acknowledgement")
+	}
+	for _, row := range inbox(admin) {
+		if row.OrderID == first.OrderID {
+			if row.Read != nil || row.ID == first.ID {
+				t.Fatal("read receipt leaked between staff accounts")
+			}
+			return
+		}
+	}
+	t.Fatal("the owner did not receive an independent notification")
+}

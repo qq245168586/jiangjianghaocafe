@@ -44,6 +44,53 @@ internal class Sandbox : StaffRepository {
         detailGate?.await()
         return data.orders.first { it.id == id }
     }
+    val stockKeys = mutableListOf<String>()
+    var ledgerGate: CompletableDeferred<Unit>? = null
+    var failNextWrite = false
+    var ledgerReads = 0
+    var stockWrites = 0
+    var publications = 0
+    var reads = 0
+    override suspend fun payment(id: String): PayState {
+        val order = data.orders.single { it.id == id }
+        val paid = order.status !in setOf(OrderStatus.UNPAID, OrderStatus.CLOSED)
+        return PayState(id, order.status, false, if (paid) order.totalFen else 0)
+    }
+    override suspend fun parcel(id: String): Parcel {
+        val order = data.orders.single { it.id == id }
+        return Parcel(checkNotNull(order.carrier), checkNotNull(order.trackingNo), emptyList())
+    }
+    override suspend fun markRead(id: String) {
+        reads++
+        data = data.copy(messages = data.messages.map { if (it.id == id) it.copy(read = true) else it })
+    }
+    override suspend fun publish(id: String, change: Publish) {
+        publications++
+        data = data.copy(catalog = data.catalog.map {
+            if (it.id == id) it.copy(visible = change.visible, bean = it.bean.copy(version = change.version + 1))
+            else it
+        })
+    }
+    override suspend fun ledger(id: String): StockLedger {
+        ledgerReads++
+        ledgerGate?.await()
+        return StockLedger(id, stockWrites + 1, emptyList())
+    }
+    override suspend fun adjustStock(id: String, change: InventoryChange, key: String) {
+        assertTrue(key.isNotBlank())
+        stockKeys.add(key)
+        if (failNextWrite) {
+            failNextWrite = false
+            throw java.io.IOException()
+        }
+        assertEquals(stockWrites + 1, change.version)
+        stockWrites++
+        data = data.copy(catalog = data.catalog.map { row ->
+            row.copy(skus = row.skus.map { sku ->
+                if (sku.id == id) sku.copy(available = sku.available + change.quantityDelta) else sku
+            })
+        })
+    }
     override suspend fun ship(id: String, carrier: String, tracking: String): Order {
         shipments++
         shipGate?.await()
@@ -174,5 +221,87 @@ class WorkspaceTest {
         screen.ship("Courier", "100")
         assertEquals(1, repo.shipments)
         assertEquals(OrderStatus.SHIPPED, screen.detail?.status)
+    }
+
+    @Test fun catalogStockRequiresBossAndFreshLedger() {
+        val sku = Product("p", "Green", "Brazil", "Dark", "Cocoa", 250, 6300, 5)
+        val bean = BeanDetail("bean", Bean("Green", "Brazil", "SOE", "Dark", "Cocoa", "gold", 1), true, listOf(sku))
+        repo.data = repo.data.copy(catalog = listOf(bean))
+        screen.login(repo.seller.id, "valid")
+        screen.openStock(sku)
+        screen.adjustStock(sku, 1, "Delivery")
+        screen.publish(bean, false)
+        assertNull(screen.stock)
+        assertEquals(0, repo.ledgerReads + repo.stockWrites + repo.publications)
+        screen.signOut()
+        screen.login(repo.owner.id, "valid")
+        screen.adjustStock(sku, 1, "Delivery")
+        assertEquals(0, repo.stockWrites)
+        repo.ledgerGate = CompletableDeferred()
+        screen.openStock(sku)
+        screen.closeStock()
+        repo.ledgerGate!!.complete(Unit)
+        assertNull(screen.stock)
+        screen.openStock(sku)
+        assertEquals(sku.id, screen.stock?.skuId)
+        screen.adjustStock(sku.copy(id = "other"), 1, "Delivery")
+        screen.adjustStock(sku, 0, "Delivery")
+        screen.adjustStock(sku, -6, "Damaged")
+        screen.adjustStock(sku, 3, "  ")
+        assertEquals(0, repo.stockWrites)
+        repo.failNextWrite = true
+        screen.adjustStock(sku, 3, "Delivery")
+        assertEquals(Copy.problem, screen.error)
+        assertEquals(sku.id, screen.stock?.skuId)
+        screen.adjustStock(sku, 3, "Delivery")
+        assertEquals(2, repo.stockKeys.size)
+        assertEquals(1, repo.stockKeys.distinct().size)
+        assertNull(screen.stock)
+        assertEquals(1, repo.stockWrites)
+        assertEquals(8, screen.data.catalog.single().skus.single().available)
+        screen.adjustStock(sku, 3, "Delivery")
+        assertEquals(1, repo.stockWrites)
+        screen.publish(bean, false)
+        assertFalse(screen.data.catalog.single().visible)
+        screen.publish(bean, false)
+        assertEquals(1, repo.publications)
+        screen.openStock(screen.data.catalog.single().skus.single())
+        screen.signOut()
+        assertNull(screen.stock)
+        assertTrue(screen.data.catalog.isEmpty())
+    }
+
+    @Test fun messageOrderAndPrivateDetailsFollowSession() {
+        screen.login(repo.owner.id, "valid")
+        val incoming = screen.data.messages.single()
+        screen.openMessage(incoming.copy(orderId = repo.unpaid.id))
+        assertNull(screen.detail)
+        screen.openMessage(incoming)
+        assertEquals(repo.paid.id, screen.detail?.id)
+        assertTrue(screen.data.messages.single().read)
+        assertEquals(1, repo.reads)
+        assertEquals(repo.paid.totalFen, screen.payment?.paidFen)
+        assertNull(screen.parcel)
+        screen.ship("Parcel", "Tracking")
+        assertEquals("Tracking", screen.parcel?.trackingNo)
+        assertFalse(screen.parcel.toString().contains("Tracking"))
+        screen.close()
+        assertNull(screen.payment)
+        assertNull(screen.parcel)
+        screen.openMessage(screen.data.messages.single())
+        assertEquals(1, repo.reads)
+        screen.signOut()
+        assertNull(screen.payment)
+        assertNull(screen.parcel)
+        assertTrue(screen.data.messages.isEmpty())
+    }
+
+    @Test fun reportWindowUsesBeijingDays() {
+        assertEquals(ReportPeriod("2026-12-03", "2027-01-01"), ReportPeriod.endingAt("2026-12-31T16:00:00Z"))
+        assertEquals(ReportPeriod("2024-02-01", "2024-03-01"), ReportPeriod.endingAt("2024-03-01T15:59:59Z"))
+        val reports = listOf(repo.owner, repo.seller).map { SalesReport(it.id, it.name, 30200, 2, 1, 2000, 3) }
+        val workspace = repo.data.copy(reports = reports)
+        assertEquals(reports, workspace.forSales(null).reports)
+        assertEquals(reports.last(), workspace.forSales(repo.seller.id).reports.single())
     }
 }

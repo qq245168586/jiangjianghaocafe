@@ -33,7 +33,7 @@ function primary(){
  const {apps,docs}=require('./freeze.cjs').verify()
  node('literals','tools/check-standards.cjs')
  const quality={}
- for(const [suite,key] of [['standards','standards'],['freeze','freeze'],['client','sdk'],['terminal','terminal']]){
+ for(const [suite,key] of [['standards','standards'],['freeze','freeze'],['client','sdk'],['terminal','terminal'],['tunnel','tunnel']]){
   const out=node(suite,'--test','--test-reporter=tap','tools/tests/'+suite+'.test.cjs')
   assert.match(out,/^# skipped 0$/m)
   quality[key]=Number(out.match(/^# pass (\d+)$/m)?.[1])

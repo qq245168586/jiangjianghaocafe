@@ -1,10 +1,11 @@
 import { project, View, type ViewProps } from '../views'
-import { ArrowUpRight, ClipboardList, Clock3, Truck, Building2, ChevronRight } from 'lucide-react'
+import { ArrowUpRight, ClipboardList, Clock3, Truck, Building2, ChevronRight, Info } from 'lucide-react'
 import { money } from '@client'
 import { zh } from '@staff/zh'
 import { paidSummary } from '@staff/summary'
 import { Tab } from '@staff/workspace'
 import { OrderTable } from './OrderTable'
+import { Trend } from './Trend'
 
 const metricIcons = [ClipboardList, Clock3, Truck, Building2]
 
@@ -12,20 +13,24 @@ function PaidOverview({ vm }: ViewProps<typeof View.PaidOverview>) {
   const byOwner = vm.admin && !vm.filter
   const { rows, totalFen, count } = paidSummary(vm.visibleOrders, byOwner)
   return (
-    <div className="card overview">
-      <section className="amount">
-        <h2>{zh.paidTotal}</h2>
-        <strong>{money(totalFen)}</strong>
-        <b>{zh.paidCount} {count}</b>
-        <p>{zh.paidHint}</p>
-      </section>
-      <section className="breakdown">
-        <h2>{byOwner ? zh.ownerBreakdown : zh.customerBreakdown}</h2>
+    <div className="overview">
+      <Trend orders={vm.visibleOrders}/>
+      <section className="card breakdown">
+        <div className="row">
+          <h2>{byOwner ? zh.ownerBreakdown : zh.customerBreakdown}</h2>
+          <span>{zh.paidCount} {count}</span>
+        </div>
+        <section className="amount">
+          <span>{zh.paidTotal}<Info aria-label={zh.paidHint} /></span>
+          <strong>{money(totalFen)}</strong>
+          <p>{zh.paidHint}</p>
+        </section>
         {rows.map(row => (
           <div key={row.id} className="contribution">
+            <i className="avatar">{row.name[0]}</i>
             <span title={row.name}>{row.name}</span>
-            <meter min={0} max={totalFen} value={row.totalFen} aria-label={row.name} />
             <b>{money(row.totalFen)}</b>
+            <meter min={0} max={totalFen} value={row.totalFen} aria-label={row.name} />
           </div>
         ))}
         {!rows.length && <p>{zh.noPaid}</p>}
@@ -42,8 +47,9 @@ export function Dashboard({ vm }: ViewProps<typeof View.Dashboard>) {
           const Icon = metricIcons[index]
           return (
             <button key={metric.title} onClick={() => vm.navigate(metric.tab, metric.status)}>
-              <div className="row"><Icon /><ArrowUpRight /></div>
+              <i><Icon /></i>
               <span>{metric.title}</span><strong>{metric.count}</strong>
+              <ArrowUpRight/>
             </button>
           )
         })}

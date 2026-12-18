@@ -32,6 +32,9 @@ const operations=read('tools/spec/operations.txt').split('\n').filter(l=>l&&!l.s
   if(group==='hook') for(const h of ['Serial','Nonce','Timestamp']) param('Wechatpay-'+h)
   if(id==='reports') {param('from','date',true,'query'); param('to','date',true,'query');param('salesId','str',false,'query')}
   const success=output==='-'?{204:{description:'验签处理完成，已处理的重复事件同样返回成功'}}:{200:{description:'成功',content:content(output)}}
+  if (id==='movements') success[200].headers={
+    'X-Stock-Version':{description:'本次库存流水对应的手工调账版本。下一次调整请原样传入 version。',schema:schema('count')}
+  }
   const responses={...success}
   if(group==='hook'){
     responses['400']={description:'格式、验签或业务核验失败。不得触发发货。'}

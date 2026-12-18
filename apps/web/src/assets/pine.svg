@@ -1,0 +1,23 @@
+<svg width="680" height="888" viewBox="0 0 170 222" xmlns="http://www.w3.org/2000/svg"><defs>
+ <linearGradient id="pouch" x1="0" x2="1" y2="0"><stop stop-color="#cbc0aa"/><stop offset=".06" stop-color="#fffdf1"/><stop offset=".26" stop-color="#f6f1e2"/><stop offset=".85" stop-color="#efe7d7"/><stop offset="1" stop-color="#c3b69c"/></linearGradient>
+ <linearGradient id="shiny" x1="0" x2="1" y2=".1"><stop stop-color="#443322" stop-opacity=".22"/><stop offset=".08" stop-color="white" stop-opacity=".1"/><stop offset=".47" stop-color="white" stop-opacity="0"/><stop offset=".87" stop-color="#201400" stop-opacity=".08"/><stop offset=".94" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#201d11" stop-opacity=".18"/></linearGradient></defs>
+ <path d="M18 9H144L153 57L159 203L142 211L39 208Z" fill="#bdae96"/><path d="M144 10L145 187L156 200L149 55Z" fill="#8d8069"/>
+ <path d="M18 8L144 9L142 40Q148 124 144 208L15 206Q14 117 19 39Z" fill="url(#pouch)" stroke="#d6c9b0" stroke-width="1"/>
+ <path d="M18 21h125M18 25h125M19 36h123" stroke="#ac9f85" opacity=".55"/><path d="M18 22h125M18 26h125M19 37h123" stroke="#fffefb"/>
+ <g fill="#39251F"><g transform="translate(25 45) scale(.47)">
+  <path d="M24.8 24.6C12.1 27.7 4.8 14 9.9 6.4C10.8 18 23.5 16 24.8 24.6ZM13 4.4C22.7 1.8 31.8 11.2 27.1 21.2C24.8 13.5 14.1 15.6 13 4.4ZM33.1 24.1C27.4 12.3 39.7 1.3 50.5 4.9C46.8 14.5 36.6 10.6 33.1 24.1ZM36.2 25.1C38.4 15.3 49.8 18.6 52.5 7.7C55.9 16.7 47.4 27.1 36.2 25.1Z"/>
+  <path fill-rule="evenodd" d="M4 29H52C67 29 65.1 50 48.1 50H47C42.8 56.3 36.1 60 27.6 60C14.2 60 4 50.1 4 35V29ZM51.3 42.7C57.5 42.1 58.5 35.2 52.2 35.2H51.7C51.7 37.8 51.6 40.3 50.9 42.7ZM15 39C16.5 46.2 21.5 50.4 28.1 50.4C35 50.4 40.1 45.9 41.2 39C33.9 46 22.5 46 15 39Z"/>
+</g>
+ <text x="60" y="60.5" font-size="14.4" font-weight="800" letter-spacing=".5" font-family="PingFang SC,Microsoft YaHei,sans-serif">姜姜好咖啡</text>
+ <text x="60.5" y="71" font-size="6.3" font-weight="bold" letter-spacing="1.28" font-family="Arial,sans-serif">JIANG JIANG HAO</text></g>
+ <rect x="22" y="84" width="118" height="98" rx="4" fill="#523026"/>
+ <g fill="#FDE3AB" font-family="Arial,sans-serif"><text x="29" y="105" font-size="16.8" font-weight="900" letter-spacing="-.8">CLASSIC</text>
+ <text x="29" y="115" font-size="6.3" font-weight="bold" letter-spacing="1">HOUSE BLEND</text>
+ <circle cx="108" cy="130" r="9.5" fill="#ffd786"/>
+ <path d="M45 118Q45 128 52 128Q45 128 45 138Q45 128 38 128Q45 128 45 118M65 129Q65 136 70 136Q65 136 65 143Q65 136 60 136Q65 136 65 129"/>
+ <path d="M22 150 C46 118 72 180 102 146 Q117 125 140 143" fill="none" stroke="#FDE3AB" stroke-width="1.25" /><path d="M22 153.2 C46 122 72 181.6 102 149 Q117 129 140 146.5" fill="none" stroke="#FDE3AB" stroke-width="1.25" /><path d="M22 156.4 C46 126 72 183.2 102 152 Q117 133 140 150" fill="none" stroke="#FDE3AB" stroke-width="1.25" /><path d="M22 159.6 C46 130 72 184.8 102 155 Q117 137 140 153.5" fill="none" stroke="#FDE3AB" stroke-width="1.25" /><path d="M22 162.8 C46 134 72 186.4 102 158 Q117 141 140 157" fill="none" stroke="#FDE3AB" stroke-width="1.25" /><path d="M22 166 C46 138 72 188 102 161 Q117 145 140 160.5" fill="none" stroke="#FDE3AB" stroke-width="1.25" /><path d="M22 169.2 C46 142 72 189.6 102 164 Q117 149 140 164" fill="none" stroke="#FDE3AB" stroke-width="1.25" /><path d="M22 172.4 C46 146 72 191.2 102 167 Q117 153 140 167.5" fill="none" stroke="#FDE3AB" stroke-width="1.25" /><path d="M22 175.6 C46 150 72 192.8 102 170 Q117 157 140 171" fill="none" stroke="#FDE3AB" stroke-width="1.25" /><path d="M22 178.8 C46 154 72 194.4 102 173 Q117 161 140 174.5" fill="none" stroke="#FDE3AB" stroke-width="1.25" /></g>
+ <g transform="translate(126 92) rotate(-12)" text-anchor="middle">
+ <rect x="-14.5" y="-10" width="29" height="20" rx="4" fill="#C44124" stroke="#fff3d9" stroke-width="1.6"/>
+ <text y="4" font-size="11.5" font-family="Songti SC,STSong,serif" font-weight="900" fill="#fff3d9" stroke="#fff3d9" stroke-width=".45">够姜</text></g>
+ <text x="25" y="196" font-family="Arial,sans-serif" font-size="6.5" font-weight="bold" letter-spacing=".65" fill="#39251F">SPECIALTY COFFEE　 /　 1 KG</text>
+ <path d="M18 10L144 10L142 40Q148 124 144 208L15 206Q14 117 19 39Z" fill="url(#shiny)"/><path d="M16 206L25 184L21 202L130 206M143 205L131 176L139 192L143 160" fill="#62583f" opacity=".18"/></svg>
