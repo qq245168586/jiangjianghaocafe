@@ -52,15 +52,11 @@ type worker struct {
 	Salt           string
 	Hash           []byte
 }
-type deviceLink struct {
-	Owner, Session, Platform, TokenDigest string
-	Version                               int
-}
 type TeamState struct {
 	Workers     map[string]worker
 	History     []AuditEntry
 	Read        map[string]bool
-	Devices     map[string]deviceLink
+	Devices     map[string]deviceLink `json:"-"`
 	Preferences map[string]bool
 	Versions    map[string]int
 }
@@ -233,44 +229,6 @@ func (s *Service) MarkRead(actor User, id string) (Ack, error) {
 	})
 }
 func proofDigest(v string) string { b := sha256.Sum256([]byte(v)); return hex.EncodeToString(b[:]) }
-func (st *state) removeDevices(id, session string) {
-	for device, d := range st.Team.Devices {
-		if d.Owner == id && (session == "" || d.Session == session) {
-			delete(st.Team.Devices, device)
-		}
-	}
-}
-func (s *Service) UnlinkSession(actor User, session string) error {
-	if !actor.Role.IsSeller() {
-		return nil
-	}
-	_, err := commit(s, func(st *state) (bool, error) { st.removeDevices(actor.ID, proofDigest(session)); return true, nil })
-	return err
-}
-func (s *Service) Device(actor User, session, id, platform, token string, remove bool) (Ack, error) {
-	if !actor.Role.IsSeller() {
-		return Ack{}, Forbidden
-	}
-	if !textWithin(id, 1, maxReference) || (!remove && (!textWithin(strings.TrimSpace(token), 1, 4096) || (platform != "IOS" && platform != "ANDROID" && platform != "HARMONY"))) {
-		return Ack{}, InvalidInput
-	}
-	return commit(s, func(st *state) (Ack, error) {
-		prev, ok := st.Team.Devices[id]
-		sessionID := proofDigest(session)
-		if ok && prev.Owner != actor.ID {
-			return Ack{}, NotFound
-		}
-		if remove {
-			if !ok || prev.Session != sessionID {
-				return Ack{}, NotFound
-			}
-			delete(st.Team.Devices, id)
-			return Ack{id, "REMOVED", prev.Version + 1}, nil
-		}
-		st.Team.Devices[id] = deviceLink{actor.ID, sessionID, platform, proofDigest(token), prev.Version + 1}
-		return Ack{id, "BOUND", prev.Version + 1}, nil
-	})
-}
 
 // These grants are scoped to the process and are deliberately excluded from snapshots.
 type validationGrant struct {

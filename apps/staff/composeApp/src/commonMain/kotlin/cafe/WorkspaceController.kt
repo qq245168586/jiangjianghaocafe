@@ -10,13 +10,14 @@ import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-private const val MaxStockReason = 240
-private const val MaxShelfBags = 1_000_000
 private data class StockAttempt(val id: String, val change: InventoryChange, val key: String) {
     override fun toString() = Copy.masked
 }
 
 internal class WorkspaceController(private val api: StaffRepository, private val scope: CoroutineScope) {
+    val management: ManagementApi? get() = api.management
+    var loaded by mutableStateOf(false)
+        private set
     var user by mutableStateOf<User?>(null)
         private set
     var data by mutableStateOf(Workspace())
@@ -70,6 +71,8 @@ internal class WorkspaceController(private val api: StaffRepository, private val
         running?.cancel()
         running = null
         busy = false
+        loaded = false
+        NotificationBridge.clear()
         api.signOut()
         user = null
         data = Workspace()
@@ -109,6 +112,7 @@ internal class WorkspaceController(private val api: StaffRepository, private val
         if (current == generation) {
             data = if (user?.ordersOnly == true) Workspace(orders = result.orders)
                 else result.copy(customers = result.customers.map(Customer::maskPhone))
+            loaded = true
             profile = data.customers.find { it.id == profile?.id }
             val before = detail
             val order = data.orders.find { it.id == before?.id }
@@ -129,8 +133,10 @@ internal class WorkspaceController(private val api: StaffRepository, private val
         }
     }
 
+    var refreshId by mutableIntStateOf(0)
+        private set
     fun refresh() {
-        if (user != null) execute { load(recheck = true) }
+        if (user != null) execute { load(recheck = true); refreshId++ }
     }
 
     suspend fun poll() {
@@ -181,6 +187,15 @@ internal class WorkspaceController(private val api: StaffRepository, private val
         showOrder(result, generation)
     }
 
+    fun openNotification(messageId: String): Boolean {
+        if (!loaded || busy || user?.ordersOnly != false) return false
+        val incoming = data.messages.firstOrNull { it.id == messageId } ?: return false
+        close()
+        section = Section.Messages
+        openMessage(incoming)
+        return true
+    }
+
     fun openMessage(row: Message) {
         if (user?.ordersOnly != false) return
         val incoming = data.messages.find { it.id == row.id && it.orderId == row.orderId } ?: return
@@ -223,7 +238,7 @@ internal class WorkspaceController(private val api: StaffRepository, private val
     }
 
     @OptIn(ExperimentalUuidApi::class)
-    fun adjustStock(sku: Product, delta: Int, reason: String) {
+    fun adjustStock(sku: Product, delta: Int, reason: String, batch: String? = null, roastDate: String? = null) {
         if (user?.role != Role.ADMIN || busy) return
         val snapshot = stock?.takeIf { it.skuId == sku.id } ?: return
         if (!hasSku(sku)) {
@@ -231,11 +246,18 @@ internal class WorkspaceController(private val api: StaffRepository, private val
             return
         }
         val note = reason.trim()
-        if (delta == 0 || delta !in -sku.available..(MaxShelfBags - sku.available) || note.length !in 1..MaxStockReason) {
+        if (delta == 0 || delta !in -sku.available..(CatalogLimits.Bags - sku.available) ||
+            note.length !in 1..CatalogLimits.Reason) {
             error = Copy.invalid
             return
         }
-        val change = InventoryChange(delta, note, snapshot.version)
+        val lot = batch?.trim().orEmpty()
+        val roasted = roastDate?.trim().orEmpty()
+        if (lot.length > CatalogLimits.Batch || !validRoastDate(roasted)) {
+            error = Copy.invalid
+            return
+        }
+        val change = InventoryChange(delta, note, snapshot.version, lot.ifBlank { null }, roasted.ifBlank { null })
         val attempt = pendingStock?.takeIf { it.id == sku.id && it.change == change }
             ?: StockAttempt(sku.id, change, Uuid.random().toString())
         execute {

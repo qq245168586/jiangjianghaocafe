@@ -230,7 +230,7 @@ func projectRows(tx *sql.Tx, st state) error {
 	}
 	for user, rows := range st.Inboxes {
 		for _, m := range rows {
-			if _, err := tx.Exec("INSERT INTO inbox VALUES(?,?,?,?)", user, m.ID, m.OrderID, m.Read); err != nil {
+			if _, err := tx.Exec("INSERT INTO inbox VALUES(?,?,?,?)", user, m.ID, m.OrderID, st.Team.Read[m.ID]); err != nil {
 				return err
 			}
 		}

@@ -137,7 +137,16 @@ func (s *Service) Catalog(actor User) ([]BeanDetail, error) {
 	slices.Sort(ids)
 	results := make([]BeanDetail, 0, len(ids))
 	for _, id := range ids {
-		results = append(results, s.data.beanView(index, id))
+		detail := s.data.beanView(index, id)
+		if actor.Role == Admin {
+			for i, sku := range detail.SKUs {
+				spec := index.Specs[sku.ID].Spec
+				detail.SKUs[i].Threshold = spec.Threshold
+				detail.SKUs[i].SpecVersion = spec.Version
+				detail.SKUs[i].SpecCode = spec.Code
+			}
+		}
+		results = append(results, detail)
 	}
 	return results, nil
 }
@@ -281,7 +290,9 @@ func (s *Service) EditSKU(actor User, id, skuID string, spec Spec) (Product, err
 			st.Products = append(st.Products, Product{ID: skuID})
 			p = &st.Products[len(st.Products)-1]
 			entry.Bean.SpecIDs = append(entry.Bean.SpecIDs, skuID)
-		} else if spec.Version != 0 && spec.Version != previous.Spec.Version {
+		} else if spec.Version != previous.Spec.Version {
+			// A request without a revision is a create. It must never replace
+			// a SKU that another manager just added under the same identifier.
 			return Product{}, InvalidStatus
 		}
 		spec.Version = previous.Spec.Version + 1

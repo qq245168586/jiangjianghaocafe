@@ -1,9 +1,14 @@
-import { UIAbility } from '@kit.AbilityKit';
+import { UIAbility, Want } from '@kit.AbilityKit';
+import { handleNotice } from '../pages/NativeHost';
 import { window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { CANVAS, INK, PANEL } from './Brand';
 
 export default class EntryAbility extends UIAbility {
+  onCreate(want: Want): void { handleNotice(want); }
+
+  onNewWant(want: Want): void { handleNotice(want); }
+
   async onWindowStageCreate(stage: window.WindowStage): Promise<void> {
     try {
       const mainWindow = stage.getMainWindowSync();

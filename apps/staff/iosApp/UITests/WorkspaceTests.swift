@@ -78,6 +78,12 @@ final class WorkspaceTests: XCTestCase {
             capture(account + "-overview")
             for section in ["Orders", "Customers", "Catalog", "Messages"] {
                 awaitItem("nav-" + section).tap()
+                if section == "Messages" {
+                    _ = awaitItem("staff-notifications")
+                    if account == "admin", environment["CAFE_SIMULATOR_ALERTS"] == "1" {
+                        try checkNotifications()
+                    }
+                }
                 capture(account + "-" + section)
             }
         }
@@ -85,6 +91,35 @@ final class WorkspaceTests: XCTestCase {
         _ = awaitItem("staff-account")
         XCTAssertFalse(item("overview-sales").exists)
         XCTAssertFalse(item("dispatch-desk").exists)
+    }
+
+    private func checkNotifications() throws {
+        #if targetEnvironment(simulator)
+        let request = item("staff-request-alerts")
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        if request.exists {
+            request.tap()
+            let prompt = system.alerts.firstMatch
+            XCTAssertTrue(prompt.waitForExistence(timeout: 8))
+            let allow = try XCTUnwrap(prompt.buttons.allElementsBoundByIndex.last)
+            allow.tap()
+            XCTAssertTrue(request.waitForNonExistence(timeout: 8))
+        }
+        // Only an opt-in simulator run pairs this test with simctl push.
+        let banner = system.descendants(matching: .any).matching(identifier: "NotificationShortLookView").firstMatch
+        XCTContext.runActivity(named: "SIMULATOR_READY_FOR_ORDER") { _ in }
+        XCTAssertTrue(banner.waitForExistence(timeout: 22))
+        banner.tap()
+        let back = awaitEnabled("staff-back")
+        XCTAssertFalse(item("staff-notifications").exists)
+        if let order = environment["CAFE_SIMULATOR_ORDER"] {
+            let match = NSPredicate(format: "label CONTAINS %@", order)
+            XCTAssertTrue(app.descendants(matching: .any).matching(match).firstMatch.waitForExistence(timeout: 12))
+        }
+        capture("notification-order")
+        back.tap()
+        _ = awaitItem("staff-notifications")
+        #endif
     }
 
     func testAllStaffRoles() throws {

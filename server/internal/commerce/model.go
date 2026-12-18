@@ -87,6 +87,10 @@ type Product struct {
 	WeightGrams int    `json:"weightGrams"`
 	PriceFen    int64  `json:"priceFen"`
 	Available   int    `json:"available"`
+	// Only the owner's catalog carries edit metadata. Omitted threshold means zero.
+	Threshold   int    `json:"threshold,omitempty"`
+	SpecVersion int    `json:"specVersion,omitempty"`
+	SpecCode    string `json:"specCode,omitempty"`
 }
 type OrderRequest struct {
 	CustomerVersion int           `json:"customerVersion"`

@@ -51,6 +51,11 @@ type versionedResponse struct {
 	version int
 }
 
+type pushRegistration struct{ ack commerce.Ack }
+
+const pushTransportHeader = "X-Push-Transport"
+const apnsTransport = "apns"
+
 func reply(w http.ResponseWriter, result any, err error) {
 	w.Header().Set(contentType, jsonType)
 	if err != nil {
@@ -62,6 +67,9 @@ func reply(w http.ResponseWriter, result any, err error) {
 		result = struct {
 			Code commerce.Code `json:"code"`
 		}{code}
+	} else if registration, ok := result.(pushRegistration); ok {
+		w.Header().Set(pushTransportHeader, apnsTransport)
+		result = registration.ack
 	} else if v, ok := result.(versionedResponse); ok {
 		w.Header().Set(v.header, strconv.Itoa(v.version))
 		w.Header().Set("Access-Control-Expose-Headers", v.header)

@@ -35,7 +35,7 @@ const models = {
   Customer:'id name salesId salesName contact phone address version:count',
   CreateCustomer:'type:COMPANY|SOLE_TRADER name operatorName? creditCode licenseRef contact phone address salesId?',
   AssignSales:'salesId version:count',
-  Product:'id name origin category? process? artworkKey? featured?:bool roast flavor weightGrams:count priceFen:count available:int',
+  Product:'id name origin category? process? artworkKey? featured?:bool roast flavor weightGrams:count priceFen:count available:int threshold?:int specVersion?:count specCode?',
   OrderInput:'customerVersion:count items:Selection[]',
   Selection:'skuId quantity:count expectedPriceFen:count',
   Order:'id customerId customerName salesId salesName totalFen:count status:UNPAID|TO_SHIP|SHIPPED|COMPLETED|CLOSED createdAt:time items:OrderLine[] carrier? trackingNo?',

@@ -160,6 +160,14 @@ internal fun Registration(
         }
         RegistrationField(RegistrationCopy.creditCode, creditCode, busy) { creditCode = it }
         RegistrationField(RegistrationCopy.licenseRef, licenseRef, busy) { licenseRef = it }
+        LocalCatalogApi.current?.let { api ->
+            LicensePicker(api, busy) { ref, result ->
+                licenseRef = ref
+                result?.creditCode?.takeIf(String::isNotBlank)?.let { creditCode = it }
+                if (name.isBlank()) result?.name?.let { name = it }
+                if (soleTrader && operatorName.isBlank()) result?.operatorName?.let { operatorName = it }
+            }
+        }
         HorizontalDivider()
         RegistrationField(RegistrationCopy.contact, contact, busy) { contact = it }
         RegistrationField(RegistrationCopy.phone, phone, busy, KeyboardType.Phone) { phone = it }

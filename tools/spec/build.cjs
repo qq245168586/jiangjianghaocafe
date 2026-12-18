@@ -36,6 +36,9 @@ const operations=read('tools/spec/operations.txt').split('\n').filter(l=>l&&!l.s
   if (id==='movements') success[200].headers={
     'X-Stock-Version':{description:'本次库存流水对应的手工调账版本。下一次调整请原样传入 version。',schema:schema('count')}
   }
+  if (id==='registerDevice') success[200].headers={
+    'X-Push-Transport':{description:'设备已绑定且当前会话具备远程投递条件时返回。缺省时保留应用内同步提醒。',schema:{type:'string',enum:['apns']}}
+  }
   const responses={...success}
   if(group==='hook'){
     responses['400']={description:'格式、验签或业务核验失败。不得触发发货。'}

@@ -13,8 +13,11 @@
 		31E341EDBBF90F5F89E34FCE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 109EB36584FEF9F594CDBB6F /* Assets.xcassets */; };
 		4D3DD0C70C6A7547B0A5AA0F /* gold.png in Resources */ = {isa = PBXBuildFile; fileRef = B0645D3CADC813E2FA152967 /* gold.png */; };
 		4EC2DC2CA6AC4E33A33378A1 /* WorkspaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34D0DB33C811BECCA064FF85 /* WorkspaceTests.swift */; };
+		74E4E6002DD8B25E5D4139D9 /* StaffNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6EBE19DFEE0D20BE190A314 /* StaffNotifications.swift */; };
 		8EE73A7EC601CDC77CBDC8A3 /* ridge.png in Resources */ = {isa = PBXBuildFile; fileRef = 5A674850BC36198259BE814F /* ridge.png */; };
 		922B686FB82853477F189EAE /* sun.png in Resources */ = {isa = PBXBuildFile; fileRef = 35004611EA2C0FBE622552A8 /* sun.png */; };
+		C125874A2D5DF95DBF803DBC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 0BD94A2CF82DD809E8B16C67 /* PrivacyInfo.xcprivacy */; };
+		F5602B5A10F9E6436F810660 /* StaffFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80DE42791DA11EAB4F2A813 /* StaffFiles.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -28,6 +31,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0BD94A2CF82DD809E8B16C67 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		109EB36584FEF9F594CDBB6F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		29B234B58180EBA17C729FD8 /* pine.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = pine.png; sourceTree = "<group>"; };
 		34D0DB33C811BECCA064FF85 /* WorkspaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceTests.swift; sourceTree = "<group>"; };
@@ -37,7 +41,9 @@
 		5A674850BC36198259BE814F /* ridge.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = ridge.png; sourceTree = "<group>"; };
 		71A7C2980BCAEEBAE210088F /* CafeStaffUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CafeStaffUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B0645D3CADC813E2FA152967 /* gold.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = gold.png; sourceTree = "<group>"; };
+		C6EBE19DFEE0D20BE190A314 /* StaffNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaffNotifications.swift; sourceTree = "<group>"; };
 		DE1D5FD0F648D2F0AF32CE6A /* CafeStaffHost.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CafeStaffHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E80DE42791DA11EAB4F2A813 /* StaffFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaffFiles.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -75,6 +81,9 @@
 			children = (
 				109EB36584FEF9F594CDBB6F /* Assets.xcassets */,
 				468D2B39E3D19D611DA5BBC9 /* CafeStaffHost.swift */,
+				0BD94A2CF82DD809E8B16C67 /* PrivacyInfo.xcprivacy */,
+				E80DE42791DA11EAB4F2A813 /* StaffFiles.swift */,
+				C6EBE19DFEE0D20BE190A314 /* StaffNotifications.swift */,
 				5777F2355225C2A57D98997C /* Artwork */,
 			);
 			path = Source;
@@ -169,6 +178,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				31E341EDBBF90F5F89E34FCE /* Assets.xcassets in Resources */,
+				C125874A2D5DF95DBF803DBC /* PrivacyInfo.xcprivacy in Resources */,
 				4D3DD0C70C6A7547B0A5AA0F /* gold.png in Resources */,
 				15E60E1E9BCB6796BF476B50 /* mist.png in Resources */,
 				2CEB0CEF9AFCBE562281DDC2 /* pine.png in Resources */,
@@ -215,6 +225,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				16BF3A271B243FDF991FD65E /* CafeStaffHost.swift in Sources */,
+				F5602B5A10F9E6436F810660 /* StaffFiles.swift in Sources */,
+				74E4E6002DD8B25E5D4139D9 /* StaffNotifications.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -250,7 +262,9 @@
 		74772AC7F9DE6EB41DAB17D4 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				APS_ENVIRONMENT = production;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = Config/Staff.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -346,9 +360,11 @@
 		E4C5DB6E3BDEA326B7AEF2E4 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				APS_ENVIRONMENT = development;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				"CAFE_API_BASE_URL[sdk=iphonesimulator*]" = "http://localhost:8000";
 				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = NO;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = Config/Staff.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;

@@ -109,7 +109,7 @@ func (st *state) attachClientFile(customerID, ref string) {
 	}
 }
 
-func (st *state) canReadClientFile(actor User, file clientFile) bool {
+func (st *state) canReadClientFile(actor User, ref string, file clientFile) bool {
 	if len(file.Data) == 0 || (actor.Role != Buyer && !actor.Role.IsSeller()) {
 		return false
 	}
@@ -119,6 +119,16 @@ func (st *state) canReadClientFile(actor User, file clientFile) bool {
 		}
 	}
 	if file.CustomerID == "" {
+		// Recheck the exact published artwork both when issuing and redeeming
+		// a ticket. Other uploads, including unassigned product photos, stay private.
+		if actor.Role == Sales && file.Command.Kind == clientProduct && !file.Historical &&
+			file.Revocation == st.Clients.Revocations[file.OwnerID] {
+			for _, entry := range st.Catalog.Beans {
+				if entry.Visible && entry.Bean.MainImage == ref {
+					return true
+				}
+			}
+		}
 		return actor.ID == file.OwnerID && file.Revocation == st.Clients.Revocations[actor.ID]
 	}
 	if file.Command.Kind == clientReturn && actor.Role != Admin && actor.ID != file.OwnerID {
@@ -240,7 +250,7 @@ func (s *Service) PutClientBytes(token, media string, raw []byte) error {
 func (s *Service) ClientFileLink(actor User, ref string) (ClientLink, error) {
 	return commit(s, func(st *state) (ClientLink, error) {
 		file, ok := st.Clients.Files[ref]
-		if !ok || !st.canReadClientFile(actor, file) {
+		if !ok || !st.canReadClientFile(actor, ref, file) {
 			return ClientLink{}, NotFound
 		}
 		now := s.now()
@@ -261,7 +271,7 @@ func (s *Service) GetClientBytes(token string) ([]byte, string, error) {
 			return clientFile{}, err
 		}
 		file, ok := st.Clients.Files[grant.Ref]
-		if !ok || !st.canReadClientFile(grant.Actor, file) {
+		if !ok || !st.canReadClientFile(grant.Actor, grant.Ref, file) {
 			return clientFile{}, NotFound
 		}
 		return file, nil
@@ -275,7 +285,7 @@ func (s *Service) GetClientBytes(token string) ([]byte, string, error) {
 func (s *Service) ClientOCR(actor User, ref string) (LicenseData, error) {
 	return commit(s, func(st *state) (LicenseData, error) {
 		file, ok := st.Clients.Files[ref]
-		if !ok || !st.canReadClientFile(actor, file) {
+		if !ok || !st.canReadClientFile(actor, ref, file) {
 			return LicenseData{}, NotFound
 		}
 		if file.Command.Kind != clientLicense {

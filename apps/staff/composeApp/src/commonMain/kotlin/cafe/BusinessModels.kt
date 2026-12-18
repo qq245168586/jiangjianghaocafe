@@ -9,7 +9,7 @@ import kotlin.time.Instant
 
 @Serializable internal data class Bean(
     val name: String, val origin: String, val category: String, val roast: String,
-    val flavor: String, val mainImage: String, val version: Int,
+    val flavor: String, val mainImage: String, val version: Int = 0,
 )
 
 @Serializable internal data class Product(
@@ -17,6 +17,7 @@ import kotlin.time.Instant
     val flavor: String, val weightGrams: Int, val priceFen: Long, val available: Int,
     val category: String? = null, val process: String? = null,
     val artworkKey: String? = null, val featured: Boolean = false,
+    val threshold: Int = 0, val specVersion: Int = 0, val specCode: String? = null,
 )
 
 @Serializable internal data class BeanDetail(
@@ -24,7 +25,10 @@ import kotlin.time.Instant
 )
 
 @Serializable internal data class Publish(val visible: Boolean, val version: Int)
-@Serializable internal data class InventoryChange(val quantityDelta: Int, val reason: String, val version: Int) {
+@Serializable internal data class InventoryChange(
+    val quantityDelta: Int, val reason: String, val version: Int,
+    val batch: String? = null, val roastDate: String? = null,
+) {
     override fun toString() = Copy.masked
 }
 
@@ -53,10 +57,10 @@ internal data class ReportPeriod(val from: String, val to: String) {
         private const val Days = 30
 
         // Date bounds are inclusive and independent of the operator's device time zone.
-        fun endingAt(timestamp: String? = null): ReportPeriod {
+        fun endingAt(timestamp: String? = null, days: Int = Days): ReportPeriod {
             val now = timestamp?.let { Instant.parse(it) } ?: Clock.System.now()
             val end = now + BeijingOffset
-            val start = end - (Days - 1).days
+            val start = end - (days - 1).days
             return ReportPeriod(start.toString().substringBefore('T'), end.toString().substringBefore('T'))
         }
     }

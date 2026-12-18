@@ -849,5 +849,292 @@
     "cases": [
       "FlowTest.dispatchDeskPrioritizesPaidOrdersAndHasNoOtherTabs"
     ]
+  },
+  {
+    "id": "staff.CatalogArt",
+    "name": "商品图",
+    "version": 1,
+    "kind": "composable",
+    "permission": "management",
+    "signature": "ref: String",
+    "source": "composeApp/src/commonMain/kotlin/cafe/CatalogEditor.kt",
+    "inputs": [
+      "商品图标识和当前会话"
+    ],
+    "outputs": [
+      "安全读取商品图，失败时显示占位图"
+    ],
+    "cases": [
+      "AlignmentTest.fileTicketsStayAtTrustedOrigin",
+      "CatalogTest.draftSpecVisibilityAndConcurrentEditOnGo"
+    ]
+  },
+  {
+    "id": "staff.NewBeanAction",
+    "name": "新建咖啡豆",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "state: WorkspaceController, onCreated: (String) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/CatalogEditor.kt",
+    "inputs": [
+      "老板会话和新建回调"
+    ],
+    "outputs": [
+      "打开新建表单，创建后选中新商品"
+    ],
+    "cases": [
+      "CatalogTest.catalogControlsAndInvalidFormByRole",
+      "CatalogTest.draftSpecVisibilityAndConcurrentEditOnGo"
+    ]
+  },
+  {
+    "id": "staff.CatalogForm",
+    "name": "商品表单",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "title: String, action: String, busy: Boolean, error: String?, dismiss: () -> Unit, submit: () -> Unit, fields: @Composable ColumnScope.() -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/CatalogEditor.kt",
+    "inputs": [
+      "标题、状态和提交及取消回调"
+    ],
+    "outputs": [
+      "显示字段及错误，提交中阻止重复点击"
+    ],
+    "cases": [
+      "CatalogTest.catalogControlsAndInvalidFormByRole"
+    ]
+  },
+  {
+    "id": "staff.CatalogField",
+    "name": "商品字段",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "label: String, value: String, busy: Boolean, keyboard: KeyboardType = KeyboardType.Text, maxLength: Int = CatalogLimits.Name, onChange: (String) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/CatalogEditor.kt",
+    "inputs": [
+      "标签、文本、输入方式和长度上限"
+    ],
+    "outputs": [
+      "校验长度后回写文本"
+    ],
+    "cases": [
+      "CatalogTest.catalogControlsAndInvalidFormByRole",
+      "CatalogTest.exactPricesAndValidatedSkuCodes"
+    ]
+  },
+  {
+    "id": "staff.BeanEditor",
+    "name": "商品编辑",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "state: WorkspaceController, initial: BeanDetail?, dismiss: () -> Unit, saved: (String) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/CatalogEditor.kt",
+    "inputs": [
+      "老板会话与可选的原商品"
+    ],
+    "outputs": [
+      "提交商品及图片，返回已保存的商品编号"
+    ],
+    "cases": [
+      "CatalogTest.catalogControlsAndInvalidFormByRole",
+      "CatalogTest.draftSpecVisibilityAndConcurrentEditOnGo",
+      "AlignmentTest.fileTicketsStayAtTrustedOrigin"
+    ]
+  },
+  {
+    "id": "staff.SpecEditor",
+    "name": "规格与预警编辑",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "state: WorkspaceController, detail: BeanDetail, initial: Product?, dismiss: () -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/CatalogEditor.kt",
+    "inputs": [
+      "老板会话、商品、可选规格和并发版本"
+    ],
+    "outputs": [
+      "以分为单位提交价格，校验规格编码与库存预警，冲突时禁止覆盖"
+    ],
+    "cases": [
+      "CatalogTest.exactPricesAndValidatedSkuCodes",
+      "CatalogTest.catalogControlsAndInvalidFormByRole",
+      "CatalogTest.draftSpecVisibilityAndConcurrentEditOnGo",
+      "CatalogTest.optionalBatchDateAndStockMetadata"
+    ]
+  },
+  {
+    "id": "staff.OrderAlerts",
+    "name": "新单通知分发",
+    "version": 1,
+    "kind": "composable",
+    "permission": "management",
+    "signature": "state: WorkspaceController, content: @Composable () -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/OrderAlerts.kt",
+    "inputs": [
+      "当前会话、消息列表、设备授权与通知编号"
+    ],
+    "outputs": [
+      "首屏建立基线，只为新增未读消息提醒，点击后按本账号消息跳转订单"
+    ],
+    "cases": [
+      "AlignmentTest.onlyFreshUnreadOrdersAndNoReplay",
+      "AlignmentTest.notificationOpensOnlyCurrentInbox",
+      "NotificationBridgeTest.coldStartOpensOnlyAnOpaqueMessageAndDoesNotLoseNewerTaps",
+      "NotificationBridgeTest.alreadyTappedRemoteNoticeIsNotRepeatedByInboxSync",
+      "NotificationBridgeTest.systemNoticeRequiresPermissionAndEachMessageIsShownAtMostOnce",
+      "AlignmentTest.webParityAgainstIsolatedGo"
+    ]
+  },
+  {
+    "id": "staff.NotificationStatus",
+    "name": "通知权限",
+    "version": 1,
+    "kind": "composable",
+    "permission": "management",
+    "signature": "compact: Boolean",
+    "source": "composeApp/src/commonMain/kotlin/cafe/OrderAlerts.kt",
+    "inputs": [
+      "简略模式、系统权限和设备登记结果"
+    ],
+    "outputs": [
+      "展示实际可用的提醒方式，主动请求授权或打开系统设置"
+    ],
+    "cases": [
+      "NotificationBridgeTest.permissionAndRegistrationAreDistinctAndLogoutDropsLateTokens"
+    ]
+  },
+  {
+    "id": "staff.TaskFeedback",
+    "name": "操作反馈",
+    "version": 1,
+    "kind": "composable",
+    "permission": "management",
+    "signature": "task: Task",
+    "source": "composeApp/src/commonMain/kotlin/cafe/People.kt",
+    "inputs": [
+      "请求进行状态和错误"
+    ],
+    "outputs": [
+      "显示进度或错误信息"
+    ],
+    "cases": [
+      "AlignmentTest.webParityAgainstIsolatedGo",
+      "CatalogTest.catalogControlsAndInvalidFormByRole"
+    ]
+  },
+  {
+    "id": "staff.PhoneInput",
+    "name": "邀请手机号",
+    "version": 1,
+    "kind": "composable",
+    "permission": "management",
+    "signature": "phone: String, label: String, busy: Boolean, change: (String) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/People.kt",
+    "inputs": [
+      "当前手机号、标题和忙碌状态"
+    ],
+    "outputs": [
+      "回写输入并在处理中禁止编辑"
+    ],
+    "cases": [
+      "AlignmentTest.webParityAgainstIsolatedGo"
+    ]
+  },
+  {
+    "id": "staff.TeamManager",
+    "name": "员工管理",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "state: WorkspaceController, api: ManagementApi, clients: (String) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/People.kt",
+    "inputs": [
+      "老板会话、员工接口和销售筛选回调"
+    ],
+    "outputs": [
+      "邀请销售或订单管理员，按员工查看客户"
+    ],
+    "cases": [
+      "AlignmentTest.webParityAgainstIsolatedGo",
+      "AlignmentTest.exportsAndMembershipRespectRoles"
+    ]
+  },
+  {
+    "id": "staff.BuyerInvitation",
+    "name": "客户邀请",
+    "version": 1,
+    "kind": "composable",
+    "permission": "management",
+    "signature": "api: ManagementApi, customer: Customer, busy: Boolean",
+    "source": "composeApp/src/commonMain/kotlin/cafe/People.kt",
+    "inputs": [
+      "当前可见客户和联系人手机"
+    ],
+    "outputs": [
+      "生成可复制的邀请凭据并展示有效期"
+    ],
+    "cases": [
+      "AlignmentTest.webParityAgainstIsolatedGo"
+    ]
+  },
+  {
+    "id": "staff.LicensePicker",
+    "name": "营业执照上传",
+    "version": 1,
+    "kind": "composable",
+    "permission": "management",
+    "signature": "api: ManagementApi, busy: Boolean, receive: (String, LicenseInfo?) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/People.kt",
+    "inputs": [
+      "当前会话、图片内容与处理状态"
+    ],
+    "outputs": [
+      "通过同源上传凭据上传，返回文件引用和可修正的识别信息"
+    ],
+    "cases": [
+      "AlignmentTest.fileTicketsStayAtTrustedOrigin",
+      "AlignmentTest.webParityAgainstIsolatedGo"
+    ]
+  },
+  {
+    "id": "staff.OrderTrend",
+    "name": "销售趋势",
+    "version": 1,
+    "kind": "composable",
+    "permission": "management",
+    "signature": "orders: List<Order>, go: (OrderStatus?) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/SalesReports.kt",
+    "inputs": [
+      "当前可见订单、所选周期与订单筛选回调"
+    ],
+    "outputs": [
+      "按北京时间汇总已付款订单，显示未付款及待发货入口"
+    ],
+    "cases": [
+      "AlignmentTest.paidTrendUsesBeijingAndIgnoresUnpaid"
+    ]
+  },
+  {
+    "id": "staff.SalesReports",
+    "name": "报表和导出",
+    "version": 1,
+    "kind": "composable",
+    "permission": "management",
+    "signature": "state: WorkspaceController, user: User, api: ManagementApi, select: (String) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/SalesReports.kt",
+    "inputs": [
+      "当前角色、起止日期和销售筛选回调"
+    ],
+    "outputs": [
+      "显示授权范围内的净销售，按权限保存报表并跳转订单"
+    ],
+    "cases": [
+      "AlignmentTest.exportsAndMembershipRespectRoles",
+      "AlignmentTest.webParityAgainstIsolatedGo"
+    ]
   }
 ]

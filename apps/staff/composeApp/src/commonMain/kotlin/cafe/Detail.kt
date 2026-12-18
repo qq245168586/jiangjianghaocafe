@@ -16,9 +16,12 @@ import androidx.compose.ui.unit.dp
         Caption(Copy.orderSales + Copy.separator + order.salesName)
         HorizontalDivider()
         order.items.forEach { line ->
-            PairLine(line.name + Copy.itemMark + line.quantity + Copy.bags, money(line.quantity * line.priceFen))
+            PairLine(line.name + Copy.gap + weight(line.weightGrams.toLong()) + Copy.itemMark + line.quantity + Copy.bags,
+                money(line.quantity * line.priceFen))
         }
         HorizontalDivider()
+        val freight = order.totalFen - order.items.sumOf { it.quantity * it.priceFen }
+        if (freight > 0 && order.items.isNotEmpty()) PairLine(Copy.serviceFreight, money(freight))
         PairLine(Copy.total, money(order.totalFen))
         when (order.status) {
             OrderStatus.UNPAID -> Caption(Copy.pending)
@@ -60,6 +63,7 @@ import androidx.compose.ui.unit.dp
         Text(customer.name, style = MaterialTheme.typography.titleLarge)
         Caption(customer.contact + Copy.gap + customer.phone)
         PairLine(Copy.currentSales, customer.salesName)
+        state.management?.let { BuyerInvitation(it, customer, state.busy) }
         if (user.canTransfer()) {
             state.data.staff.filter { it.id != customer.salesId }.forEach { person ->
                 FilterChip(next == person, { next = person }, { Text(person.name) })

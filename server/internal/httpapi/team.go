@@ -7,6 +7,8 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"time"
+
 	"yuroast.local/server/internal/commerce"
 )
 
@@ -85,10 +87,15 @@ func (a *api) registerTeam() {
 	})
 	a.route(get+staff+"/audit", adminOnly, func(u commerce.User, _ *http.Request) (any, error) { return a.service.Audit(u) })
 	a.route(put+devicePath, sellerOnly, withBody(func(u commerce.User, r *http.Request, b device) (any, error) {
-		return a.service.Device(u, r.Header.Get(authorizationHeader), r.PathValue(resourceID), b.Platform, b.Token, false)
+		id := r.PathValue(resourceID)
+		ack, err := a.auth.device(u, r.Header.Get(authorizationHeader), id, b, false)
+		if err == nil && a.service.APNSReady(u, id) {
+			return pushRegistration{ack}, nil
+		}
+		return ack, err
 	}))
 	a.route(remove+devicePath, sellerOnly, func(u commerce.User, r *http.Request) (any, error) {
-		return a.service.Device(u, r.Header.Get(authorizationHeader), r.PathValue(resourceID), "", "", true)
+		return a.auth.device(u, r.Header.Get(authorizationHeader), r.PathValue(resourceID), device{}, true)
 	})
 	a.route(post+commonPrefix+"/challenges", nil, withBody(func(_ commerce.User, r *http.Request, b challenge) (any, error) {
 		u, err := a.optionalActor(r)
@@ -107,4 +114,22 @@ func (a *api) registerTeam() {
 	a.route(post+staff+"/password", nil, withCredential(a.credentials, resetPurpose, func(b passwordChange) (any, error) {
 		return a.service.ResetPassword(b.Proof, b.Password)
 	}))
+}
+
+// Revalidate under the same lock as logout. If token upload and logout race,
+// the old login can never recreate a device after it was revoked.
+func (s *sessions) device(actor commerce.User, header, id string, input device, remove bool) (commerce.Ack, error) {
+	token, ok := strings.CutPrefix(header, bearer)
+	if !ok {
+		return commerce.Ack{}, commerce.Unauthorized
+	}
+	digest := sha256.Sum256([]byte(token))
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	g, ok := s.active[digest]
+	if !ok || actor != g.user || !time.Now().Before(g.expiresAt) {
+		return commerce.Ack{}, commerce.Unauthorized
+	}
+	login := commerce.DeviceSession{Header: header, Epoch: g.epoch, ExpiresAt: g.expiresAt}
+	return s.service.Device(actor, login, id, input.Platform, input.Token, remove)
 }

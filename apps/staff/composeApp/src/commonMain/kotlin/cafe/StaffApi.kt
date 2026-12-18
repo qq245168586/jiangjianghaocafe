@@ -17,7 +17,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-private object Paths {
+internal object StaffPaths {
     private const val Api = "/api/v1"
     private const val Staff = "$Api/staff"
     const val CurrentSession = "$Api/common/sessions/current"
@@ -28,6 +28,12 @@ private object Paths {
     const val Customers = "$Staff/customers"
     const val Sales = "$Staff/sales"
     const val Messages = "$Staff/messages"
+    const val Employees = "$Staff/employees"
+    const val Exports = "$Staff/exports"
+    const val Files = "$Api/common/files"
+    fun file(ref: String) = "$Files/${ref.encodeURLPathPart()}"
+    fun device(id: String) = "$Api/app/devices/${id.encodeURLPathPart()}"
+    fun invitations(id: String) = "$Customers/${id.encodeURLPathPart()}/invitations"
     const val Catalog = "$Staff/catalog"
     fun reports(period: ReportPeriod) = "$Staff/reports/sales?from=${period.from}&to=${period.to}"
     fun read(id: String) = "$Messages/${id.encodeURLPathPart()}/read"
@@ -61,6 +67,7 @@ internal class ApiException(val code: String) : Exception() {
     }
 }
 internal interface StaffRepository {
+    val management: ManagementApi? get() = null
     suspend fun login(account: String, password: String): User
     suspend fun load(): Workspace
     suspend fun detail(id: String): Order
@@ -87,7 +94,18 @@ internal class StaffApi(private val origin: String, private val http: HttpClient
     init { require(origin.isEmpty() || ALLOWED_ORIGIN.matches(origin)) }
     private val codec = Json { ignoreUnknownKeys = true }
     // Identity, not token equality, distinguishes successive signed-out states.
-    private class SessionSlot(val token: String? = null, val role: Role? = null)
+    private inner class SessionSlot(val token: String? = null, val role: Role? = null) {
+        val management: ManagementApi? by lazy {
+            if (role == null || role == Role.ORDER_MANAGER || token == null) null
+            else {
+                val client = ManagementHttp(origin, http, codec, { slot.value === this }) { path, method, body ->
+                    exchange(path, method, body, token)
+                }
+                ManagementClient(client, role)
+            }
+        }
+    }
+    override val management: ManagementApi? get() = slot.value.management
     // Management calls are denied by default for a dispatch session, including new endpoints.
     private enum class Access { Management, Order, Self }
     private val slot = MutableStateFlow(SessionSlot())
@@ -124,10 +142,10 @@ internal class StaffApi(private val origin: String, private val http: HttpClient
     override suspend fun login(account: String, password: String): User {
         val pending = SessionSlot()
         slot.getAndUpdate { pending }.token?.let(::revoke)
-        val challenge = request<LoginChallenge>(Paths.Challenge, credential = null, access = Access.Self)
+        val challenge = request<LoginChallenge>(StaffPaths.Challenge, credential = null, access = Access.Self)
         if (slot.value !== pending) throw CancellationException(Errors.Auth)
         val envelope = Login(account, password).seal(challenge)
-        val session = request<Session>(Paths.Login, HttpMethod.Post, codec.encodeToString(envelope),
+        val session = request<Session>(StaffPaths.Login, HttpMethod.Post, codec.encodeToString(envelope),
             credential = null, access = Access.Self)
         if (!currentCoroutineContext().isActive || !slot.compareAndSet(pending, SessionSlot(session.token, session.user.role))) {
             revoke(session.token)
@@ -142,7 +160,7 @@ internal class StaffApi(private val origin: String, private val http: HttpClient
         // Snapshot the old token. Never attach the user's next session to a pending logout.
         http.launch {
             try {
-                http.delete(origin + Paths.CurrentSession) { bearerAuth(old) }.bodyAsText()
+                http.delete(origin + StaffPaths.CurrentSession) { bearerAuth(old) }.bodyAsText()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -150,36 +168,36 @@ internal class StaffApi(private val origin: String, private val http: HttpClient
             }
         }
     }
-    suspend fun profile(): User = request(Paths.Profile, access = Access.Self)
+    suspend fun profile(): User = request(StaffPaths.Profile, access = Access.Self)
 
     override suspend fun load() = coroutineScope {
         val session = slot.value
         if (session.token == null) throw ApiException(Errors.Auth)
         if (session.role == Role.ORDER_MANAGER) {
-            return@coroutineScope Workspace(orders = request(Paths.Orders,
+            return@coroutineScope Workspace(orders = request(StaffPaths.Orders,
                 credential = session.token, access = Access.Order))
         }
-        val orders = async { request<List<Order>>(Paths.Orders, access = Access.Order) }
-        val customers = async { request<List<Customer>>(Paths.Customers) }
-        val messages = async { request<List<Message>>(Paths.Messages) }
-        val staff = async { request<List<User>>(Paths.Sales) }
-        val catalog = async { request<List<BeanDetail>>(Paths.Catalog) }
-        val reports = async { request<List<SalesReport>>(Paths.reports(ReportPeriod.endingAt())) }
+        val orders = async { request<List<Order>>(StaffPaths.Orders, access = Access.Order) }
+        val customers = async { request<List<Customer>>(StaffPaths.Customers) }
+        val messages = async { request<List<Message>>(StaffPaths.Messages) }
+        val staff = async { request<List<User>>(StaffPaths.Sales) }
+        val catalog = async { request<List<BeanDetail>>(StaffPaths.Catalog) }
+        val reports = async { request<List<SalesReport>>(StaffPaths.reports(ReportPeriod.endingAt())) }
         Workspace(orders.await(), customers.await(), messages.await(), staff.await(), catalog.await(), reports.await())
     }
-    override suspend fun detail(id: String): Order = request(Paths.order(id), access = Access.Order)
-    override suspend fun payment(id: String): PayState = request(Paths.payment(id), access = Access.Order)
-    override suspend fun parcel(id: String): Parcel = request(Paths.parcel(id), access = Access.Order)
+    override suspend fun detail(id: String): Order = request(StaffPaths.order(id), access = Access.Order)
+    override suspend fun payment(id: String): PayState = request(StaffPaths.payment(id), access = Access.Order)
+    override suspend fun parcel(id: String): Parcel = request(StaffPaths.parcel(id), access = Access.Order)
     override suspend fun markRead(id: String) {
-        val ack = request<Receipt>(Paths.read(id), HttpMethod.Put)
+        val ack = request<Receipt>(StaffPaths.read(id), HttpMethod.Put)
         check(ack.id == id)
     }
     override suspend fun publish(id: String, change: Publish) {
-        val ack = request<Receipt>(Paths.visibility(id), HttpMethod.Put, codec.encodeToString(change))
+        val ack = request<Receipt>(StaffPaths.visibility(id), HttpMethod.Put, codec.encodeToString(change))
         check(ack.id == id)
     }
     override suspend fun ledger(id: String): StockLedger {
-        val response = exchange(Paths.movements(id))
+        val response = exchange(StaffPaths.movements(id))
         val rows = codec.decodeFromString<List<Movement>>(response.bodyAsText())
         // A movement can also be a reservation or a release. The row count is never a version.
         val revision = response.headers[StockRevision]?.toIntOrNull()?.takeIf { it > 0 }
@@ -188,14 +206,14 @@ internal class StaffApi(private val origin: String, private val http: HttpClient
         return StockLedger(id, revision, rows)
     }
     override suspend fun adjustStock(id: String, change: InventoryChange, key: String) {
-        val row = request<Movement>(Paths.movements(id), HttpMethod.Post, codec.encodeToString(change), key = key)
+        val row = request<Movement>(StaffPaths.movements(id), HttpMethod.Post, codec.encodeToString(change), key = key)
         check(row.skuId == id && row.quantityDelta == change.quantityDelta)
     }
     override suspend fun ship(id: String, carrier: String, tracking: String): Order =
-        request(Paths.shipment(id), HttpMethod.Post, codec.encodeToString(Shipment(carrier.trim(), tracking.trim())),
+        request(StaffPaths.shipment(id), HttpMethod.Post, codec.encodeToString(Shipment(carrier.trim(), tracking.trim())),
             access = Access.Order)
     override suspend fun register(input: RegistrationInput): Customer =
-        request(Paths.Customers, HttpMethod.Post, codec.encodeToString(input))
+        request(StaffPaths.Customers, HttpMethod.Post, codec.encodeToString(input))
     override suspend fun transfer(customer: Customer, to: User): Customer =
-        request(Paths.owner(customer.id), HttpMethod.Put, codec.encodeToString(Transfer(to.id, customer.version)))
+        request(StaffPaths.owner(customer.id), HttpMethod.Put, codec.encodeToString(Transfer(to.id, customer.version)))
 }

@@ -2,6 +2,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"log"
 	"net"
@@ -13,6 +14,7 @@ import (
 
 	"yuroast.local/server/internal/commerce"
 	"yuroast.local/server/internal/httpapi"
+	"yuroast.local/server/internal/push"
 )
 
 const (
@@ -109,6 +111,15 @@ func run(address string) error {
 	}
 	if err := service.ExpireDemo(); err != nil {
 		return err
+	}
+	sender, err := push.FromEnvironment()
+	if err != nil {
+		return err
+	}
+	if sender != nil {
+		ctx, stop := context.WithCancel(context.Background())
+		defer stop()
+		service.StartPush(ctx, sender)
 	}
 	ticker := time.NewTicker(expiryInterval)
 	defer ticker.Stop()

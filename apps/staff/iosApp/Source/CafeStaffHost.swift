@@ -6,16 +6,23 @@ import UIKit
 
 @main
 struct CafeStaffHost: App {
+    @UIApplicationDelegateAdaptor(StaffNotifications.self) private var notifications
+    @Environment(\.scenePhase) private var phase
+
     var body: some Scene {
         WindowGroup {
             StaffRoot()
                 .ignoresSafeArea()
+                .onChange(of: phase) { state in
+                    if state == .active { AppleNotificationsKt.resumeNotifications() }
+                }
         }
     }
 }
 
 private struct StaffRoot: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
+        installStaffFiles()
         LoginCipherKt.installLoginSealer(handler: sealLogin)
         return MainViewControllerKt.MainViewController()
     }

@@ -8,7 +8,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-BUILD = ROOT / ".local/ios/Build/Products"
+ALERT_TEST = os.environ.get("CAFE_SIMULATOR_ALERTS") == "1"
+BUILD = ROOT / (".local/ios-alerts" if ALERT_TEST else ".local/ios") / "Build/Products"
 HOST = os.environ.get("CAFE_TEST_HOST", "cafe")
 CREDENTIAL_KEYS = ("CAFE_ADMIN_PASSWORD", "CAFE_SALES_PASSWORD", "CAFE_ORDER_PASSWORD")
 
@@ -34,7 +35,12 @@ def main(device):
     draft = next(BUILD.glob("CafeStaffHost_iphonesimulator*-arm64.xctestrun"))
     config = plistlib.loads(draft.read_bytes())
     test_vars = config["CafeStaffUITests"]["EnvironmentVariables"]
-    secrets = credentials()
+    if ALERT_TEST:
+        # An isolated run must never use credentials from the remote test server.
+        secrets = {k: os.environ[k] for k in CREDENTIAL_KEYS}
+        test_vars.update(CAFE_SIMULATOR_ALERTS="1", CAFE_SIMULATOR_ORDER=os.environ["CAFE_SIMULATOR_ORDER"])
+    else:
+        secrets = credentials()
     test_vars.update(secrets)
     # Xcode resolves __TESTROOT__ relative to this short-lived, mode-0600 file.
     with tempfile.NamedTemporaryFile(dir=BUILD, suffix=".xctestrun") as run:

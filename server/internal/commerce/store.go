@@ -7,12 +7,14 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-
+	"maps"
 	"os"
 	"path/filepath"
-
+	"slices"
 	"sync"
 	"time"
+
+	"yuroast.local/server/internal/push"
 )
 
 const (
@@ -46,6 +48,7 @@ type registrationRecord struct {
 }
 
 type state struct {
+	pending       []pushJob
 	ShowcaseBatch string `json:",omitempty"`
 	Users         map[string]User
 	Bindings      map[string]string
@@ -67,7 +70,7 @@ type state struct {
 
 // The test store publishes a complete private copy on successful commit. The
 // round trip also detaches nested maps/slices in extensions and tests their
-// persistence shape. Verification grants never go to the snapshot.
+// persistence shape. Verification grants, device bindings and push jobs stay in memory.
 func (st *state) clone() (state, error) {
 	var next state
 	raw, err := json.Marshal(st)
@@ -78,12 +81,15 @@ func (st *state) clone() (state, error) {
 	if err = json.Unmarshal(raw, &next); err != nil {
 		return next, err
 	}
+	next.pending = slices.Clone(st.pending)
+	next.Team.Devices = maps.Clone(st.Team.Devices)
 	next.Ephemeral = st.Ephemeral.clone()
 	return next, nil
 }
 
 // Service is the single-process transactional store for the test deployment.
 type Service struct {
+	sender    push.Provider
 	otp       string
 	mu        sync.RWMutex
 	data      state

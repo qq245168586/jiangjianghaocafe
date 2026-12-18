@@ -32,7 +32,10 @@ internal object A11y {
     const val Password = "staff-password"
     const val Submit = "staff-submit"
     const val Logout = "staff-logout"
+    const val Back = "staff-back"
     const val Hero = "overview-sales"
+    const val Alerts = "staff-notifications"
+    const val RequestAlerts = "staff-request-alerts"
     const val Dispatch = "dispatch-desk"
     const val DispatchAll = "dispatch-all"
     const val DispatchRow = "dispatch-order"
@@ -61,7 +64,9 @@ internal object A11y {
             Box(Modifier.safeDrawingPadding().imePadding(), contentAlignment = Alignment.TopCenter) {
                 val user = state.user
                 if (user == null) SignIn(state, configured) else key(user.id, user.role) {
-                    if (user.ordersOnly) DispatchBoard(state, user) else Dashboard(state, user)
+                    if (user.ordersOnly) DispatchBoard(state, user) else OrderAlerts(state) {
+                        CompositionLocalProvider(LocalCatalogApi provides state.management) { Dashboard(state, user) }
+                    }
                 }
             }
         }
@@ -148,8 +153,17 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
     var query by remember { mutableStateOf("") }
     var unread by remember { mutableStateOf(false) }
     var ranking by remember { mutableStateOf(false) }
+    var team by remember { mutableStateOf(false) }
+    val api = state.management
+    LaunchedEffect(detail?.id) {
+        if (detail != null) {
+            ranking = false
+            beanId = null
+            team = false
+        }
+    }
     val focus = LocalFocusManager.current
-    val rootPage = detail == null && profile == null && !state.registering && bean == null && !ranking
+    val rootPage = detail == null && profile == null && !state.registering && bean == null && !ranking && !team
     val records = state.data.forSales(state.owner)
     fun go(destination: Section, filter: OrderStatus? = null) {
         focus.clearFocus()
@@ -157,6 +171,7 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
         unread = false
         status = filter
         ranking = false
+        team = false
         beanId = null
         state.section = destination
     }
@@ -165,7 +180,8 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
         detail != null -> Copy.orderDetail
         profile != null -> Copy.clientDetail
         bean != null -> Copy.catalogDetail
-        ranking -> Copy.teamBoard
+        team -> Copy.teamManage
+        ranking -> Copy.reportsTitle
         state.section == Section.Overview -> if (user.role == Role.ADMIN) Copy.team else Copy.own
         state.section == Section.Catalog -> if (user.role == Role.ADMIN) Copy.manageBeans else Copy.catalogSales
         state.section == Section.Orders -> if (user.role == Role.ADMIN) Copy.teamOrder else Copy.ownOrder
@@ -182,8 +198,8 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
                 Text(Copy.brand, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
                 Text(user.name, color = Style.muted, style = MaterialTheme.typography.bodySmall)
             } else {
-                TextButton(onClick = { focus.clearFocus(); ranking = false; beanId = null; state.close() },
-                    enabled = !state.busy, contentPadding = PaddingValues(2.dp)) {
+                TextButton(onClick = { focus.clearFocus(); ranking = false; team = false; beanId = null; state.close() },
+                    enabled = !state.busy, modifier = Modifier.testTag(A11y.Back), contentPadding = PaddingValues(2.dp)) {
                     Symbol(Glyph.ChevronLeft, size = 18)
                     Text(Copy.back)
                 }
@@ -199,7 +215,7 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         }
         state.error?.let { Text(it, Modifier.padding(horizontal = Style.gutter), color = MaterialTheme.colorScheme.error) }
-        key(state.section, state.registering, detail?.id, profile?.id, beanId, ranking, state.owner) {
+        key(state.section, state.registering, detail?.id, profile?.id, beanId, ranking, team, state.owner) {
             val listState = rememberLazyListState()
             LaunchedEffect(status, query, unread) { listState.scrollToItem(0) }
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState,
@@ -215,8 +231,15 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
                         items(history, key = { it.id }) { OrderCard(it, state::openOrder) }
                     }
                     bean != null -> item { BeanScreen(state, user, bean) }
+                    team && user.role == Role.ADMIN && api != null -> item {
+                        TeamManager(state, api) { id -> state.owner = id; go(Section.Customers) }
+                    }
                     ranking -> item {
-                        Performance(state.data) { id -> state.owner = id; go(Section.Orders) }
+                        if (api == null) Performance(state.data) { id -> state.owner = id; go(Section.Orders) }
+                        else SalesReports(state, user, api) { id ->
+                            if (user.role == Role.ADMIN) state.owner = id
+                            go(Section.Orders)
+                        }
                     }
                     else -> {
                         item {
@@ -224,6 +247,8 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
                                 Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                                 if (state.section == Section.Customers) Button(onClick = { state.registering = true },
                                     shape = Style.control, enabled = !state.busy) { Text(Copy.register) }
+                                if (state.section == Section.Catalog && user.role == Role.ADMIN)
+                                    NewBeanAction(state) { beanId = it; query = "" }
                                 if (state.section == Section.Messages) FilterChip(unread, { unread = !unread }, { Text(Copy.readFilter) })
                                 if (state.section == Section.Overview) Caption(if (user.role == Role.ADMIN) Copy.userAdmin else Copy.userSales)
                             }
@@ -238,9 +263,19 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
                                         Shortcut(Glyph.Store, Copy.quickCustomers) { go(Section.Customers) }
                                         Shortcut(Glyph.ClipboardList, Copy.quickOrders) { go(Section.Orders) }
                                         Shortcut(Glyph.Truck, Copy.quickShipping) { go(Section.Orders, OrderStatus.TO_SHIP) }
-                                        Shortcut(Glyph.ChartNoAxesCombined, Copy.teamBoard) { ranking = true }
+                                        Shortcut(Glyph.ChartNoAxesCombined, if (api == null) Copy.teamBoard else Copy.reportsTitle) { ranking = true }
                                     }
                                 }
+                                if (api != null && user.role == Role.ADMIN) item {
+                                    Panel(onClick = { team = true }) {
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            Symbol(Glyph.Users, Brand.caramel, 20)
+                                            Text(Copy.teamManage, Modifier.weight(1f),fontWeight=FontWeight.SemiBold)
+                                            Symbol(Glyph.ChevronRight, Style.muted, 16)
+                                        }
+                                    }
+                                }
+                                if (api != null) item { NotificationStatus(compact = true) }
                                 item {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(Copy.recent, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -250,13 +285,14 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
                                 }
                                 if (records.orders.isEmpty()) item { Caption(Copy.empty) }
                                 items(records.orders.take(RecentOrders), key = { it.id }) { OrderCard(it, state::openOrder) }
+                                if (api != null) item { OrderTrend(records.orders) { go(Section.Orders, it) } }
                             }
                             Section.Orders -> {
                                 item { Lookup(Copy.orderQuery, query) { query = it } }
                                 item { OrderFilters(status) { status = it } }
                                 val rows = records.orders.filter { row ->
                                     (status == null || row.status == status) && matches(query,
-                                        row.id, row.customerName, row.salesName, row.items.joinToString { it.name })
+                                        row.id, row.customerName, row.salesName, row.carrier.orEmpty(), row.trackingNo.orEmpty(), row.items.joinToString { it.name })
                                 }
                                 if (rows.isEmpty()) item { Caption(Copy.empty) }
                                 items(rows, key = { it.id }) { OrderCard(it, state::openOrder) }
@@ -281,6 +317,7 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
                                 items(rows, key = { it.id }) { row -> BeanRow(row) { beanId = row.id } }
                             }
                             Section.Messages -> {
+                                if (api != null) item { NotificationStatus(compact = false) }
                                 val rows = records.messages.filter { !unread || !it.read }
                                 if (rows.isEmpty()) item { Caption(Copy.empty) }
                                 items(rows, key = { it.id }) { message ->

@@ -48,6 +48,25 @@ func TestShowcaseDatabase(t *testing.T) {
 	if row.Status != Unpaid {
 		t.Fatal("unexpected payment")
 	}
+	admin, _ := s.User(AdminID)
+	messages, err := s.Messages(admin)
+	if err != nil || len(messages) == 0 {
+		t.Fatal("missing inbox", err)
+	}
+	marked := false
+	for _, message := range messages {
+		if message.OrderID == row.ID {
+			if _, err = s.MarkRead(admin, message.ID); err != nil {
+				t.Fatal(err)
+			}
+			marked = true
+			break
+		}
+	}
+	var recipients, read int
+	if err = db.QueryRow("SELECT count(*),sum(is_read) FROM inbox WHERE order_id=?", row.ID).Scan(&recipients, &read); err != nil || !marked || recipients != 2 || read != 1 {
+		t.Fatal("inbox should reflect only the opening account's read receipt", recipients, read, err)
+	}
 	var mismatched int
 	if err = db.QueryRow("SELECT count(*) FROM orders o WHERE o.total_fen != o.freight_fen + (SELECT sum(quantity*price_fen) FROM order_items WHERE order_id=o.id)").Scan(&mismatched); err != nil || mismatched != 0 {
 		t.Fatal("incorrect totals", err)

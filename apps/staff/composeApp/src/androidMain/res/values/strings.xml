@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">姜姜好咖啡</string>
+    <string name="order_notifications">新订单提醒</string>
 </resources>

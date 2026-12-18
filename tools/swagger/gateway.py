@@ -32,7 +32,7 @@ ALLOWED_HEADERS = {
     "wechatpay-signature",
     "wechatpay-signature-type",
 }
-FORWARD = {"content-type", "content-disposition", "x-stock-version"}
+FORWARD = {"content-type", "content-disposition", "x-stock-version", "x-push-transport"}
 ROLE_LOGIN = {"buyer": "mini", "guest": "mini", "admin": "staff", "sales": "staff", "orders": "staff"}
 # Trigger the browser's masked form without entering secrets in the Swagger editor.
 FORM_PLACEHOLDER = "input.in.browser.form.only"

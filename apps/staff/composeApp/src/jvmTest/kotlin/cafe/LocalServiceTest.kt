@@ -71,6 +71,16 @@ class LocalServiceTest {
                     assertEquals(role, screen.user?.role)
                     assertNull(screen.error)
                     onNodeWithText(if (role == Role.ADMIN) Copy.team else Copy.own).assertExists()
+                    onNodeWithText(Copy.reportsTitle).performClick()
+                    onNodeWithText(Copy.runReport).assertExists()
+                    onNodeWithText(Copy.back).performClick()
+                    if (role == Role.ADMIN) {
+                        onNodeWithText(Copy.teamManage).performClick()
+                        onNodeWithText(Copy.inviteEmployee).assertExists()
+                        onNodeWithText(Copy.back).performClick()
+                    } else {
+                        onNodeWithText(Copy.teamManage).assertDoesNotExist()
+                    }
                     onNodeWithText(Copy.title(Section.Orders)).performClick()
                     val row = screen.data.orders.first()
                     onNodeWithText(row.id).performClick()

@@ -50,3 +50,11 @@ xcrun simctl launch "$UDID" cn.yuroast.staff
 测试入口为 `testAllStaffRoles`。老板和销售依次检查经营、订单、客户、豆单及消息入口，订单管理员（orders，周宁）检查独立的发货工作台、待发货详情（有待发单时）、全部订单与首条可点击订单的详情。测试机需至少有一笔订单。每个账号退出后再切换下一位。测试只登录、浏览和退出，不提交发货等业务变更。
 
 测试脚本默认由 SSH 在运行时获得测试机账号，也可由环境同时提供 `CAFE_ADMIN_PASSWORD`、`CAFE_SALES_PASSWORD` 和 `CAFE_ORDER_PASSWORD`。它仅更新权限为 0600 的短期测试运行配置，完成后清除临时配置。密码不会被写入 App 或放到登录页。验证结果保存在本机 Xcode 测试报告中，报告按私有调试资料处理。
+
+## 新订单通知
+
+老板或销售登录后，在消息页授权新订单提醒。订单管理员的发货工作台不发起设备注册。拒绝授权不影响收件箱，允许后从系统设置返回应用即可重新检查。点开通知时，App 只根据当前账号收件箱匹配消息，找不到就不打开订单。退出时清除设备上的待发和已送达通知、撤销远程注册并清空内存令牌。
+
+- **模拟器**使用本机通知和前台消息同步，不主动注册 APNs。只在 App 运行并完成首次收件箱同步后，对新收到的未读消息提醒。可以用 Xcode 模拟器的 `simctl push` 在开发设备上验证通知点击。选择测试账号收件箱中的一条消息，用其 32 位十六进制消息 ID 填写测试载荷顶层的 `messageId`，使用 `aps.alert.title` 和 `aps.alert.body` 提供不包含个人资料的提示。运行 `xcrun simctl push booted cn.yuroast.staff /path/to/fixture.apns`，在已登录和冷启动两种状态分别验证。用另一账号独有的消息 ID 验证无法打开其他销售的订单。
+- **真机**需要与登记 Bundle ID 一致的 App ID、启用 Push Notifications 的签名团队与描述文件，以及服务端配置的 APNs 凭据。Debug 的 `aps-environment` 为 `development`，Release 为 `production`，最终以签名描述文件为准。服务端须使用对应的 APNs 环境和主题。私钥只在服务端配置，禁止加入客户端包。服务端未开启该投递通道时，App 仍可在同步时生成本地通知。真机验收应将 App 置于后台，从测试小程序创建一笔订单，检查老板和归属销售收到提醒，其他销售没有提醒，老板本人绑定该客户时只收到一次。
+- 通知授权与设备注册状态独立。启动后由 [StaffNotifications.swift](Source/StaffNotifications.swift) 处理 [Apple 的通知权限](https://developer.apple.com/documentation/usernotifications/asking-permission-to-use-notifications)、[注册 APNs](https://developer.apple.com/documentation/usernotifications/registering-your-app-with-apns) 和[通知点击](https://developer.apple.com/documentation/usernotifications/handling-notifications-and-notification-related-actions)。仅持久化随机安装标识，设备令牌由系统重新提供。

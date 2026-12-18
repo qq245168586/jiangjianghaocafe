@@ -103,7 +103,8 @@ func (s *Service) Messages(actor User) ([]Message, error) {
 }
 
 // notify iterates the account set once, even when an administrator owns the order.
-func (s *Service) notify(st *state, o Order) {
+func (s *Service) notify(st *state, o Order) map[string]string {
+	recipients := make(map[string]string)
 	for _, u := range st.Users {
 		if _, ok := st.activeUser(u.ID); !ok {
 			continue
@@ -113,7 +114,9 @@ func (s *Service) notify(st *state, o Order) {
 		}
 		message := Message{ID: newID(), OrderID: o.ID, CustomerName: o.CustomerName, TotalFen: o.TotalFen, CreatedAt: o.CreatedAt}
 		st.Inboxes[u.ID] = append([]Message{message}, st.Inboxes[u.ID]...)
+		recipients[u.ID] = message.ID
 	}
+	return recipients
 }
 
 func buildOrder(id string, c Customer, t time.Time, items []Line) Order {
@@ -211,7 +214,10 @@ func (s *Service) Submit(actor User, key string, input OrderRequest) (Order, err
 		}
 		st.audit(actor, "placeOrder", o.ID, o.CreatedAt)
 		st.Submissions[scope] = submission{OrderID: o.ID, Digest: digest}
-		s.notify(st, o)
+		// Seed imports create inbox history only. Only a new checkout queues alerts.
+		for owner, message := range s.notify(st, o) {
+			s.queuePush(st, owner, message)
+		}
 		return o.copy(), nil
 	})
 }

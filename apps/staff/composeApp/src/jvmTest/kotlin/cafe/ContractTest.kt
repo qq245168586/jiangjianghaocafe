@@ -46,7 +46,8 @@ class ContractTest {
         }
         val tests = listOf(ComposeTest::class.java, FlowTest::class.java, WorkspaceTest::class.java,
             PrivacyTest::class.java, ExtendedProtectionTest::class.java, LocalServiceTest::class.java,
-            ContractTest::class.java, DomainTest::class.java)
+            ContractTest::class.java, DomainTest::class.java, AlignmentTest::class.java,
+            CatalogTest::class.java, NotificationBridgeTest::class.java)
         val known = tests.flatMap { type -> type.declaredMethods
             .filter { it.isAnnotationPresent(org.junit.Test::class.java) }
             .map { type.simpleName + "." + it.name }

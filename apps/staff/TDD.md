@@ -2,7 +2,7 @@
 
 iOS、Android 和鸿蒙使用同一份 Kotlin 业务页面。本记录覆盖本地开发版已实现的页面、控件和调用逻辑。产品设计稿包含的其他规划状态仍以研发评审为准。
 
-[41 项契约](contracts.json) · [共享界面](composeApp/src/commonMain/kotlin/cafe/) · [中文资源](resources/zh-Hans.json) · [交互测试](composeApp/src/jvmTest/kotlin/cafe/) · [领域测试](composeApp/src/commonTest/kotlin/cafe/DomainTest.kt)
+[56 项契约](contracts.json) · [共享界面](composeApp/src/commonMain/kotlin/cafe/) · [中文资源](resources/zh-Hans.json) · [交互测试](composeApp/src/jvmTest/kotlin/cafe/) · [领域测试](composeApp/src/commonTest/kotlin/cafe/DomainTest.kt)
 
 ## 怎么复测
 
@@ -13,7 +13,7 @@ source apps/staff/env.sh
 node tools/check-kmp.cjs
 ~~~
 
-完整执行应得到 48 项通过，失败与跳过均为零。报告在 apps/staff/composeApp/build/reports/tests/jvmTest/index.html。单独运行 Gradle 不提供临时服务环境时，四个 Go 联调用例会跳过。只需复测部分功能时，可在 apps/staff 中指定测试类。
+完整执行应得到 62 项通过，失败与跳过均为零。报告在 apps/staff/composeApp/build/reports/tests/jvmTest/index.html。单独运行 Gradle 不提供临时服务环境时，六个 Go 联调用例会跳过。只需复测部分功能时，可在 apps/staff 中指定测试类。
 
 ~~~sh
 source env.sh
@@ -42,6 +42,17 @@ source env.sh
 - `LocalServiceTest` 在一次隔离的 Go 实例上连测老板与员工的报表、上下架、库存版本、消息及履约。库存调整先读取 X-Stock-Version，避免将预留流水误当作手工调账的版本。
 - [模拟器界面测试](iosApp/UITests/WorkspaceTests.swift) 独立编译到测试包，依次用老板和销售访问各栏目，切换订单管理员后只查看发货工作台与订单详情。该测试与页面截图不计入 JVM 总数。
 
+## 模拟器通知验收
+
+在已启动的专用 iOS 模拟器上，从仓库根目录运行以下命令。测试会在模拟器上允许此 App 接收通知，使用独立回环服务和临时账号，不读取深圳测试机凭据。
+
+~~~sh
+source apps/staff/env.sh
+node apps/staff/scripts/test-ios-alerts.cjs "$SIMULATOR_UDID"
+~~~
+
+小程序接口先创建一笔测试订单。脚本将老板收件箱中的对应消息编号交给 simctl，UI 测试点击系统横幅、检查订单号、返回消息页，并依次切换至销售和订单管理员。最后通过 Go 读取该消息的已读状态。运行后用常规 Debug 构建替换指向一次性端口的模拟器安装包。外网签名及离线实收需另行[真机验收](../../server/PUSH.md)。
+
 ## 本轮先失败再修复
 
 下表记录分批运行的测试统计。每次针对当时的实现运行，在出现对应失败后补代码。测试包含已有的保护用例，各行的通过数不应累加成全量用例数。
@@ -54,11 +65,14 @@ source env.sh
 | ContractTest | 2 / 3 | 缺少可核对的交互约定，初始化契约后逐项核验参数、输出与用例。 |
 | PrivacyTest.delayedHttpLoginCannotRestoreOrOverwriteActiveToken | 1 / 1 | 回环 HTTP 测试刻意延迟旧登录，退出后另一请求仍带旧授权。登录改用原子会话标识，旧响应不再恢复凭据，若已签发令牌则请求撤销。同时覆盖退出后重新登录。 |
 
-2026 年 12 月 18 日全量复测共 48 项通过，零失败，零跳过。真实 HTTP 交互的四个用例使用项目内的 Go 服务。额外并发和注销失败验证使用测试专用的回环 HTTP 服务。
+2026 年 12 月 18 日全量复测共 62 项通过，零失败，零跳过。真实 HTTP 交互的六个用例使用项目内的 Go 服务。额外并发和注销失败验证使用测试专用的回环 HTTP 服务。
 
 | 测试组 | 通过数 | 验证方式 |
 |---|---:|---|
 | FlowTest 与 ComposeTest | 18 | 在 JVM 上实际渲染共享 Compose UI，输入、切换栏目、点击、校验展示与副作用。数据来自可控的测试仓库。 |
+| AlignmentTest | 6 | 消息基线、收件范围、北京时间销售趋势、邀请、导出、设备绑定与文件来源。 |
+| CatalogTest | 4 | 金额和规格校验、批次日期、老板与销售的编辑权限、执照识别、商品图片和并发版本。 |
+| NotificationBridgeTest | 4 | 冷启动点击、同一订单提示去重、权限与设备登记、退出后迟到的令牌。 |
 | LocalServiceTest | 4 | 使用 Ktor 访问 Go，覆盖建档、转交、库存、报表、消息与发货。Compose 登录老板和销售，检查栏目。另核对订单管理员发出的每项 HTTP 请求。 |
 | WorkspaceTest | 14 | 延迟请求、撤权、越权、未登录、重复发货、诊断输出。 |
 | PrivacyTest 与 ExtendedProtectionTest | 6 | HTTP 撤销、迟到登录、非法源站、状态保存、文案来源、敏感信息。 |
@@ -67,7 +81,7 @@ source env.sh
 
 ## 如何固定交互
 
-每项约定包含唯一 ID、版本、角色、源文件、输入、输出和测试方法。30 个共享 Compose 函数还固定参数名、类型、默认值和回调签名。订单、客户、消息、已读和到账配送、3 个平台宿主及管理 API 适配器也有独立约定。新增、移除或改变已约定参数时，契约测试应先失败。变更前说明影响及兼容方案，确认后同步修订契约、版本与自动化用例。界面输出和业务权限由行为测试验证。
+每项约定包含唯一 ID、版本、角色、源文件、输入、输出和测试方法。47 个共享 Compose 函数还固定参数名、类型、默认值和回调签名。订单、客户、消息、已读和到账配送、3 个平台宿主及管理 API 适配器也有独立约定。新增、移除或改变已约定参数时，契约测试应先失败。变更前说明影响及兼容方案，确认后同步修订契约、版本与自动化用例。界面输出和业务权限由行为测试验证。
 
 | 操作 | 输入 | 应得到的结果 |
 |---|---|---|
