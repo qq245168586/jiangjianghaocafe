@@ -1,5 +1,5 @@
-// Package wechatpay handles a pinned WeChat Pay platform public key. It is
-// deliberately not registered on the local development listener.
+// Package wechatpay handles signed payment and refund notifications.
+// The local listener registers callbacks only with explicit test trust material.
 package wechatpay
 
 import (
@@ -22,6 +22,9 @@ import (
 
 const (
 	Path                = "/api/v1/hooks/wechat/transactions"
+	RefundPath          = "/api/v1/hooks/wechat/refunds"
+	refundEvent         = "REFUND.SUCCESS"
+	refundResource      = "refund"
 	noticeLimit         = 64 << 10
 	paymentEvent        = "TRANSACTION.SUCCESS"
 	transactionResource = "transaction"
@@ -65,6 +68,21 @@ type transaction struct {
 	} `json:"amount"`
 }
 
+type refund struct {
+	App           string `json:"appid"`
+	Merchant      string `json:"mchid"`
+	Order         string `json:"out_trade_no"`
+	TransactionID string `json:"transaction_id"`
+	OutRefundNo   string `json:"out_refund_no"`
+	RefundID      string `json:"refund_id"`
+	Status        string `json:"refund_status"`
+	Amount        struct {
+		Total    int64  `json:"total"`
+		Refund   int64  `json:"refund"`
+		Currency string `json:"currency"`
+	} `json:"amount"`
+}
+
 type verified struct{ receipt commerce.Receipt }
 
 func (v verified) Lookup(ctx context.Context, id string) (commerce.Receipt, error) {
@@ -95,12 +113,15 @@ func New(s *commerce.Service, c Config) (http.Handler, error) {
 
 func (p *paymentHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set(cachePolicy, noStore)
-	receipt, ok := p.authenticate(r)
-	if !ok {
-		w.WriteHeader(http.StatusBadRequest)
-		return
+	var err error
+	switch r.URL.Path {
+	case Path:
+		err = p.acceptPayment(r)
+	case RefundPath:
+		err = p.acceptRefund(r)
+	default:
+		err = commerce.InvalidInput
 	}
-	err := p.service.Reconcile(r.Context(), verified{receipt}, p.merchant, receipt.OrderID)
 	switch err {
 	case nil:
 		w.WriteHeader(http.StatusNoContent)
@@ -111,41 +132,59 @@ func (p *paymentHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (p *paymentHandler) authenticate(r *http.Request) (commerce.Receipt, bool) {
-	var empty commerce.Receipt
-	if r.Method != http.MethodPost || r.TLS == nil || r.URL.Path != Path || r.URL.RawQuery != "" || r.URL.ForceQuery {
-		return empty, false
+func (p *paymentHandler) authenticate(r *http.Request, event, original string, target any) bool {
+	if r.Method != http.MethodPost || r.TLS == nil || r.URL.RawQuery != "" || r.URL.ForceQuery {
+		return false
 	}
 	for _, k := range []string{consts.WechatPayNonce, consts.WechatPaySerial, consts.WechatPaySignature, consts.WechatPayTimestamp, contentType} {
 		if len(r.Header.Values(k)) != 1 {
-			return empty, false
+			return false
 		}
 	}
 	media, _, err := mime.ParseMediaType(r.Header.Get(contentType))
 	if err != nil || media != mediaJSON || len(r.Header.Values(signatureType)) > 1 {
-		return empty, false
+		return false
 	}
 	raw, err := io.ReadAll(http.MaxBytesReader(nil, r.Body, noticeLimit))
 	if err != nil {
-		return empty, false
+		return false
 	}
 	defer clear(raw)
 	// Reject structurally unsafe input before invoking the SDK. The signature
 	// covers the exact original bytes, never a re-serialized copy of the JSON.
 	var envelope notify.Request
 	if json.Unmarshal(raw, &envelope) != nil || envelope.Resource == nil || len(envelope.Resource.Nonce) != p.nonceBytes {
-		return empty, false
+		return false
 	}
 	copy := r.Clone(r.Context())
 	copy.Body = io.NopCloser(bytes.NewReader(raw))
-	var t transaction
-	notice, err := p.sdk.ParseNotifyRequest(r.Context(), copy, &t)
+	notice, err := p.sdk.ParseNotifyRequest(r.Context(), copy, target)
 	// SDK errors may contain request material. Do not return or log them.
-	if err != nil || notice == nil || notice.ID == "" || notice.CreateTime == nil ||
-		notice.EventType != paymentEvent || notice.ResourceType != encryptedResource ||
-		notice.Resource.OriginalType != transactionResource || t.App != p.app || t.Merchant != p.merchant ||
-		t.Channel != jsapi || t.State != paid || strings.TrimSpace(t.Number) == "" || strings.TrimSpace(t.Order) == "" {
-		return empty, false
+	return err == nil && notice != nil && notice.ID != "" && notice.CreateTime != nil &&
+		notice.EventType == event && notice.ResourceType == encryptedResource &&
+		notice.Resource != nil && notice.Resource.OriginalType == original
+}
+
+func (p *paymentHandler) acceptPayment(r *http.Request) error {
+	var t transaction
+	if !p.authenticate(r, paymentEvent, transactionResource, &t) ||
+		t.App != p.app || t.Merchant != p.merchant || t.Channel != jsapi ||
+		t.State != paid || strings.TrimSpace(t.Number) == "" || strings.TrimSpace(t.Order) == "" {
+		return commerce.InvalidInput
 	}
-	return commerce.Receipt{OrderID: t.Order, TransactionID: t.Number, MerchantID: t.Merchant, Currency: t.Amount.Currency, AmountFen: t.Amount.Total, Success: true}, true
+	receipt := commerce.Receipt{OrderID: t.Order, TransactionID: t.Number, MerchantID: t.Merchant,
+		Currency: t.Amount.Currency, AmountFen: t.Amount.Total, Success: true}
+	return p.service.Reconcile(r.Context(), verified{receipt}, p.merchant, receipt.OrderID)
+}
+
+func (p *paymentHandler) acceptRefund(r *http.Request) error {
+	var t refund
+	if !p.authenticate(r, refundEvent, refundResource, &t) || t.Merchant != p.merchant ||
+		(t.App != "" && t.App != p.app) || t.Status != paid || strings.TrimSpace(t.RefundID) == "" {
+		return commerce.InvalidInput
+	}
+	return p.service.SettleRefund(commerce.VerifiedRefund{
+		ID: t.OutRefundNo, ProviderID: t.RefundID, OrderID: t.Order, TransactionID: t.TransactionID,
+		MerchantID: t.Merchant, Currency: t.Amount.Currency, TotalFen: t.Amount.Total, RefundFen: t.Amount.Refund,
+	})
 }

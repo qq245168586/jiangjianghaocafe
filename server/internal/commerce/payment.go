@@ -59,6 +59,8 @@ func (s *Service) Reconcile(ctx context.Context, source PaymentSource, merchant,
 		row.Order.Status, row.PaidAt = ToShip, s.now()
 		st.Orders[orderID] = row
 		st.Payments[receipt.TransactionID] = receipt
+		st.notifyBuyer(row.Order, s.now())
+		st.audit(User{ID: "wechat"}, "onPayment", orderID, s.now())
 		return empty, nil
 	})
 	return err
@@ -91,6 +93,7 @@ func (s *Service) ExpireDemo() error {
 					return 0, InternalError
 				}
 				p.Available += line.Quantity
+				st.recordMovement(line.SKUID, line.Quantity, "EXPIRE", "timer", s.now())
 			}
 			row.Order.Status = Closed
 			st.Orders[id] = row

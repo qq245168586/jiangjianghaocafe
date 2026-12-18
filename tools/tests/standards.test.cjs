@@ -34,3 +34,8 @@ test('STD21 | allow resource properties, domain enums, tags and comments',()=>{
   ['src/form.ts','if (state == OrderStatus.Unpaid) disable()']
  ]) assert.deepEqual(inspect(file,code),[])
 })
+
+test('number is a type tag only in a typeof comparison',()=>{
+ assert.deepEqual(inspect('src/route.ts',"if (typeof id === 'number') check(id)"),[])
+ assert.ok(inspect('src/route.ts',"const key = 'number'").length)
+})

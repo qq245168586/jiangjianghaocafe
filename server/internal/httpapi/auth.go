@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/base64"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -38,13 +39,15 @@ type session struct {
 }
 
 type grant struct {
+	epoch     int
 	user      commerce.User
 	expiresAt time.Time
 }
 
 type sessions struct {
-	mu     sync.Mutex
-	active map[[sha256.Size]byte]grant
+	service *commerce.Service
+	mu      sync.Mutex
+	active  map[[sha256.Size]byte]grant
 	// Local, ephemeral secrets only. No password database and no public registration.
 	credentials map[string][sha256.Size]byte
 }
@@ -57,24 +60,29 @@ func newSessions(c Credentials) (*sessions, error) {
 	if !c.Ready() {
 		return nil, commerce.InvalidInput
 	}
-	return &sessions{
+	out := &sessions{
 		active: make(map[[sha256.Size]byte]grant),
 		credentials: map[string][sha256.Size]byte{
 			commerce.AdminID: sha256.Sum256([]byte(c.AdminPassword)),
 			commerce.SalesID: sha256.Sum256([]byte(c.SalesPassword)),
 			commerce.BuyerID: sha256.Sum256([]byte(c.BuyerCode)),
 		},
-	}, nil
+	}
+	if code := os.Getenv("CAFE_GUEST_CODE"); code != "" && code != c.BuyerCode {
+		out.credentials[commerce.GuestID] = sha256.Sum256([]byte(code))
+	}
+	return out, nil
 }
 
 func (api *api) login(account, secret string, allowed audience) (session, error) {
 	if strings.TrimSpace(account) == "" || strings.TrimSpace(secret) == "" {
 		return session{}, commerce.InvalidInput
 	}
-	user, ok := api.service.User(account)
-	expected := api.auth.credentials[account]
+
+	expected, exists := api.auth.credentials[account]
 	actual := sha256.Sum256([]byte(secret))
-	if subtle.ConstantTimeCompare(actual[:], expected[:]) != 1 || !ok || !allowed(user.Role) {
+	user, epoch, ok := api.service.LoginUser(account, secret, exists && subtle.ConstantTimeCompare(actual[:], expected[:]) == 1)
+	if !ok || !allowed(user.Role) {
 		return session{}, commerce.Unauthorized
 	}
 	var bytes [tokenSize]byte
@@ -93,7 +101,7 @@ func (api *api) login(account, secret string, allowed audience) (session, error)
 	if len(api.auth.active) >= maxSessions {
 		return session{}, commerce.InternalError
 	}
-	api.auth.active[sha256.Sum256([]byte(token))] = grant{user: user, expiresAt: now.Add(sessionTTL)}
+	api.auth.active[sha256.Sum256([]byte(token))] = grant{user: user, epoch: epoch, expiresAt: now.Add(sessionTTL)}
 	return session{Token: token, User: user}, nil
 }
 
@@ -106,7 +114,7 @@ func (s *sessions) authenticate(header string, allowed audience) (commerce.User,
 	defer s.mu.Unlock()
 	key := sha256.Sum256([]byte(token))
 	g, ok := s.active[key]
-	if !ok || !time.Now().Before(g.expiresAt) {
+	if !ok || !time.Now().Before(g.expiresAt) || !s.service.SessionValid(g.user, g.epoch) {
 		delete(s.active, key)
 		return commerce.User{}, commerce.Unauthorized
 	}
@@ -136,8 +144,11 @@ func (s *sessions) revoke(header string) (revocation, error) {
 	defer s.mu.Unlock()
 	grant, ok := s.active[digest]
 	delete(s.active, digest)
-	if !ok || !time.Now().Before(grant.expiresAt) {
+	if !ok || !time.Now().Before(grant.expiresAt) || !s.service.SessionValid(grant.user, grant.epoch) {
 		return revocation{}, commerce.Unauthorized
+	}
+	if err := s.service.UnlinkSession(grant.user, header); err != nil {
+		return revocation{}, err
 	}
 	return revocation{ID: grant.user.ID, State: revoked, Version: initialVersion}, nil
 }

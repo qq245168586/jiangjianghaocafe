@@ -87,6 +87,11 @@ func (s signer) transaction(t *testing.T, order commerce.Order, variation string
 	case "second-payment":
 		detail["transaction_id"] = "tx-2"
 	}
+	return s.envelope(t, detail, kind, "transaction", variation)
+}
+
+func (s signer) envelope(t *testing.T, detail map[string]any, kind, original, variation string) ([]byte, http.Header) {
+	t.Helper()
 	plain, _ := json.Marshal(detail)
 	block, _ := aes.NewCipher(s.key)
 	aead, _ := cipher.NewGCM(block)
@@ -95,14 +100,14 @@ func (s signer) transaction(t *testing.T, order commerce.Order, variation string
 		t.Fatal(err)
 	}
 	nonce := base64.RawStdEncoding.EncodeToString(rnd)
-	ciphertext := aead.Seal(nil, []byte(nonce), plain, []byte("transaction"))
+	ciphertext := aead.Seal(nil, []byte(nonce), plain, []byte(original))
 	if variation == "damaged-ciphertext" {
 		ciphertext[0] ^= 1
 	}
 	if variation == "bad-nonce" {
 		nonce = "short"
 	}
-	resource := map[string]any{"original_type": "transaction", "algorithm": "AEAD_AES_256_GCM", "ciphertext": base64.StdEncoding.EncodeToString(ciphertext), "associated_data": "transaction", "nonce": nonce}
+	resource := map[string]any{"original_type": original, "algorithm": "AEAD_AES_256_GCM", "ciphertext": base64.StdEncoding.EncodeToString(ciphertext), "associated_data": original, "nonce": nonce}
 	envelope := map[string]any{"id": "event-1", "create_time": time.Now().UTC(), "event_type": kind, "resource_type": "encrypt-resource", "resource": resource, "summary": "synthetic"}
 	if variation == "missing-resource" {
 		delete(envelope, "resource")

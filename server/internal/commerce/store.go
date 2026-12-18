@@ -7,10 +7,10 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"maps"
+
 	"os"
 	"path/filepath"
-	"slices"
+
 	"sync"
 	"time"
 )
@@ -27,6 +27,7 @@ type orderRecord struct {
 	Order             Order
 	ShipTo            Customer // Immutable at submission. Never returned from list endpoints.
 	PaidAt, ShippedAt time.Time
+	FreightFen        int64
 }
 
 type ownershipChange struct {
@@ -45,6 +46,13 @@ type registrationRecord struct {
 }
 
 type state struct {
+	Users         map[string]User
+	Bindings      map[string]string
+	Clients       ClientState
+	Catalog       CatalogState
+	Fulfillment   FulfillmentState
+	Team          TeamState
+	Ephemeral     verificationState `json:"-"`
 	Schema        int
 	Customers     map[string]Customer
 	Registrations map[string]registrationRecord // normalized credit code => original form
@@ -56,39 +64,47 @@ type state struct {
 	Inboxes       map[string][]Message
 }
 
-// Transactions replace values, never edit published item or inbox slices.
-func (s *state) clone() state {
-	next := *s
-	next.Customers = maps.Clone(s.Customers)
-	next.Registrations = maps.Clone(s.Registrations)
-	next.Transfers = slices.Clone(s.Transfers)
-	next.Products = slices.Clone(s.Products)
-	next.Orders = maps.Clone(s.Orders)
-	next.Submissions = maps.Clone(s.Submissions)
-	next.Payments = maps.Clone(s.Payments)
-	next.Inboxes = maps.Clone(s.Inboxes)
-	return next
+// The test store publishes a complete private copy on successful commit. The
+// round trip also detaches nested maps/slices in extensions and tests their
+// persistence shape. Verification grants never go to the snapshot.
+func (st *state) clone() (state, error) {
+	var next state
+	raw, err := json.Marshal(st)
+	if err != nil {
+		return next, err
+	}
+	defer clear(raw)
+	if err = json.Unmarshal(raw, &next); err != nil {
+		return next, err
+	}
+	next.Ephemeral = st.Ephemeral.clone()
+	return next, nil
 }
 
-// Service is a single-process development store. Account bindings are immutable.
+// Service is the single-process transactional store for the test deployment.
 type Service struct {
-	mu       sync.RWMutex
-	data     state
-	users    map[string]User
-	bindings map[string]string
-	now      func() time.Time
-	save     func(state) error
+	otp  string
+	mu   sync.RWMutex
+	data state
+
+	now  func() time.Time
+	save func(state) error
 }
 
 func (s *Service) User(id string) (User, bool) {
-	user, ok := s.users[id]
-	return user, ok
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.data.activeUser(id)
 }
 
 func commit[T any](s *Service, fn func(*state) (T, error)) (T, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	next := s.data.clone()
+	next, cloneErr := s.data.clone()
+	if cloneErr != nil {
+		var zero T
+		return zero, InternalError
+	}
 	result, err := fn(&next)
 	if err != nil {
 		return result, err

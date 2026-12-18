@@ -1,0 +1,89 @@
+{
+  "salesCodes": {
+    "LX0821": "sales",
+    "CY1001": "admin"
+  },
+  "regions": [
+    {
+      "province": "浙江省",
+      "city": "杭州市",
+      "district": "西湖区"
+    },
+    {
+      "province": "浙江省",
+      "city": "杭州市",
+      "district": "临平区"
+    },
+    {
+      "province": "浙江省",
+      "city": "杭州市",
+      "district": "拱墅区"
+    }
+  ],
+  "ocrSamples": {
+    "5b18b57ce86d708d68bf208416c8232a67d1d11f76fe6687e02a70202f6ff51a": {
+      "creditCode": "91330106MA0YU0003T",
+      "confidence": 96
+    }
+  },
+  "examples": {
+    "buyer": {
+      "type": "SOLE_TRADER",
+      "name": "江岸手冲铺",
+      "operatorName": "程青",
+      "creditCode": "91330106MA0YU0003T",
+      "licenseRef": "mock-license",
+      "contact": "程青",
+      "phone": "13800003801",
+      "address": "浙江省杭州市西湖区模拟路 12 号"
+    },
+    "company": {
+      "type": "COMPANY",
+      "name": "暖日烘焙（示例）有限公司",
+      "creditCode": "91330106MA0YU0004X",
+      "licenseRef": "mock-license",
+      "contact": "何宁",
+      "phone": "13800003802",
+      "address": "浙江省杭州市拱墅区示例路 36 号"
+    },
+    "otherName": "暖日咖啡（示例）有限公司",
+    "reason": "同一主体变更登记名称",
+    "address": {
+      "storeName": "暖日一店",
+      "contact": "何宁",
+      "phone": "13800003802",
+      "province": "浙江省",
+      "city": "杭州市",
+      "district": "拱墅区",
+      "detail": "示例路 36 号 2 层",
+      "isDefault": false
+    },
+    "secondAddress": {
+      "storeName": "白昼二店",
+      "contact": "苏晴",
+      "phone": "13800006721",
+      "province": "浙江省",
+      "city": "杭州市",
+      "district": "西湖区",
+      "detail": "样例路 18 号 1 层",
+      "isDefault": false
+    },
+    "newDetail": "样例路 18 号 2 层",
+    "permit": {
+      "kind": "FILING",
+      "number": "MOCK-FILING-2026-01",
+      "fileRef": "mock-permit"
+    },
+    "newPermit": {
+      "kind": "LICENSE",
+      "number": "MOCK-LICENSE-2026-02",
+      "fileRef": "mock-permit",
+      "validUntil": "2030-12-31",
+      "version": 1
+    },
+    "invitation": {
+      "mobile": "13800003803",
+      "version": 1
+    }
+  }
+}

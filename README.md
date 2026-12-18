@@ -8,15 +8,27 @@
 
 **[交互契约与测试验收](output/姜姜好咖啡-交互与测试验收.html)** · [TDD 与隐私保护](docs/engineering/06-TDD与隐私保护.md) · [自动化结果](output/acceptance.json)
 
-本轮为小程序、网页和共享管理 App 建立 48 项输入输出契约。使用 `npm run test:all` 执行完整回归。运行环境、端口和红灯记录见验收说明。
+**服务端已在隔离测试环境实现并验证 84 项 OpenAPI 操作**，包含健康检查及支付、退款两个签名回调。FastAPI 提供 Swagger UI 并将请求转发到 Go 服务。测试使用虚构账号、商品、订单和临时密钥，不会真实收付款。
 
-[研发与设计评审](output/姜姜好咖啡-研发与设计评审.html) 可离线打开。选一张设计稿，在右侧查看对应接口，也可以按角色和实现状态搜索。包含 166 张设计与状态、84 项接口设计，当前 Go 服务实现 17 项（含健康检查）。
+按 [Swagger 启动与测试指南](tools/swagger/README.md) 准备环境，在项目根目录运行以下命令。
+
+| 用途 | 命令 | 验证范围 |
+|---|---|---|
+| 本机调试 | `npm run swagger` | 打开 [Swagger UI](http://127.0.0.1:8000/docs)，选择模拟身份后调用接口。 |
+| 访问服务器测试实例 | `npm run tunnel` | 通过 SSH 别名 `cafe` 建立隧道，打开同一地址。本机服务和隧道择一使用。 |
+| 全量接口回归 | `npm run test:swagger` | 用独立数据逐项检查 84 个操作。 |
+| SDK 联调 | `npm run test:api` | [现有联调清单](tools/spec/sdk.json)中的 17 项，含健康检查。 |
+| 综合回归 | `npm run test:all` | 包含服务端测试以及小程序、网页和共享管理 App 的 48 项输入输出契约。 |
+
+客户端尚未覆盖全部服务端功能，实际可操作范围见[联调指南](docs/engineering/05-联调指南.md)。
+
+[研发与设计评审](output/姜姜好咖啡-研发与设计评审.html) 可离线打开。选一张设计稿，在右侧查看对应接口，也可以按角色和实现状态搜索。包含 166 张设计与状态、84 项接口设计。
 
 - [技术选型](docs/engineering/01-技术选型.md) · [代码规范与六项原则](docs/engineering/02-代码规范.md) · [API 设计](docs/engineering/03-接口设计.md) · [接口与页面对照](docs/engineering/04-接口清单.md) · [联调指南](docs/engineering/05-联调指南.md)
 - [KMP 三端管理 App](apps/staff/README.md) · [React 管理网页](apps/web/README.md) · [原生微信小程序](apps/mini/README.md) · [Go 后端](server/README.md)
 - [已实现的本机 OpenAPI](contracts/openapi.local.json) · [完整 OpenAPI 设计](contracts/openapi.json)
 
-首次在新设备使用时，安装 Node.js 与 Go，在根目录依次执行 `npm ci`、`npm run setup`。本机开发运行 `npm run dev`。管理账号 admin 和 sales 的临时密码只在交互终端显示，重定向和 CI 日志中不显示。临时数据仅供本机使用。微信客户端、设备和真实支付接入限制见联调指南。
+首次在新设备联调客户端时，安装 Node.js 22 或以上版本、Go 1.24 或以上版本，在根目录依次执行 `npm ci`、`npm run setup`。本机开发运行 `npm run dev`。管理账号 admin 和 sales 的临时密码只在交互终端显示，重定向和 CI 日志中不显示。这个开发进程与 Swagger 测试实例的数据各自独立，默认不启用支付和退款通知。微信客户端、设备和真实支付接入限制见联调指南。
 
 使用 `npm run review` 重新生成评审文件，`npm run test:core` 检查接口、网页与小程序。移动端的编译和测试见 KMP 工程。服务端不接受任何管理身份下单或改写收款。
 
@@ -47,7 +59,7 @@ V1.3 小团队版　2026 年 12 月 18 日
 | 销售与老板 | [iOS 71 张界面](output/pdf/04-iOS管理端设计稿.pdf) · [Web 52 张界面](output/pdf/05-Web管理系统设计稿.pdf) |
 | 逐页查看 | [三端预览](output/三端设计预览.png) · [页面索引](docs/页面索引.md) · [单页图片](output/png/) |
 
-以上设计和示例数据用于评审。静态三端设计可浏览各个状态，鸿蒙管理端可操作本地 Mock 数据。未接入真实微信小程序、服务器、推送、支付或物流。旧版页面编号保留空号，便于查阅历史评审记录。
+以上设计和示例数据用于评审。静态三端设计可浏览各个状态，历史鸿蒙管理端原型可操作本地 Mock 数据。这些离线原型未连接 Go 服务、真实微信账号、推送、支付或物流。旧版页面编号保留空号，便于查阅历史评审记录。
 
 ## 编辑与再导出
 

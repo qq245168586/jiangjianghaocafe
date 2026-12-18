@@ -1,0 +1,19 @@
+[
+  "createCustomer",
+  "customer",
+  "customers",
+  "health",
+  "logout",
+  "messages",
+  "miniLogin",
+  "miniOrder",
+  "miniOrders",
+  "placeOrder",
+  "products",
+  "sales",
+  "ship",
+  "staffLogin",
+  "staffOrder",
+  "staffOrders",
+  "transfer"
+]

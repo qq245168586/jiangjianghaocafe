@@ -20,7 +20,7 @@ const (
 	ipv4Loopback        = "127.0.0.1"
 	ipv6Loopback        = "::1"
 	scheme              = "http"
-	allowedMethods      = http.MethodGet + "," + http.MethodPost + "," + http.MethodPut + "," + http.MethodDelete + "," + http.MethodOptions
+	allowedMethods      = http.MethodGet + "," + http.MethodPost + "," + http.MethodPut + "," + http.MethodPatch + "," + http.MethodDelete + "," + http.MethodOptions
 	originHeader        = "Origin"
 	jsonType            = "application/json"
 	idempotencyHeader   = "Idempotency-Key"
@@ -89,7 +89,7 @@ func localOnly(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		if r.URL.RawQuery != "" || r.URL.ForceQuery || len(r.Header.Values(authorizationHeader)) > 1 ||
+		if (r.URL.RawQuery != "" && (r.Method != http.MethodGet || r.URL.Path != salesReport)) || r.URL.ForceQuery || len(r.Header.Values(authorizationHeader)) > 1 ||
 			len(r.Header.Values(idempotencyHeader)) > 1 || len(r.Header.Values(contentType)) > 1 ||
 			len(r.Header.Values(originHeader)) > 1 ||
 			((r.Method == http.MethodGet || r.Method == http.MethodDelete) && (r.ContentLength != 0 || len(r.TransferEncoding) > 0)) {

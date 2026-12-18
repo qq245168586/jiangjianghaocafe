@@ -14,8 +14,8 @@ const groups = {
 const roles = {open:'公开入口',buyer:'采购人',staff:'销售、老板',admin:'仅老板',signed:'已登录',wechat:'微信支付验签',monitor:'本机探针'}
 const stages={L:'本地已实现',P:'待开发'}
 const content=t=>({'application/json':{schema:schema(t)}})
-const spec={openapi:'3.0.3',info:{title:require('../../brand/identity.json').name+' · 业务接口',version:'0.1.0',description:'单商家开发契约。x-stage 区分本地实现与规划。仅 local 文件中的操作可在回环环境使用。金额为人民币分，重量为克，时间为 RFC 3339。'},
-  servers:[{url:'http://127.0.0.1:8080',description:'本机联调，未接入真实微信和支付'}],
+const spec={openapi:'3.0.3',info:{title:require('../../brand/identity.json').name+' · 业务接口',version:'0.1.0',description:'单商家测试契约。使用模拟身份和交易。支付和退款需配置隔离验签环境。金额为人民币分，重量为克，时间为 RFC 3339。'},
+  servers:[{url:'http://127.0.0.1:8000',description:'FastAPI 测试入口，使用模拟数据和隔离签名'}],
   tags:Object.values(groups).map(([name,,description])=>({name,description})),paths:{},
   components:{schemas,securitySchemes:{Bearer:{type:'http',scheme:'bearer'},WechatSignature:{type:'apiKey',in:'header',name:'Wechatpay-Signature',description:'必须对原始报文联合时间戳、随机串验签并核对平台证书序列号或公钥 ID。禁止当作固定口令使用。'}}}}
 const operations=read('tools/spec/operations.txt').split('\n').filter(l=>l&&!l.startsWith('#')).map(l=>{
@@ -61,13 +61,13 @@ for (const [path,methods] of Object.entries(local.paths)) {
 }
 visit(local.paths)
 local.components.schemas=Object.fromEntries(Object.entries(schemas).filter(([k])=>used.has(k)))
-delete local.components.securitySchemes.WechatSignature
+if (!active.some(o=>o.group==='hook')) delete local.components.securitySchemes.WechatSignature
 local.tags=local.tags.filter(t=>active.some(o=>o.tag===t.name))
 const writeJson=(f,v)=>write(f,JSON.stringify(v,null,2)+'\n')
 writeJson('contracts/openapi.json',spec)
 writeJson('contracts/openapi.local.json',local)
-const lines=['# 接口目录与调用权限','', '以 HTTP 方法与路径为一项。共 '+operations.length+' 项，已在本地 Go 服务实现 '+active.length+' 项，待开发 '+(operations.length-active.length)+' 项。所有客户端使用同一套权限定义。', '',
-  '调试只导入 [本地契约](../../contracts/openapi.local.json)。[完整设计](../../contracts/openapi.json) 包含待开发操作。详细状态机、错误恢复和后台任务见 [接口设计](03-接口设计.md)。','']
+const lines=['# 接口目录与调用权限','', '以 HTTP 方法与路径为一项。共 '+operations.length+' 项，Go 测试服务已注册 '+active.length+' 项，含两个仅在测试密钥模式启用的回调。所有客户端使用同一套权限定义。', '',
+  '在 [Swagger UI](http://127.0.0.1:8000/docs) 调试，或导入 [测试契约](../../contracts/openapi.local.json)。[完整设计](../../contracts/openapi.json) 保留相同输入输出。详细状态机、错误恢复和后台任务见 [接口设计](03-接口设计.md)。','']
 for(const [k,[name,,clients]] of Object.entries(groups)){
   lines.push('## '+name,'', '调用方为 '+clients+'。','','| 状态 | 方法和路径 | 身份 | 操作 | 请求 → 返回 | 页面 |','|---|---|---|---|---|---|')
   for(const o of operations.filter(o=>o.group===k))lines.push('| '+[o.stage,'`'+o.method+' '+o.path+'`',o.role,o.title+'。'+o.note,'`'+o.input+' → '+o.output+'`',o.pages.join('、')||'—'].join(' | ')+' |')

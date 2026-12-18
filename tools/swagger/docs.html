@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>姜姜好咖啡 · 接口联调</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/_ui/swagger-ui.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f6;font:15px/1.55 system-ui,"PingFang SC",sans-serif;color:#39251f}
+header{background:#39251f;color:#fff9ef}header>div,main{max-width:1300px;margin:auto;padding:22px 32px}
+header>div,.auth,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header svg{width:42px;fill:#f4aa4e}
+header strong{font-size:21px;letter-spacing:.05em}header small{color:#f4c89e;font:12px monospace}
+nav{margin-left:auto;gap:23px}nav a{color:#ffead4;text-decoration:none;font-size:14px}nav a:hover{text-decoration:underline}
+.auth{padding:16px 0 14px;gap:9px}.row{justify-content:space-between}h1{font-size:26px;margin:0}
+.auth button{font:inherit;cursor:pointer;border:1px solid #dacfc2;background:white;color:#39251f;border-radius:8px;padding:7px 17px}
+.auth button:hover,.auth button[aria-pressed=true]{background:#a54a21;color:white;border-color:#a54a21}
+.auth button:disabled{opacity:.6}button#code{background:none;color:#a54a21;border:0;padding-left:6px}
+#status{font-size:14px;color:#66534a}#status.active{color:#206849}p{font-size:14px;color:#76645c;margin:0}
+#swagger-ui{margin-top:20px}.swagger-ui .wrapper{padding:0}.swagger-ui .information-container,.swagger-ui .scheme-container{display:none}
+.swagger-ui .filter-container{margin:0 0 14px}.swagger-ui .filter .operation-filter-input{margin:0;border:1px solid #dacfc2;border-radius:9px;padding:13px}
+.swagger-ui .opblock-tag{font-size:19px;padding:16px 10px;color:#39251f;border-bottom:1px solid #ded7cd}
+.swagger-ui .opblock-tag small{font-size:13px}.swagger-ui .opblock{box-shadow:none;border-radius:7px}
+.swagger-ui .opblock .opblock-summary-path{font-size:14px}.swagger-ui .opblock .opblock-summary-operation-id{font-size:12px}
+@media(max-width:740px){header>div,main{padding:18px 14px}nav{margin-left:0}.auth button{padding:7px 11px}.swagger-ui .opblock .opblock-summary{flex-wrap:wrap}.swagger-ui .opblock .opblock-summary-path{font-size:12px;max-width:100%;overflow-wrap:anywhere}.swagger-ui .opblock .opblock-summary-operation-id{display:none}}
+</style>
+<header><div>%%MARK%% <strong>姜姜好咖啡</strong><small>TEST · %%VERSION%%</small>
+<nav>%%REPORT%%<a href="/openapi.json">OpenAPI ↗</a><a href="/healthz">服务状态 ↗</a></nav></div></header>
+<main>
+<div class="row"><h1>接口联调</h1><span id="status" role="status">尚未登录</span></div>
+<div class="auth">
+<button data-role="admin">老板</button><button data-role="sales">销售</button>
+<button data-role="buyer">企业采购人</button><button data-role="guest">未绑定采购人</button>
+<button id="code">查看模拟验证码</button><output id="otp"></output>
+</div>
+<p>选择身份后展开接口，点击 Try it out → Execute。老板和销售可查「管理订单列表」，企业采购人可查「本企业订单」或「提交订单」。</p>
+<p>仅使用虚构资料。写入会改变测试数据，支付和退款由隔离验收程序模拟签名回调。金额单位为分，重量单位为克。</p>
+<div id="swagger-ui"></div>
+</main>
+<script src="/_ui/swagger-ui-bundle.js"></script>
+<script>
+const statusLine=document.querySelector('#status'),roles=[...document.querySelectorAll('[data-role]')],otp=document.querySelector('#otp')
+let token='',timer
+const clear=()=>{
+ token=''
+ roles.forEach(b=>b.setAttribute('aria-pressed','false'))
+ statusLine.textContent='尚未登录'
+ statusLine.className=''
+ otp.textContent=''
+}
+async function lab(path){
+ const response=await fetch('/_lab/'+path,{method:'POST',headers:{'X-Cafe-Lab':'swagger'},cache:'no-store'})
+ if(!response.ok)throw Error(response.status)
+ return response.json()
+}
+roles.forEach(button=>button.onclick=async()=>{
+ clear()
+ roles.forEach(b=>b.disabled=true)
+ try{
+  const data=await lab('session/'+button.dataset.role)
+  token=data.token
+  statusLine.textContent=data.user.name+' · '+button.textContent+'已登录'
+  statusLine.className='active'
+  button.setAttribute('aria-pressed','true')
+ }catch{statusLine.textContent='登录失败，请检查服务状态及账号是否启用'}
+ finally{roles.forEach(b=>b.disabled=false)}
+})
+document.querySelector('#code').onclick=async()=>{
+ clearTimeout(timer)
+ try{otp.textContent=(await lab('otp')).code}catch{otp.textContent='暂时无法获取'}
+ timer=setTimeout(()=>otp.textContent='',30000)
+}
+SwaggerUIBundle({
+ url:'/openapi.json',dom_id:'#swagger-ui',deepLinking:true,docExpansion:'list',displayOperationId:true,
+ defaultModelsExpandDepth:-1,filter:true,validatorUrl:null,persistAuthorization:false,showMutatedRequest:false,
+ requestInterceptor:req=>{
+  const url=new URL(req.url,location.href)
+  if(url.origin!==location.origin)throw Error('Local requests only')
+  if(token && url.pathname.startsWith('/api/v1/')&&!url.pathname.startsWith('/api/v1/hooks/'))
+     req.headers.Authorization='Bearer '+token
+  return req
+ },
+ responseInterceptor:res=>{
+  if(res.ok&&res.url.endsWith('/common/sessions/current'))clear()
+  return res
+ },
+ onComplete:()=>{
+  const filter=document.querySelector('.operation-filter-input')
+  if(filter)filter.placeholder='筛选分组，例如「客户小程序」或「管理共用」'
+ }
+})
+</script>
+</html>

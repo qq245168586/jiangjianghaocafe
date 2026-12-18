@@ -4,13 +4,16 @@ const {execFileSync}=require('node:child_process')
 const Ajv=require('ajv')
 const {start,stop,at}=require('./local.cjs')
 const spec=require('../contracts/openapi.local.json')
+const sdk=require('./spec/sdk.json')
 const ajv=new Ajv({strict:false,allErrors:true,formats:{'date-time':s=>Number.isFinite(Date.parse(s)),password:true}})
 const routes=Object.entries(spec.paths).flatMap(([path,methods])=>Object.entries(methods).map(([m,op])=>{
+  if(!sdk.includes(op.operationId))return null
   const compile=s=>ajv.compile({...s,components:spec.components})
   return {id:op.operationId,method:m.toUpperCase(),pattern:new RegExp('^'+path.replace(/\{\w+\}/g,'[^/]+')+'$'),
     body:op.requestBody&&compile(op.requestBody.content['application/json'].schema),
     ok:compile(op.responses[200].content['application/json'].schema)}
-}))
+})).filter(Boolean)
+assert.equal(routes.length,sdk.length)
 const received=new Set()
 const validate=(validator,data,op)=>assert.ok(validator(data),op+' '+ajv.errorsText(validator.errors))
 async function check() {
@@ -89,7 +92,7 @@ async function check() {
   assert.deepEqual(routes.filter(r=>!received.has(r.id)).map(r=>r.id),[])
   const fs=require('node:fs')
   fs.mkdirSync(at('.local/tdd'),{recursive:true,mode:0o700})
-  fs.writeFileSync(at('.local/tdd/api-results.json'),JSON.stringify([...received].sort()))
+  fs.writeFileSync(at('.local/tdd/sdk-results.json'),JSON.stringify([...received].sort()))
   console.log('OK',received.size,'operations · 3 sessions · 8 simultaneous retries · scope, inventory, transfer, notifications and shipping verified')
 }
 check().catch(err=>{console.error(err.message);process.exitCode=1}).finally(stop)

@@ -1,0 +1,21 @@
+[Unit]
+Description=Jiangjianghao Coffee test API and Swagger
+After=network.target
+
+[Service]
+User=cafe-test
+Group=cafe-test
+WorkingDirectory=/opt/jiangjianghao-test/current
+EnvironmentFile=/etc/jiangjianghao-test.env
+ExecStart=/opt/jiangjianghao-test/venv/bin/python -B tools/swagger/main.py serve --binary ./cafe --state /var/lib/cafe-test
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/cafe-test
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

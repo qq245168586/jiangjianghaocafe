@@ -23,9 +23,9 @@ func demo(t *testing.T) (*Service, actors) {
 		t.Fatal(err)
 	}
 	return s, actors{
-		admin: s.users[AdminID],
-		sales: s.users[SalesID],
-		buyer: s.users[BuyerID],
+		admin: s.data.Users[AdminID],
+		sales: s.data.Users[SalesID],
+		buyer: s.data.Users[BuyerID],
 	}
 }
 
@@ -148,7 +148,7 @@ func TestSnapshotRestartAndFailedPersistence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	buyer := s.users[BuyerID]
+	buyer := s.data.Users[BuyerID]
 	p := s.Products()[0]
 	req := purchase(p, 1)
 	o, err := s.Submit(buyer, "r", req)

@@ -1,0 +1,52 @@
+{
+  "history": [
+    {
+      "id": "YR000088",
+      "customerId": "daylight",
+      "skuId": "bourbon",
+      "quantity": 2,
+      "status": "UNPAID",
+      "minutesAgo": 5
+    },
+    {
+      "id": "YR000089",
+      "customerId": "daylight",
+      "skuId": "gesha",
+      "quantity": 2,
+      "status": "SHIPPED",
+      "carrier": "顺丰速运",
+      "trackingNo": "SF0000000089",
+      "hoursAgo": 20
+    },
+    {
+      "id": "YR000090",
+      "customerId": "daylight",
+      "skuId": "huakui",
+      "quantity": 2,
+      "status": "COMPLETED",
+      "carrier": "顺丰速运",
+      "trackingNo": "SF0000000090",
+      "hoursAgo": 72,
+      "receivedHoursAgo": 30
+    },
+    {
+      "id": "YR000091",
+      "customerId": "elm",
+      "skuId": "island",
+      "quantity": 8,
+      "status": "COMPLETED",
+      "carrier": "中通快递",
+      "trackingNo": "ZT0000000091",
+      "hoursAgo": 240,
+      "receivedHoursAgo": 196
+    },
+    {
+      "id": "YR000092",
+      "customerId": "daylight",
+      "skuId": "bourbon",
+      "quantity": 3,
+      "status": "CLOSED",
+      "hoursAgo": 26
+    }
+  ]
+}

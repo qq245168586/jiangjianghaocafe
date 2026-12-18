@@ -1,0 +1,20 @@
+{
+  "bodies":{
+    "placeOrder":{"customerVersion":1,"items":[{"skuId":"huakui","quantity":2,"expectedPriceFen":16800},{"skuId":"bourbon","quantity":1,"expectedPriceFen":12800}]},
+    "inviteStaff":{"name":"季楠","phone":"13800001888","role":"SALES"},
+    "employeeStatus":{"status":"FROZEN","version":1,"proof":"<STEP_UP proof>"},
+    "preference":{"pushEnabled":false},
+    "registerDevice":{"platform":"HARMONY","token":"fictional-test-device"},
+    "challenge":{"mobile":"13800001888","purpose":"BIND"},
+    "verify":{"challengeId":"<challenge.id>","code":"<Mock OTP>"},
+    "resetPassword":{"proof":"<ACTIVATE proof>","newPassword":"<new test password>"},
+    "ship":{"carrier":"模拟快递","trackingNo":"MOCK000086"}
+  },
+  "parameters":{
+    "staffOrder":{"id":"YR000086"},"miniOrder":{"id":"YR000086"},
+    "ship":{"id":"YR000086"},"customerDetail":{"id":"daylight"},
+    "resolveSales":{"code":"LX0821"},"editCustomer":{"id":"daylight"},
+    "registerDevice":{"id":"test-phone"},"removeDevice":{"id":"test-phone"},
+    "staffParcel":{"id":"YR000085"},"printCopy":{"id":"YR000086"}
+  }
+}

@@ -45,7 +45,7 @@ func TestSnapshotAuthenticatedRecovery(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, _ := s.Customer(s.users[BuyerID])
+	c, _ := s.Customer(s.data.Users[BuyerID])
 	first, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)

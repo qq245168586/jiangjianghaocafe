@@ -35,9 +35,11 @@ func (s *Service) Salespeople(actor User) ([]User, error) {
 	if actor.Role == Sales {
 		return []User{actor}, nil
 	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	result := make([]User, 0)
-	for _, u := range s.users {
-		if u.Role.IsStaff() {
+	for _, u := range s.data.Users {
+		if _, ok := s.data.activeUser(u.ID); ok && u.Role.IsStaff() {
 			result = append(result, u)
 		}
 	}
@@ -84,7 +86,7 @@ func (s *Service) Customer(actor User) (Customer, error) {
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	c, ok := s.data.Customers[s.bindings[actor.ID]]
+	c, ok := s.data.Customers[s.data.Bindings[actor.ID]]
 	if !ok {
 		return Customer{}, Forbidden
 	}
@@ -102,7 +104,16 @@ func (s *Service) Register(actor User, input Registration) (Customer, error) {
 		return Customer{}, Forbidden
 	}
 	return commit(s, func(st *state) (Customer, error) {
-		return s.register(st, newID(), input)
+		ref := strings.TrimSpace(input.LicenseRef)
+		if strings.HasPrefix(ref, "upload-") && !st.fileOK(actor, ref, "LICENSE") {
+			return Customer{}, InvalidInput
+		}
+		c, err := s.register(st, newID(), input)
+		if err == nil {
+			st.attachClientFile(c.ID, ref)
+			st.audit(actor, "createCustomer", c.ID, s.now())
+		}
+		return c, err
 	})
 }
 
@@ -113,7 +124,7 @@ func (s *Service) register(st *state, id string, input Registration) (Customer, 
 	input.Phone = strings.TrimSpace(input.Phone)
 	input.Address = strings.TrimSpace(input.Address)
 	input.LicenseRef = strings.TrimSpace(input.LicenseRef)
-	seller := s.users[input.SalesID]
+	seller, _ := st.activeUser(input.SalesID)
 	code, ok := NormalizeCreditCode(input.CreditCode)
 	if !ok || !seller.Role.IsStaff() || !textWithin(input.Name, 1, maxName) ||
 		!textWithin(input.Contact, minContact, maxPerson) || !phoneFormat.MatchString(input.Phone) ||
@@ -136,11 +147,11 @@ func (s *Service) Transfer(actor User, id string, change Transfer) (Customer, er
 	if actor.Role != Admin {
 		return Customer{}, Forbidden
 	}
-	seller := s.users[change.SalesID]
-	if !seller.Role.IsStaff() || change.Version < initialVersion {
-		return Customer{}, InvalidInput
-	}
 	return commit(s, func(st *state) (Customer, error) {
+		seller, _ := st.activeUser(change.SalesID)
+		if !seller.Role.IsStaff() || change.Version < initialVersion {
+			return Customer{}, InvalidInput
+		}
 		c, ok := st.Customers[id]
 		if !ok {
 			return Customer{}, NotFound
@@ -155,6 +166,7 @@ func (s *Service) Transfer(actor User, id string, change Transfer) (Customer, er
 		c.SalesID, c.SalesName = seller.ID, seller.Name
 		c.Version++
 		st.Customers[id] = c
+		st.audit(actor, "transfer", id, s.now())
 		return c, nil
 	})
 }

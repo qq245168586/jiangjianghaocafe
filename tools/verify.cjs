@@ -41,9 +41,12 @@ function primary(){
  }
  node('go','tools/run-go.cjs')
  node('positive','tools/check-contract.cjs')
+ const python=at('.local/swagger/venv/bin/python')
+ run('swagger',process.env.CAFE_PYTHON||(fs.existsSync(python)?python:'python3'),['tools/swagger/main.py','verify'])
  node('negative','tools/tests/http-matrix.cjs')
  const go=json('.local/tdd/go-results.json')
- const api=json('.local/tdd/api-results.json')
+ const api=json('.local/tdd/swagger-results.json').operations
+ assert.deepEqual(json('.local/tdd/sdk-results.json'),require('./spec/sdk.json'))
  const matrix=json('.local/tdd/http-results.json')
  const scope=Object.values(docs.local.paths).flatMap(m=>Object.values(m)).map(o=>o.operationId).sort()
  assert.deepEqual(api,scope)

@@ -86,11 +86,18 @@ func New(service *commerce.Service, c Credentials) (http.Handler, error) {
 		return a.login(b.Account, b.Password, staffOnly)
 	}))
 	a.route(post+mini+sessionsPath, nil, withBody(func(_ commerce.User, _ *http.Request, b miniLogin) (any, error) {
-		return a.login(commerce.BuyerID, b.Code, buyerOnly)
+		return a.login(a.auth.buyerID(b.Code), b.Code, buyerOnly)
 	}))
 	a.route(remove+logoutPath, nil, func(_ commerce.User, r *http.Request) (any, error) {
 		return a.auth.revoke(r.Header.Get(authorizationHeader))
 	})
+	auth.service = service
+	a.registerTeam()
+	a.registerCatalog()
+	a.registerClients()
+	if err := a.registerFulfillment(); err != nil {
+		return nil, err
+	}
 	a.registerMini()
 	a.registerStaff()
 	a.mux.HandleFunc(fallbackPath, func(w http.ResponseWriter, _ *http.Request) { reply(w, nil, commerce.NotFound) })

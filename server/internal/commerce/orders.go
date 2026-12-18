@@ -18,7 +18,13 @@ const (
 func (s *Service) Products() []Product {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return slices.Clone(s.data.Products)
+	result := make([]Product, 0)
+	for _, p := range s.data.Products {
+		if s.data.forSale(p.ID) {
+			result = append(result, p)
+		}
+	}
+	return result
 }
 func (st *state) product(id string) (*Product, bool) {
 	for i := range st.Products {
@@ -32,14 +38,14 @@ func (p Product) line(quantity int) Line {
 	return Line{ArtworkKey: p.ArtworkKey, SKUID: p.ID, Name: p.Name, Quantity: quantity, PriceFen: p.PriceFen, WeightGrams: p.WeightGrams}
 }
 
-func (s *Service) visible(actor User, o Order) bool {
+func (st *state) visible(actor User, o Order) bool {
 	switch actor.Role {
 	case Admin:
 		return true
 	case Sales:
 		return o.SalesID == actor.ID
 	case Buyer:
-		return o.CustomerID == s.bindings[actor.ID] && o.CustomerID != ""
+		return o.CustomerID == st.Bindings[actor.ID] && o.CustomerID != "" && !st.beforeClientCutover(o)
 	default:
 		return false
 	}
@@ -55,7 +61,7 @@ func (s *Service) Orders(actor User) []Order {
 	defer s.mu.RUnlock()
 	result := make([]Order, 0)
 	for _, row := range s.data.Orders {
-		if s.visible(actor, row.Order) {
+		if s.data.visible(actor, row.Order) {
 			result = append(result, row.Order.copy())
 		}
 	}
@@ -67,7 +73,7 @@ func (s *Service) Order(actor User, id string) (Order, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	row, ok := s.data.Orders[id]
-	if !ok || !s.visible(actor, row.Order) {
+	if !ok || !s.data.visible(actor, row.Order) {
 		return Order{}, NotFound
 	}
 	return row.Order.copy(), nil
@@ -84,7 +90,10 @@ func (s *Service) Messages(actor User) ([]Message, error) {
 
 // notify iterates the account set once, even when an administrator owns the order.
 func (s *Service) notify(st *state, o Order) {
-	for _, u := range s.users {
+	for _, u := range st.Users {
+		if _, ok := st.activeUser(u.ID); !ok {
+			continue
+		}
 		if u.Role != Admin && u.ID != o.SalesID {
 			continue
 		}
@@ -109,7 +118,7 @@ func (st *state) reserve(requests []LineRequest) ([]Line, error) {
 	items := make([]Line, 0, len(requests))
 	for _, line := range requests {
 		p, ok := st.product(line.SKUID)
-		if !ok || line.Quantity <= 0 || line.ExpectedPriceFen <= 0 {
+		if !ok || !st.forSale(line.SKUID) || line.Quantity <= 0 || line.ExpectedPriceFen <= 0 {
 			return nil, InvalidInput
 		}
 		if p.PriceFen != line.ExpectedPriceFen {
@@ -130,8 +139,7 @@ func (st *state) reserve(requests []LineRequest) ([]Line, error) {
 }
 
 func (s *Service) Submit(actor User, key string, input OrderRequest) (Order, error) {
-	cid := s.bindings[actor.ID]
-	if actor.Role != Buyer || cid == "" {
+	if actor.Role != Buyer {
 		return Order{}, Forbidden
 	}
 	key = strings.TrimSpace(key)
@@ -146,7 +154,14 @@ func (s *Service) Submit(actor User, key string, input OrderRequest) (Order, err
 	digest := sha256.Sum256(payload)
 	scope := actor.ID + "/" + key
 	return commit(s, func(st *state) (Order, error) {
+		cid := st.Bindings[actor.ID]
+		if cid == "" {
+			return Order{}, Forbidden
+		}
 		if previous, ok := st.Submissions[scope]; ok {
+			if !st.visible(actor, st.Orders[previous.OrderID].Order) {
+				return Order{}, Forbidden
+			}
 			if previous.Digest != digest {
 				return Order{}, IdempotencyConflict
 			}
@@ -156,6 +171,9 @@ func (s *Service) Submit(actor User, key string, input OrderRequest) (Order, err
 		if !ok {
 			return Order{}, Forbidden
 		}
+		if _, active := st.activeUser(customer.SalesID); !active {
+			return Order{}, InvalidStatus
+		}
 		if customer.Version != input.CustomerVersion {
 			return Order{}, CustomerChanged
 		}
@@ -164,7 +182,20 @@ func (s *Service) Submit(actor User, key string, input OrderRequest) (Order, err
 			return Order{}, err
 		}
 		o := buildOrder(newID(), customer, s.now(), items)
-		st.Orders[o.ID] = orderRecord{Order: o, ShipTo: customer}
+		freight, err := st.freight(customer)
+		if err != nil {
+			return Order{}, err
+		}
+		const safeJSON = 1<<53 - 1
+		if o.TotalFen <= 0 || freight < 0 || freight > safeJSON-o.TotalFen {
+			return Order{}, InvalidInput
+		}
+		o.TotalFen += freight
+		st.Orders[o.ID] = orderRecord{Order: o, ShipTo: customer, FreightFen: freight}
+		for _, item := range items {
+			st.recordMovement(item.SKUID, -item.Quantity, "RESERVE", actor.ID, o.CreatedAt)
+		}
+		st.audit(actor, "placeOrder", o.ID, o.CreatedAt)
 		st.Submissions[scope] = submission{OrderID: o.ID, Digest: digest}
 		s.notify(st, o)
 		return o.copy(), nil
@@ -187,11 +218,13 @@ func (s *Service) Ship(actor User, id string, in Shipment) (Order, error) {
 		if row.Order.Status == Shipped && row.Order.Shipment == in {
 			return row.Order.copy(), nil
 		}
-		if row.Order.Status != ToShip || row.PaidAt.IsZero() {
+		if row.Order.Status != ToShip || row.PaidAt.IsZero() || st.shipmentBlocked(id) {
 			return Order{}, InvalidStatus
 		}
 		row.Order.Shipment, row.Order.Status, row.ShippedAt = in, Shipped, s.now()
 		st.Orders[id] = row
+		st.notifyBuyer(row.Order, s.now())
+		st.audit(actor, "ship", id, s.now())
 		return row.Order.copy(), nil
 	})
 }

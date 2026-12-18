@@ -47,3 +47,6 @@ __pycache__/
 *.har
 output/
 tmp/
+# Legacy Harmony prototype was delivered independently.
+harmony/*
+!harmony/env.sh

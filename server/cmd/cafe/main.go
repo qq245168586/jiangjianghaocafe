@@ -18,7 +18,7 @@ const (
 	localIP            = "127.0.0.1"
 	invalidPort        = "invalid %s"
 	expiryFailure      = "reservation expiry: %v"
-	listenMessage      = "local development only http://%s"
+	listenMessage      = "mock integration %s://%s"
 	missingCredentials = "set " + adminKey + ", " + salesKey + " and " + buyerKey + " before starting"
 	defaultPort        = "8080"
 	portKey            = "CAFE_PORT"
@@ -68,6 +68,9 @@ func run(address string) error {
 	defer ticker.Stop()
 	go func() {
 		for range ticker.C {
+			if err := service.AutoReceive(); err != nil {
+				log.Printf(expiryFailure, err)
+			}
 			if err := service.ExpireDemo(); err != nil {
 				log.Printf(expiryFailure, err)
 			}
@@ -77,6 +80,11 @@ func run(address string) error {
 		Addr: address, Handler: handler, ReadHeaderTimeout: headerTimeout,
 		ReadTimeout: requestTimeout, WriteTimeout: requestTimeout, IdleTimeout: idleTimeout,
 	}
-	log.Printf(listenMessage, address)
+	cert, key := os.Getenv("CAFE_TLS_CERT"), os.Getenv("CAFE_TLS_KEY")
+	if cert != "" || key != "" {
+		log.Printf(listenMessage, "https", address)
+		return server.ListenAndServeTLS(cert, key)
+	}
+	log.Printf(listenMessage, "http", address)
 	return server.ListenAndServe()
 }

@@ -82,7 +82,10 @@ function inspect(file, source) {
         const parent = node.parent
         const label = ts.isJsxText(node) || (ts.isJsxAttribute(parent) && labelAttributes.has(parent.name.getText()))
         if (label && /[A-Za-z]/.test(node.text)) report(line, '可见文案请使用资源键')
-        if (ts.isStringLiteral(node) && fieldNames.has(node.text) && file!==fieldsFile &&
+        // typeof's language-level tags are not property keys (e.g. Invoice.number).
+        const runtimeTag = ts.isBinaryExpression(parent) && ['number','string','object','boolean','undefined','bigint','function','symbol'].includes(node.text)
+          && (ts.isTypeOfExpression(parent.left) || ts.isTypeOfExpression(parent.right))
+        if (!runtimeTag && ts.isStringLiteral(node) && fieldNames.has(node.text) && file!==fieldsFile &&
             !ts.isLiteralTypeNode(parent) && !ts.isJsxAttribute(parent) &&
             (ts.isVariableDeclaration(parent) || ts.isElementAccessExpression(parent) ||
              ts.isCallExpression(parent) || ts.isBinaryExpression(parent) || ts.isCaseClause(parent))) {

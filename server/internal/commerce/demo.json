@@ -14,6 +14,11 @@
       "id": "buyer",
       "name": "苏晴",
       "role": "BUYER"
+    },
+    {
+      "id": "guest",
+      "name": "程青",
+      "role": "BUYER"
     }
   ],
   "bindings": {
@@ -141,5 +146,9 @@
       "status": "TO_SHIP",
       "hoursAgo": 1
     }
-  ]
+  ],
+  "mobiles": {
+    "admin": "13800001001",
+    "sales": "13800001002"
+  }
 }

@@ -35,12 +35,16 @@ func consume(dec *json.Decoder, typ reflect.Type) bool {
 		if token != json.Delim('{') {
 			return false
 		}
+		required := make(map[string]bool)
 		allowed := make(map[string]reflect.Type, typ.NumField())
 		for i := 0; i < typ.NumField(); i++ {
 			f := typ.Field(i)
 			key, _, _ := strings.Cut(f.Tag.Get("json"), ",")
 			if key != "" && key != "-" {
 				allowed[key] = f.Type
+				if !strings.Contains(f.Tag.Get("json"), ",omitempty") {
+					required[key] = true
+				}
 			}
 		}
 		for dec.More() {
@@ -51,9 +55,10 @@ func consume(dec *json.Decoder, typ reflect.Type) bool {
 				return false
 			}
 			delete(allowed, key)
+			delete(required, key)
 		}
 		close, err := dec.Token()
-		return err == nil && close == json.Delim('}')
+		return len(required) == 0 && err == nil && close == json.Delim('}')
 	case reflect.Slice:
 		if token != json.Delim('[') {
 			return false
@@ -65,6 +70,9 @@ func consume(dec *json.Decoder, typ reflect.Type) bool {
 		}
 		close, err := dec.Token()
 		return err == nil && close == json.Delim(']')
+	case reflect.Bool:
+		_, ok := token.(bool)
+		return ok
 	case reflect.String:
 		_, ok := token.(string)
 		return ok

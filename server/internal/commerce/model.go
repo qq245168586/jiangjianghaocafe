@@ -58,13 +58,13 @@ const (
 type Registration struct {
 	Type         Subject `json:"type"`
 	Name         string  `json:"name"`
-	OperatorName string  `json:"operatorName"`
+	OperatorName string  `json:"operatorName,omitempty"`
 	CreditCode   string  `json:"creditCode"`
 	LicenseRef   string  `json:"licenseRef"`
 	Contact      string  `json:"contact"`
 	Phone        string  `json:"phone"`
 	Address      string  `json:"address"`
-	SalesID      string  `json:"salesId"`
+	SalesID      string  `json:"salesId,omitempty"`
 }
 type Transfer struct {
 	SalesID string `json:"salesId"`
