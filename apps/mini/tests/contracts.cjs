@@ -624,6 +624,10 @@ function verifyResources() {
   assert.equal(locale.t.company, identity.company)
   assert.equal(config.tabBar.selectedColor, identity.espresso)
   assert.equal(config.window.navigationBarBackgroundColor, identity.milk)
+  const styles = fs.readFileSync(path.join(root, 'dist/checks/mp-weixin/app.wxss'), 'utf8')
+  // WeChat's default fixed button width would force each catalog filter onto its own row.
+  assert.match(styles, /\.catalog\s+\.filters\s+button\s*\{[^}]*\swidth:\s*auto\b/)
+  assert.match(styles, /\.filters\s*\{[^}]*flex-wrap:\s*wrap\b/)
   for (const tab of config.tabBar.list)
     assert.equal(tab.text, locale.tabs[tab.pagePath.split('/')[1]])
   for (const f of fs.readdirSync(path.join(root, 'src'), { recursive: true })) {

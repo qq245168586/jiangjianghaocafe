@@ -235,6 +235,10 @@ image {
   flex-wrap: wrap;
   gap: 7px;
 }
+.catalog .filters button {
+  width: auto;
+  max-width: 100%;
+}
 .filters button,
 .tag {
   color: var(--espresso);
