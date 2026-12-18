@@ -7,10 +7,10 @@ import { Dispatch, DispatchDetail } from './components/Dispatch'
 import { Tool } from '@staff/model'
 import { OperationsContext, toolsFor } from './operations'
 import { Catalogue } from './components/Catalogue'
-import { Reports, Team, ShippingSettings } from './components/Management'
+import { Reports, Team } from './components/Management'
 import { Input } from '@staff/fields'
 import {
-  ChartNoAxesCombined, Coffee, Users, Settings2, CalendarDays, LayoutDashboard, ClipboardList, Building2, Bell, LogOut, RefreshCw, Plus,
+  ChartNoAxesCombined, Coffee, Users, CalendarDays, LayoutDashboard, ClipboardList, Building2, Bell, LogOut, RefreshCw, Plus,
 } from 'lucide-react'
 import { zh } from '@staff/zh'
 import { Panel, Tab, useWorkspace } from '@staff/workspace'
@@ -41,7 +41,6 @@ const tools = {
   [Tool.Catalog]: { icon: Coffee, owner:false, content: (vm:Model) => <Catalogue admin={vm.admin} /> },
   [Tool.Reports]: { icon: ChartNoAxesCombined, owner:false, content: (vm:Model) => <Reports admin={vm.admin} /> },
   [Tool.Team]: { icon: Users, owner:true, content: (vm:Model) => <Team customers={vm.customers} sales={vm.sales} onOwner={vm.selectOwner} /> },
-  [Tool.Settings]: { icon: Settings2, owner:true, content: () => <ShippingSettings/> },
 }
 const dateLabel = new Intl.DateTimeFormat(zh.locale, { year:'numeric', month:'long', day:'numeric', weekday:'short', timeZone:zh.calendarZone })
 export function App() {

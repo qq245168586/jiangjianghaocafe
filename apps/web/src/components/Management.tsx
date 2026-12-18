@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { ArrowUpRight, Download, UserPlus } from 'lucide-react'
-import { money, Role, ExportKind, type Customer, type User, type Settings } from '@client'
-import { PERIOD, FEN_PER_YUAN } from '@staff/config'
+import { money, Role, ExportKind, type Customer, type User } from '@client'
+import { PERIOD } from '@staff/config'
 import { zh } from '@staff/zh'
-import { periodDays, priceInFen } from '@staff/summary'
+import { periodDays } from '@staff/summary'
 import { useOperations, useAction, useQuery } from '../operations'
 import { download, downloadExport } from '../attachments'
 import { QueryNotice, Sheet } from './Common'
@@ -132,44 +132,5 @@ export function Team({customers,sales,onOwner}: TeamProps) {
         </form>
       </Sheet>}
     </section>
-  )
-}
-
-export function ShippingSettings() {
-  const {api}=useOperations()
-  const query=useQuery(api.settings)
-  const [saved,setSaved]=useState(false)
-  return <section className="card settings">
-    <QueryNotice {...query}/>
-    {query.data && <div onChange={()=>setSaved(false)}><DeliveryEditor key={query.data.version} initial={query.data}
-      reload={()=>{setSaved(true);query.reload()}}/></div>}
-    {saved && <p role="status" className="notice">{zh.settingsSaved}</p>}
-  </section>
-}
-
-export function DeliveryEditor({initial, reload}: {initial:Settings;reload:()=>void}) {
-  const {api}=useOperations()
-  const task=useAction()
-  const [phone,setPhone]=useState(initial.servicePhone)
-  const [address,setAddress]=useState(initial.returnAddress)
-  const [areas,setAreas]=useState(initial.regions.join('\n'))
-  const [charge,setCharge]=useState((initial.baseFreightFen/FEN_PER_YUAN).toFixed(2))
-  return (
-    <form onSubmit={e=>{
-      e.preventDefault()
-      const baseFreightFen=priceInFen(charge)
-      if(baseFreightFen===undefined){task.setError(zh.invalidPrice);return}
-      const regions=areas.split('\n').map(text=>text.trim()).filter(Boolean)
-      void task.run(()=>api.updateSettings({servicePhone:phone.trim(), returnAddress:address.trim(), baseFreightFen,
-        regions,version:initial.version}),reload)
-    }}>
-      <label>{zh.servicePhone}<input type="tel" required value={phone} onChange={e=>setPhone(e.target.value)}/></label>
-      <label>{zh.returnAddress}<input required value={address} onChange={e=>setAddress(e.target.value)}/></label>
-      <label>{zh.freight}<input inputMode="decimal" required value={charge} onChange={e=>setCharge(e.target.value)}/></label>
-      <label>{zh.shippingAreas}<textarea placeholder={zh.areasHint} value={areas} onChange={e=>setAreas(e.target.value)}/></label>
-      <p>{zh.settingsHint}</p>
-      {task.error && <p role="alert">{task.error}</p>}
-      <button className="primary" disabled={task.disabled}>{zh.save}</button>
-    </form>
   )
 }

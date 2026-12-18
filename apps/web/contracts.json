@@ -14,7 +14,8 @@
       "老板和销售进入原有总览，订单管理员只进入发货工作台",
       "离线只读，401 和页面离开清空凭据",
       "主动退出请求撤销服务端会话",
-      "撤销失败时显示本机退出提示，迟到的回包不能改变新会话"
+      "撤销失败时显示本机退出提示，迟到的回包不能改变新会话",
+      "经营管理包含商品和报表，老板另有员工管理，旧配送设置入口不再响应"
     ],
     "cases": [
       "WEB-UI02",
@@ -37,7 +38,9 @@
       "WEB-UI20",
       "WEB-S26",
       "WEB-UI28",
-      "WEB-UI30"
+      "WEB-UI30",
+      "WEB-UI26",
+      "WEB-S30"
     ],
     "props": {},
     "returns": "Element",
@@ -643,27 +646,6 @@
     "returns": "Element"
   },
   {
-    "id": "WEB.DeliveryEditor",
-    "name": "配送信息编辑",
-    "version": 1,
-    "inputs": [
-      "当前配置版本、退货地址、客服电话、基础运费、区域"
-    ],
-    "outputs": [
-      "金额按分提交，保存时保留配置版本"
-    ],
-    "cases": [
-      "WEB-UI26",
-      "WEB-S24"
-    ],
-    "source": "src/components/Management.tsx",
-    "props": {
-      "initial": "Settings",
-      "reload": "() => void"
-    },
-    "returns": "Element"
-  },
-  {
     "id": "WEB.OrderReceipt",
     "name": "订单商品明细",
     "version": 1,
@@ -671,7 +653,7 @@
       "服务端订单快照与规格行"
     ],
     "outputs": [
-      "显示商品、数量、运费差额和订单合计，可打印复用"
+      "显示商品、数量、运费差额和订单合计"
     ],
     "cases": [
       "WEB-UI24"
@@ -785,23 +767,6 @@
       "close": "() => void",
       "title": "string"
     },
-    "returns": "Element"
-  },
-  {
-    "id": "WEB.ShippingSettings",
-    "name": "配送设置",
-    "version": 1,
-    "inputs": [
-      "老板身份、配送配置与刷新信号"
-    ],
-    "outputs": [
-      "展示配送配置和保存状态，销售不可进入"
-    ],
-    "cases": [
-      "WEB-UI26"
-    ],
-    "source": "src/components/Management.tsx",
-    "props": {},
     "returns": "Element"
   },
   {

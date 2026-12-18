@@ -430,3 +430,14 @@ record('WEB-S29','dispatch accepts only one submission and preserves the authori
   assert.equal(t.state().panel,undefined)
   t.act.logout()
 })
+
+record('WEB-S30','retired delivery settings cannot be opened even by a stale action', async()=>{
+  for(const user of [owner,staff,dispatcher]){
+    const t=fixture(user)
+    await t.signIn()
+    t.act.navigate(Tab.Orders)
+    t.act.openTool('settings')
+    assert.equal(t.state().tool,undefined)
+    assert.equal(t.state().tab,Tab.Orders)
+  }
+})

@@ -251,10 +251,6 @@ nav { margin-bottom:24px }
 .range button { padding:10px 22px }
 .footnote { padding:12px 24px 20px; font-size:12px }
 .reports tr,.team-members tr { cursor:default }
-.settings { padding:24px; max-width:735px }
-.settings button { align-self:flex-start; padding-inline:42px }
-.settings textarea { resize:vertical; min-height:96px; border:1px solid var(--line); border-radius:9px; color:inherit; font:inherit; padding:10px 14px }
-.printable h3 { margin:12px 0 }
 @media (max-width:1130px) {
   .metrics button { gap:4px 10px; padding:18px 14px }
   .metrics button>svg { display:none }
@@ -289,13 +285,6 @@ nav { margin-bottom:24px }
   .range { padding:14px; gap:12px }
   .range label { flex:1 }
   .range input { min-width:0; width:100% }
-}
-@media print {
-  @page { margin:15mm }
-  body:has(.printable) { background:white; overflow:visible }
-  .shell main,.shell aside,.drawer:has(.printable)>:not(.printable),dialog::backdrop { display:none }
-  .shell,.drawer:has(.printable),dialog:has(.printable) { position:static; display:block; overflow:visible; width:100%; height:auto; min-height:0; max-height:none; padding:0 }
-  .printable .item { break-inside:avoid }
 }
 .dispatch { min-height:100dvh }
 .dispatch-inner { max-width:1280px; margin:auto; padding-inline:var(--margin) }

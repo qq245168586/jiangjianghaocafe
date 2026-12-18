@@ -62,7 +62,7 @@ export function createWorkspaceStore(client: StaffClient, apiAvailable: boolean)
   }
   function openTool(tool: Tool) {
     if (!state.user || state.busy || isDispatcher(state)) return
-    if ((tool === Tool.Team || tool === Tool.Settings) && !isAdmin(state)) return
+    if (!Object.values(Tool).includes(tool) || (tool === Tool.Team && !isAdmin(state))) return
     patch({ ...closedPanel(state.user.id), ...emptyFilters, tool, notice: '' })
   }
   function selectOwner(id: string) {

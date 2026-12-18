@@ -6,7 +6,7 @@ import { Draft } from './fields'
 
 export const Tab = { Home: 0, Orders: 1, Customers: 2, Messages: 3 } as const
 export type Tab = typeof Tab[keyof typeof Tab]
-export const Tool = { Catalog: 'catalog', Reports: 'reports', Team: 'staffTeam', Settings: 'settings' } as const
+export const Tool = { Catalog: 'catalog', Reports: 'reports', Team: 'staffTeam' } as const
 export type Tool = typeof Tool[keyof typeof Tool]
 export const Panel = { Order: 0, Customer: 1, Create: 2 } as const
 export type Panel = typeof Panel[keyof typeof Panel]

@@ -11,6 +11,7 @@ const host=process.env.CAFE_TEST_HOST || 'cafe'
 const originalArt=['sun','gold','mist','pine']
 const productArt=[...originalArt,'kenya','huila','mandheling','harbor']
 const productURL=key=>base+'/media/products/'+key+'.png'
+const deliverySettingsLabel='配送设置'
 
 function credentials(){
   assert(/^[\w][\w.-]*$/.test(host))
@@ -42,6 +43,14 @@ async function inspectCatalog(page){
   return expected.length
 }
 
+async function inspectOrder(dialog,order){
+  await dialog.getByText(copy.paidAmount,{exact:true}).waitFor()
+  await dialog.locator('.item').filter({hasText:copy.amount}).locator('h2').waitFor()
+  assert.deepEqual(await dialog.locator('.item > div > b').allTextContents(),order.items.map(item=>item.name))
+  assert.equal(await dialog.getByRole('button',{name:/打印|客户联|预览/}).count(),0)
+  assert.equal(await dialog.locator('.printable, .lucide-printer').count(),0)
+}
+
 async function inspectDispatch(page,rows,save){
   const queue=page.locator('.dispatch')
   const segment=status=>queue.locator('.segments button[data-status="'+status+'"]')
@@ -60,8 +69,7 @@ async function inspectDispatch(page,rows,save){
     assert.equal(payment.paidFen,totalFen)
     assert.ok(payment.paidAt && !payment.verifying)
     await dialog.getByLabel(copy.trackingNo).waitFor()
-    await dialog.getByText(copy.paidAmount,{exact:true}).waitFor()
-    assert.equal(await dialog.getByText(copy.printOrder,{exact:true}).count(),0)
+    await inspectOrder(dialog,pending[0])
     await save('paid')
     await dialog.getByRole('button',{name:copy.close,exact:true}).click()
   }
@@ -72,6 +80,7 @@ async function inspectDispatch(page,rows,save){
   if(shipped){
     await queue.getByText(shipped.id,{exact:true}).click()
     await dialog.getByText(shipped.trackingNo).first().waitFor()
+    await inspectOrder(dialog,shipped)
     assert.equal(await dialog.locator('input,form').count(),0)
     await save('shipped')
     await dialog.getByRole('button',{name:copy.close,exact:true}).click()
@@ -107,6 +116,14 @@ async function verify(){
       await page.route('**/api/v1/**',async route=>{
         const req=route.request()
         const path=new URL(req.url()).pathname
+        if(/^\/api\/v1\/web\/orders\/[^/]+\/print\/?$/.test(path)){
+          faults.push('unexpected order print request')
+          return route.abort()
+        }
+        if(/^\/api\/v1\/staff\/settings\/?$/.test(path)){
+          faults.push('unexpected delivery settings request')
+          return route.abort()
+        }
         const auth=req.method()==='POST' && path==='/api/v1/staff/sessions'
         if(auth){
           const raw=req.postData()||''
@@ -145,13 +162,20 @@ async function verify(){
         await inspectDispatch(page,rows,save)
       }else{
         await page.locator('.metrics strong').first().waitFor()
-        assert.equal(await page.locator('nav button').count(),owner?8:6)
+        assert.equal(await page.locator('nav button').count(),owner?7:6)
         assert.equal(await tab(copy.staffTeam).count(),owner?1:0)
         await page.locator('.chart-dot').first().waitFor()
         await save('overview')
         await tab(copy.orders).click()
         await page.getByText(rows[0].id,{exact:true}).first().waitFor()
         await save('orders')
+        const selected=rows.find(row=>row.status==='TO_SHIP')||rows[0]
+        await page.getByRole('button',{name:selected.id,exact:true}).click()
+        const detail=page.locator('dialog .drawer')
+        await inspectOrder(detail,selected)
+        if(!owner)assert.equal(await detail.getByRole('button',{name:copy.shipment,exact:true}).count(),0)
+        await save('order-detail')
+        await detail.getByRole('button',{name:copy.close,exact:true}).click()
         await tab(copy.customers).click()
         await page.locator('tbody tr').first().waitFor()
         await save('customers')
@@ -178,6 +202,7 @@ async function verify(){
         await page.locator('.message').first().waitFor()
         await save('messages')
       }
+      assert.equal(await page.getByText(deliverySettingsLabel,{exact:true}).count(),0)
       await page.locator('.profile button').click()
       await page.locator('.login form').waitFor()
       assert.deepEqual(faults,[])

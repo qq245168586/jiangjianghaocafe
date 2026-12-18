@@ -1,10 +1,9 @@
-import { useState } from 'react'
-import { Printer, Truck } from 'lucide-react'
+import { Truck } from 'lucide-react'
 import { money, type Order, type Parcel, type PayState } from '@client'
 import { zh } from '@staff/zh'
 import { shortTime } from '@staff/workspace'
-import { View, type ViewProps } from '../views'
-import { useAction, useOperations, useQuery } from '../operations'
+import { project, View, type ViewProps } from '../views'
+import { useOperations, useQuery } from '../operations'
 import { StatusBadge } from './OrderTable'
 import { QueryNotice } from './Common'
 
@@ -33,32 +32,15 @@ export function OrderReceipt({ order }: {order:Order}) {
 }
 
 export function OrderDetail({ vm }: ViewProps<typeof View.OrderDetail>) {
-  const {api}=useOperations()
-  const task=useAction()
-  const [receipt,setReceipt]=useState<Order>()
   const {order}=vm
   if (!order) return null
-  if (receipt) return (
-    <>
-      <div className="printable">
-        <h2>{zh.company}</h2><h3>{zh.printTitle}</h3>
-        <OrderReceipt order={receipt}/>
-      </div>
-      <button className="primary" onClick={()=>window.print()}><Printer/>{zh.printNow}</button>
-      <button onClick={()=>setReceipt(undefined)}>{zh.back}</button>
-    </>
-  )
   return (
     <>
       <OrderReceipt order={order}/>
       {vm.payment ? <OrderUpdates order={order} payment={vm.payment}/> :
         <PaymentAndParcel key={order.id} order={order}/>}
       {vm.payment && !vm.canShip && <p role="alert">{zh.paymentHold}</p>}
-      <ShipmentForm vm={{...vm, busy:vm.busy || task.busy}}/>
-      <button disabled={task.disabled || vm.busy} onClick={()=>void task.run(()=>api.printCopy(order.id),setReceipt)}>
-        <Printer/>{zh.printOrder}
-      </button>
-      {task.error && <p role="alert">{task.error}</p>}
+      <ShipmentForm {...project(vm, View.ShipmentForm)}/>
     </>
   )
 }

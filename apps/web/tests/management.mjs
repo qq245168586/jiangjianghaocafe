@@ -39,11 +39,15 @@ async function step(id, name, action) {
   console.log('PASS', id, name)
 }
 const staffAPI = api + '/api/v1/staff/'
+const deliverySettingsLabel = '配送设置'
 const startPage = async browser => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 950 } })
   page.setDefaultTimeout(10_000)
   page.on('pageerror', error => errors.push(error.message))
   page.on('request',req=>{
+    const path = new URL(req.url()).pathname
+    if(/^\/api\/v1\/web\/orders\/[^/]+\/print\/?$/.test(path)) errors.push('unexpected order print request')
+    if(/^\/api\/v1\/staff\/settings\/?$/.test(path)) errors.push('unexpected delivery settings request')
     if(req.url()!==staffAPI+'sessions'||req.method()!=='POST')return
     const raw=req.postData()||''
     if(!/^\{"envelope":"[\w-]+(?:\.[\w-]+){4}"\}$/.test(raw) ||
@@ -125,6 +129,14 @@ const goto = (page, text) => page.locator('nav button').filter({ hasText: text }
 const close = page => page.getByRole('button', { name: copy.close, exact: true }).click()
 const drawer = page => page.locator('.drawer')
 
+async function inspectOrder(page) {
+  const detail = drawer(page)
+  await detail.locator('.item > div > b').first().waitFor()
+  await detail.locator('.item').filter({ hasText: copy.amount }).locator('h2').waitFor()
+  assert.equal(await detail.getByRole('button', { name: /打印|客户联|预览/ }).count(), 0, 'unexpected order print action')
+  assert.equal(await detail.locator('.printable, .lucide-printer').count(), 0)
+}
+
 async function inspect(page) {
   assert.equal(await page.getByText(new RegExp(fixture.blocked.join('|'))).count(), 0)
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
@@ -142,6 +154,7 @@ async function scope(page, admin) {
   await goto(page, copy.messages)
   await page.getByText('YR000086').first().click()
   await exact(page, copy.detail).waitFor()
+  await inspectOrder(page)
   await inspect(page)
   assert.equal(await exact(page, copy.shipment).count(), admin ? 1 : 0)
 }
@@ -206,6 +219,7 @@ async function inbox(page, id) {
   assert.equal(await alert.count(), 1)
   await alert.click()
   await drawer(page).getByText(fixture.unpaid).waitFor()
+  await inspectOrder(page)
   assert.equal(await exact(page, copy.shipment).count(), 0)
   await close(page)
 }
@@ -314,6 +328,7 @@ try {
     assert.equal(await admin.locator('tbody tr').count(),1)
     await admin.getByRole('button',{name:'YR000086'}).press('Enter')
     await drawer(admin).getByText(fixture.toShip).waitFor()
+    await inspectOrder(admin)
     await admin.keyboard.press('Escape')
     await exact(admin,copy.reset).click()
     assert.equal(await admin.locator('tbody tr').count(),3)
@@ -496,7 +511,7 @@ try {
     await drawer(owner).getByText(copy.sendInvite).click()
     await owner.locator('.team-members tr').filter({hasText:'新员工'}).waitFor()
   })
-  await step('WEB-UI24','license upload, OCR, scoped buyer invitation and print preview',async()=>{
+  await step('WEB-UI24','license upload, OCR, scoped buyer invitation and order details without printing',async()=>{
     await goto(owner,copy.customers)
     await exact(owner,copy.addCustomer).click()
     const file=owner.waitForEvent('filechooser')
@@ -513,9 +528,8 @@ try {
     await close(owner)
     await goto(owner,copy.orders)
     await exact(owner,'YR000086').click()
-    await drawer(owner).getByText(copy.printOrder).click()
-    await exact(owner,copy.printNow).waitFor()
-    await exact(owner,copy.back).click()
+    await drawer(owner).getByText(copy.paidAmount).waitFor()
+    await inspectOrder(owner)
     await close(owner)
   })
   await step('WEB-UI25','create draft, add specification and publish through live catalog',async()=>{
@@ -542,20 +556,16 @@ try {
     await rep.close()
     await owner.close()
   })
-  await step('WEB-UI26','delivery edit persists and never available to sales',async()=>{
-    const page=await signIn(browser,'admin')
-    const staff=await signIn(browser,'sales')
-    assert.equal(await exact(staff,copy.settings).count(),0)
-    await goto(page,copy.settings)
-    await page.getByLabel(copy.freight).fill('8.20')
-    await page.getByLabel(copy.returnAddress).fill('0123456789 returning address')
-    await exact(page,copy.save).click()
-    await exact(page,copy.settingsSaved).waitFor()
-    await goto(page,copy.orders)
-    await goto(page,copy.settings)
-    assert.equal(await page.getByLabel(copy.freight).inputValue(),'8.20')
-    await page.close()
-    await staff.close()
+  await step('WEB-UI26','owner and sales retain order navigation without delivery settings',async()=>{
+    for(const role of ['admin','sales']){
+      const page=await signIn(browser,role)
+      assert.equal(await exact(page,deliverySettingsLabel).count(),0)
+      assert.equal(await page.locator('nav button').count(),role==='admin'?7:6)
+      await goto(page,copy.orders)
+      await page.getByRole('heading',{name:copy.orders,exact:true}).waitFor()
+      assert.equal(await exact(page,deliverySettingsLabel).count(),0)
+      await page.close()
+    }
   })
   await step('WEB-UI27','admin invites a dispatcher without making them a sales owner',async()=>{
     const page=await signIn(browser,'admin')
@@ -592,7 +602,7 @@ try {
     await dispatch.locator('.profile').getByText(copy.role.ORDER_MANAGER).waitFor()
     assert.equal(await segment('TO_SHIP').getAttribute('aria-pressed'),'true')
     assert.equal(await dispatch.locator('nav,aside,select,.metrics,.reports,.stats,.bean-card,.message').count(),0)
-    for(const text of [copy.home,copy.customers,copy.messages,copy.staffTeam,copy.addCustomer,copy.catalog,copy.reports,copy.settings,copy.downloadSales]) {
+    for(const text of [copy.home,copy.customers,copy.messages,copy.staffTeam,copy.addCustomer,copy.catalog,copy.reports,deliverySettingsLabel,copy.downloadSales]) {
       assert.equal(await exact(dispatch,text).count(),0)
     }
     await exact(dispatch,'YR000087').waitFor()
@@ -608,7 +618,7 @@ try {
     assert.equal(await dispatch.locator('tbody tr').count(),1)
     await exact(dispatch,'YR000086').click()
     await drawer(dispatch).getByText('SF000086').waitFor()
-    assert.equal(await exact(dispatch,copy.printOrder).count(),0)
+    await inspectOrder(dispatch)
     assert.equal(await exact(dispatch,copy.shipment).count(),0)
     await close(dispatch)
     await search.fill('')
@@ -629,6 +639,7 @@ try {
     const d=drawer(dispatch)
     await d.getByLabel(copy.carrier).fill(fixture.carrier)
     await d.getByLabel(copy.trackingNo).fill('SF000087')
+    await inspectOrder(dispatch)
     await capture(dispatch,'dispatch-detail')
     const path=staffAPI+'orders/YR000087/shipment'
     await dispatch.route(path,r=>r.fulfill({status:409,json:{code:'INVALID_STATUS'},headers:{'Access-Control-Allow-Origin':web}}),{times:1})

@@ -7,12 +7,12 @@ export function toolsFor(client: StaffClient) {
   const {
     catalog, stockLedger, publish, adjustStock, editSku, createBean, updateBean,
     upload, readFile, ocr, employees, inviteStaff, reports, newExport, getExport,
-    invite, staffPayment, staffParcel, printCopy, settings, updateSettings,
+    invite, staffPayment, staffParcel,
   } = client
   return Object.freeze({
     catalog, stockLedger, publish, adjustStock, editSku, createBean, updateBean,
     upload, readFile, ocr, employees, inviteStaff, reports, newExport, getExport,
-    invite, staffPayment, staffParcel, printCopy, settings, updateSettings,
+    invite, staffPayment, staffParcel,
   })
 }
 export type Operations = ReturnType<typeof toolsFor>
