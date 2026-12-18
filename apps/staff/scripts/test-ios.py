@@ -55,7 +55,7 @@ def main(device):
                 continue
             for value in sorted(secrets.values(), key=len, reverse=True):
                 line = line.replace(value, "***")
-            if "testBothRoles" in line and "passed" in line:
+            if "testAllStaffRoles" in line and "passed" in line:
                 passed = True
             print(line, end="", flush=True)
         if process.wait() or not passed:

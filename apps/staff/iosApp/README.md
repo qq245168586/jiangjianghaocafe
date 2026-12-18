@@ -47,6 +47,6 @@ xcrun simctl install "$UDID" .local/ios/Build/Products/Debug-iphonesimulator/Caf
 xcrun simctl launch "$UDID" cn.yuroast.staff
 ~~~
 
-测试入口沿用 `testBothRoles`。老板和销售依次检查经营、订单、客户、豆单及消息入口，订单管理员（orders，周宁）检查独立的发货工作台、待发货详情（有待发单时）、全部订单与首条详情。测试机需至少有一笔订单。每个账号退出后再切换下一位。测试只登录、浏览和退出，不提交发货等业务变更。
+测试入口为 `testAllStaffRoles`。老板和销售依次检查经营、订单、客户、豆单及消息入口，订单管理员（orders，周宁）检查独立的发货工作台、待发货详情（有待发单时）、全部订单与首条可点击订单的详情。测试机需至少有一笔订单。每个账号退出后再切换下一位。测试只登录、浏览和退出，不提交发货等业务变更。
 
 测试脚本默认由 SSH 在运行时获得测试机账号，也可由环境同时提供 `CAFE_ADMIN_PASSWORD`、`CAFE_SALES_PASSWORD` 和 `CAFE_ORDER_PASSWORD`。它仅更新权限为 0600 的短期测试运行配置，完成后清除临时配置。密码不会被写入 App 或放到登录页。验证结果保存在本机 Xcode 测试报告中，报告按私有调试资料处理。

@@ -34,6 +34,12 @@ final class WorkspaceTests: XCTestCase {
         return value
     }
 
+    private func visibleOrder() throws -> XCUIElement {
+        // Compose can enumerate the clipped bottom row first after a filter change.
+        let rows = app.buttons.matching(identifier: "dispatch-order").allElementsBoundByIndex
+        return try XCTUnwrap(rows.filter { $0.isHittable }.min { $0.frame.minY < $1.frame.minY })
+    }
+
     private func check(_ account: String, key: String, dispatch: Bool = false) throws {
         guard let password = environment[key], !password.isEmpty else {
             throw XCTSkip("Set the runner-only staff credential")
@@ -52,17 +58,16 @@ final class WorkspaceTests: XCTestCase {
                 XCTAssertFalse(item(key).exists, key)
             }
             capture(account + "-desk")
-            let pending = item("dispatch-order")
-            if pending.exists {
-                pending.tap()
+            if item("dispatch-order").exists {
+                try visibleOrder().tap()
                 _ = awaitItem("dispatch-loaded")
                 capture(account + "-paid")
                 awaitEnabled("dispatch-back").tap()
             }
             awaitItem("dispatch-all").tap()
-            let row = awaitItem("dispatch-order")
+            _ = awaitItem("dispatch-order")
             capture(account + "-orders")
-            row.tap()
+            try visibleOrder().tap()
             _ = awaitItem("dispatch-loaded")
             capture(account + "-detail")
             awaitEnabled("dispatch-back").tap()
@@ -82,7 +87,7 @@ final class WorkspaceTests: XCTestCase {
         XCTAssertFalse(item("dispatch-desk").exists)
     }
 
-    func testBothRoles() throws {
+    func testAllStaffRoles() throws {
         capture("sign-in")
         try check("admin", key: "CAFE_ADMIN_PASSWORD")
         try check("sales", key: "CAFE_SALES_PASSWORD")
