@@ -1,5 +1,6 @@
 import { ArkUIViewController, Compose } from '@cpf-kmp-cmp/compose'
 import host from 'libentry.so'
+import { sealLogin } from './LoginCipher'
 
 @Entry
 @Component
@@ -7,6 +8,7 @@ struct Index {
   private screen?: ArkUIViewController
 
   aboutToAppear(): void {
+    host.installLoginSealer(sealLogin)
     this.screen = host.createScreen()
   }
 

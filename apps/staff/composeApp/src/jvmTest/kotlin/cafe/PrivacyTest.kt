@@ -32,9 +32,11 @@ class PrivacyTest {
             val threads = Executors.newFixedThreadPool(3)
             val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
             server.executor = threads
+            val probe = LoginProbe()
             server.createContext("/") { exchange ->
+                if (probe.challenge(exchange)) return@createContext
                 val login = exchange.requestMethod == "POST"
-                val slow = login && exchange.requestBody.bufferedReader().use { it.readText() }.contains("slow")
+                val slow = login && probe.open(exchange).password == "slow"
                 if (slow) {
                     entered.complete(Unit)
                     resume.await(10, TimeUnit.SECONDS)
@@ -74,10 +76,13 @@ class PrivacyTest {
     @Test fun revokeTokenOnceEvenIfRemoteFails() = runBlocking {
         val received = LinkedBlockingQueue<Triple<String,String,String?>>()
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        val probe = LoginProbe()
+        val expected = Login("user-ä", "sensitive-" + "🫘".repeat(85))
         server.createContext("/") { exchange ->
+            if (probe.challenge(exchange)) return@createContext
             val path = exchange.requestURI.path
             received.put(Triple(exchange.requestMethod, path, exchange.requestHeaders.getFirst("Authorization")))
-            val login = path.endsWith("/staff/sessions")
+            val login = path.endsWith("/staff/sessions") && probe.open(exchange) == expected
             val body = if (login) """{"token":"fake","user":{"id":"a","name":"A","role":"ADMIN"}}"""
                 else """{"code":"UNAUTHORIZED"}"""
             val bytes = body.toByteArray()
@@ -88,7 +93,7 @@ class PrivacyTest {
         val transport = newTransport()
         try {
             val api = StaffApi("http://127.0.0.1:${server.address.port}", transport)
-            api.login("a", "test")
+            api.login(expected.account, expected.password)
             assertNull(received.remove().third)
             api.signOut()
             api.signOut()
@@ -123,6 +128,20 @@ class ExtendedProtectionTest {
             for (origin in listOf("http://example.com", "http://localhost.evil", "https://name@localhost", "https://example.com?token=x")) {
                 assertFailsWith<IllegalArgumentException> { StaffApi(origin, transport) }
             }
+            val observed = LinkedBlockingQueue<String>()
+            val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+            server.createContext("/") { exchange ->
+                observed.add(exchange.requestMethod + " " + exchange.requestURI.path)
+                val bad = """{"publicKey":"AQID","challenge":"invalid"}""".toByteArray()
+                exchange.sendResponseHeaders(200, bad.size.toLong())
+                exchange.responseBody.use { it.write(bad) }
+            }
+            server.start()
+            try {
+                val client = StaffApi("http://127.0.0.1:${server.address.port}", transport)
+                runBlocking { assertFailsWith<IllegalArgumentException> { client.login("a", "test") } }
+                assertEquals(listOf("GET /api/v1/staff/login-challenge"), observed.toList())
+            } finally { server.stop(0) }
         } finally { transport.close() }
     }
 }

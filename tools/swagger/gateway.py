@@ -1,19 +1,24 @@
 """Swagger exposes the frozen Go contract. FastAPI forwards original request bytes."""
 
 import json
+import os
 import secrets
+import subprocess
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from pathlib import Path
 
-import catalog
-import clients
-import fulfill
 import httpx
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from runtime import API, LOOPBACK, ROOT
 from swagger_ui_bundle import swagger_ui_path
+
+import catalog
+import clients
+import fulfill
+from auth_envelope import CHALLENGE_PATH, LOGIN, PROTECTED_PATHS, envelope_only, seal_credentials
+from runtime import API, LOOPBACK, ROOT
 
 HERE = Path(__file__).resolve().parent
 FIXTURE = json.loads((HERE / "fixtures.json").read_text())
@@ -29,6 +34,28 @@ ALLOWED_HEADERS = {
 }
 FORWARD = {"content-type", "content-disposition", "x-stock-version"}
 ROLE_LOGIN = {"buyer": "mini", "guest": "mini", "admin": "staff", "sales": "staff", "orders": "staff"}
+# Trigger the browser's masked form without entering secrets in the Swagger editor.
+FORM_PLACEHOLDER = "input.in.browser.form.only"
+
+
+@lru_cache(maxsize=1)
+def browser_module():
+    # Compile the same zero-dependency module used by the management app. Never
+    # pass service credentials, the user's shell environment, or request fields to Node.
+    script = """
+    const ts = require('typescript')
+    const source = require('node:fs').readFileSync('packages/client/envelope.ts', 'utf8')
+    const compilerOptions = { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ES2020 }
+    process.stdout.write(ts.transpileModule(source, {compilerOptions}).outputText)
+    """
+    return subprocess.run(
+        ["node", "-e", script],
+        cwd=ROOT,
+        env={"PATH": os.environ["PATH"]},
+        capture_output=True,
+        check=True,
+        timeout=8,
+    ).stdout
 
 
 def schema():
@@ -39,6 +66,8 @@ def schema():
         **clients.EXAMPLES,
         **getattr(fulfill, "EXAMPLES", {}),
         **FIXTURE["bodies"],
+        "staffLogin": {"envelope": FORM_PLACEHOLDER},
+        "resetPassword": {"envelope": FORM_PLACEHOLDER},
     }
     params = {
         **getattr(catalog, "PARAMS", {}),
@@ -46,8 +75,8 @@ def schema():
         **FIXTURE["parameters"],
         **clients.PARAMS,
     }
-    for path, group in spec["paths"].items():
-        for method, op in group.items():
+    for group in spec["paths"].values():
+        for op in group.values():
             op_id = op["operationId"]
             if op_id in examples:
                 op["requestBody"]["content"]["application/json"]["example"] = examples[op_id]
@@ -59,11 +88,11 @@ def schema():
     return spec
 
 
-def login_body(env, role):
+def login_body(env, role, challenge=None):
     secret = env.credentials[role]
     if ROLE_LOGIN[role] == "mini":
         return {"code": secret}
-    return {"account": role, "password": secret}
+    return seal_credentials(challenge, {"account": role, "password": secret}, LOGIN)
 
 
 def application(env):
@@ -126,7 +155,15 @@ def application(env):
             html.replace("%%MARK%%", (ROOT / "brand/mark.svg").read_text())
             .replace("%%VERSION%%", revision)
             .replace("%%REPORT%%", link)
+            .replace("%%FORM%%", FORM_PLACEHOLDER)
         )
+
+    @app.get("/_lab/seal.js")
+    def seal_module():
+        try:
+            return Response(content=browser_module(), media_type="text/javascript")
+        except (OSError, subprocess.SubprocessError):
+            return Response(status_code=503)
 
     @app.get("/checks")
     async def report():
@@ -144,9 +181,17 @@ def application(env):
         # Only the isolated local Swagger UI can use the demo identities.
         if role not in ROLE_LOGIN or request.headers.get("x-cafe-lab") != "swagger":
             return Response(status_code=403)
-        result = await app.state.client.post(
-            f"/api/v1/{ROLE_LOGIN[role]}/sessions", json=login_body(env, role)
-        )
+        if request.scope["query_string"] or await request.body():
+            return JSONResponse({"code": "INVALID_INPUT"}, 400)
+        try:
+            challenge = None
+            if ROLE_LOGIN[role] == "staff":
+                challenge = (await app.state.client.get(CHALLENGE_PATH)).raise_for_status().json()
+            result = await app.state.client.post(
+                f"/api/v1/{ROLE_LOGIN[role]}/sessions", json=login_body(env, role, challenge)
+            )
+        except (ValueError, httpx.HTTPError):
+            return JSONResponse({"code": "INTERNAL_ERROR"}, 502)
         return Response(
             content=result.content, status_code=result.status_code, media_type="application/json"
         )
@@ -177,6 +222,10 @@ def application(env):
             if len(data) + len(chunk) > limit:
                 return JSONResponse({"code": "INVALID_INPUT"}, 400)
             data.extend(chunk)
+        if request.url.path in PROTECTED_PATHS and (
+            request.scope["query_string"] or not envelope_only(data)
+        ):
+            return JSONResponse({"code": "INVALID_INPUT"}, 400)
         try:
             result = await app.state.client.request(
                 request.method, url, headers=headers, content=bytes(data)

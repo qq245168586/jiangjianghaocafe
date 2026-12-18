@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "姜姜好咖啡 · 业务接口",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "单商家测试契约。使用模拟身份和交易。支付和退款需配置隔离验签环境。金额为人民币分，重量为克，时间为 RFC 3339。"
   },
   "servers": [
@@ -717,6 +717,105 @@
         }
       }
     },
+    "/api/v1/staff/login-challenge": {
+      "get": {
+        "operationId": "loginChallenge",
+        "tags": [
+          "管理共用"
+        ],
+        "summary": "获取一次性登录挑战",
+        "description": "90秒内仅可使用一次。返回挑战码和RSA公钥。",
+        "x-stage": "local",
+        "x-clients": [
+          "Web",
+          "iOS",
+          "Android",
+          "鸿蒙"
+        ],
+        "x-access": "open",
+        "x-pages": [
+          "A02",
+          "W03",
+          "A21",
+          "A30",
+          "W61"
+        ],
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginChallenge"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数缺失、格式错误或存在未知字段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色或操作范围不符",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或不可查看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务冲突，读取最新状态后再处理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/sessions": {
       "post": {
         "operationId": "staffLogin",
@@ -724,7 +823,7 @@
           "管理共用"
         ],
         "summary": "管理账号登录",
-        "description": "老板、销售和订单管理员共用登录页。服务端根据账号返回角色。",
+        "description": "老板、销售和订单管理员共用登录页。使用一次性login+jwe密文封装账号和密码，服务端返回角色。",
         "x-stage": "local",
         "x-clients": [
           "Web",
@@ -8714,7 +8813,7 @@
           "管理共用"
         ],
         "summary": "激活或重设密码",
-        "description": "校验对应用途凭据，撤销旧会话。",
+        "description": "使用一次性reset+jwe密文封装验证凭据和新密码，撤销旧会话。",
         "x-stage": "local",
         "x-clients": [
           "Web",
@@ -9483,23 +9582,41 @@
           }
         }
       },
+      "LoginChallenge": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "challenge",
+          "publicKey"
+        ],
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "publicKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "RSA 2048 公钥，SPKI DER 的标准 Base64 编码。"
+          }
+        }
+      },
       "StaffLogin": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "account",
-          "password"
+          "envelope"
         ],
         "properties": {
-          "account": {
-            "type": "string",
-            "minLength": 1
-          },
-          "password": {
+          "envelope": {
             "type": "string",
             "minLength": 1,
-            "format": "password",
-            "writeOnly": true
+            "writeOnly": true,
+            "maxLength": 8192,
+            "pattern": "^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+){4}$",
+            "description": "JWE Compact · RSA-OAEP-256 + A256GCM · kid 为一次性 challenge，typ 区分登录与重置。"
           }
         }
       },
@@ -10031,21 +10148,16 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "proof",
-          "newPassword"
+          "envelope"
         ],
         "properties": {
-          "proof": {
+          "envelope": {
             "type": "string",
             "minLength": 1,
-            "format": "password",
-            "writeOnly": true
-          },
-          "newPassword": {
-            "type": "string",
-            "minLength": 1,
-            "format": "password",
-            "writeOnly": true
+            "writeOnly": true,
+            "maxLength": 8192,
+            "pattern": "^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+){4}$",
+            "description": "JWE Compact · RSA-OAEP-256 + A256GCM · kid 为一次性 challenge，typ 区分登录与重置。"
           }
         }
       },

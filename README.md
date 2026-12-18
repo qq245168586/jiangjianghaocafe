@@ -8,7 +8,7 @@
 
 **[交互契约与测试验收](output/姜姜好咖啡-交互与测试验收.html)** · [TDD 与隐私保护](docs/engineering/06-TDD与隐私保护.md) · [自动化结果](output/acceptance.json)
 
-**服务端已在本机隔离环境实现并验证 84 项 OpenAPI 操作**，包含健康检查及支付、退款两个签名回调。深圳预发布环境运行 Go 服务，供管理网页和 iOS 共用。两套环境的数据独立，均使用虚构资料，未接入真实收付款。
+**服务端已在本机隔离环境实现并验证 85 项 OpenAPI 操作**，包含健康检查及支付、退款两个签名回调。深圳预发布环境运行 Go 服务，供管理网页和 iOS 共用。两套环境的数据独立，均使用虚构资料，未接入真实收付款。
 
 ### 连接深圳测试机
 
@@ -31,13 +31,13 @@
 |---|---|---|
 | 本机调试 | `npm run swagger` | 在本机 [Swagger UI](http://127.0.0.1:18000/docs) 选择模拟身份。FastAPI 将请求转给本机 Go，可与 SSH 隧道同时运行。 |
 | 连接深圳测试机 | `npm run tunnel` | 通过 SSH 别名 `cafe` 连接回环端口 8000，仅提供[管理网页](http://127.0.0.1:8000/admin/)、业务接口和[健康检查](http://127.0.0.1:8000/healthz)。 |
-| 全量接口回归 | `npm run test:swagger` | 用独立数据逐项检查 84 个操作。 |
-| SDK 联调 | `npm run test:api` | [现有联调清单](tools/spec/sdk.json)中的 39 项，含健康检查。 |
+| 全量接口回归 | `npm run test:swagger` | 用独立数据逐项检查 85 个操作。 |
+| SDK 联调 | `npm run test:api` | [现有联调清单](tools/spec/sdk.json)中的 40 项，含健康检查。 |
 | 综合回归 | `npm run test:all` | 包含服务端测试以及小程序、网页和共享管理 App 的 87 项输入输出契约、169 个用例。 |
 
 客户端尚未覆盖全部服务端功能，实际可操作范围见[联调指南](docs/engineering/05-联调指南.md)。
 
-[研发与设计评审](output/姜姜好咖啡-研发与设计评审.html) 可离线打开。选一张设计稿，在右侧查看对应接口，也可以按角色和实现状态搜索。包含 166 张设计与状态、84 项接口设计。
+[研发与设计评审](output/姜姜好咖啡-研发与设计评审.html) 可离线打开。选一张设计稿，在右侧查看对应接口，也可以按角色和实现状态搜索。包含 166 张设计与状态、85 项接口设计。
 
 - [技术选型](docs/engineering/01-技术选型.md) · [代码规范与六项原则](docs/engineering/02-代码规范.md) · [API 设计](docs/engineering/03-接口设计.md) · [接口与页面对照](docs/engineering/04-接口清单.md) · [联调指南](docs/engineering/05-联调指南.md)
 - [KMP 三端管理 App](apps/staff/README.md) · [React 管理网页](apps/web/README.md) · [原生微信小程序](apps/mini/README.md) · [Go 后端](server/README.md)

@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -77,7 +78,22 @@ func TestStagingReadsOnlyWebBundle(t *testing.T) {
 	check(http.MethodGet, "http://localhost:8181", healthPath, "", "", http.StatusForbidden)
 	check(http.MethodGet, "http://example.invalid:8000", healthPath, "", "", http.StatusForbidden)
 	check(http.MethodPost, base, mini+sessionsPath, "", `{"code":"`+os.Getenv("CAFE_GUEST_CODE")+`"}`, http.StatusUnauthorized)
-	check(http.MethodPost, base, staff+sessionsPath, base, `{"account":"admin","password":"`+cfg.AdminPassword+`"}`, http.StatusOK)
-	check(http.MethodPost, base, staff+sessionsPath, "", `{"account":"sales","password":"`+cfg.SalesPassword+`"}`, http.StatusOK)
+	for _, tc := range []struct {
+		origin string
+		login  staffLogin
+	}{
+		{base, staffLogin{commerce.AdminID, cfg.AdminPassword}},
+		{"", staffLogin{commerce.SalesID, cfg.SalesPassword}},
+	} {
+		w := check(http.MethodGet, base, challengeRoute, tc.origin, "", http.StatusOK)
+		var ch challengeReply
+		if w.Header().Get("Cache-Control") != "no-store" || json.Unmarshal(w.Body.Bytes(), &ch) != nil {
+			t.Fatal("challenge response")
+		}
+		plain := testJSON(t, tc.login)
+		check(http.MethodPost, base, staff+sessionsPath, tc.origin, string(plain), http.StatusBadRequest)
+		encrypted := testJSON(t, ch.seal(t, ch.header(loginPurpose), plain))
+		check(http.MethodPost, base, staff+sessionsPath, tc.origin, string(encrypted), http.StatusOK)
+	}
 	check(http.MethodGet, base, staff+ordersPath, "", "", http.StatusUnauthorized)
 }

@@ -79,6 +79,8 @@ activate() {
 }
 ready() {
   curl --max-time 3 -fs "$url/healthz" | grep -F '"status":"ok"' >/dev/null || return 1
+  curl --max-time 3 -fs "$url/api/v1/staff/login-challenge" |
+    python3 -IB -c 'import json,sys; x=json.load(sys.stdin); sys.exit(not (set(x)=={"challenge","publicKey"} and len(x["challenge"])==43 and x["publicKey"]))' 2>/dev/null || return 1
   curl --max-time 3 -fs "$url/media/products/kenya.png" -o /dev/null || return 1
   [[ "$(stat -c %a:%U /var/lib/cafe-test/showcase-v1.sqlite3)" == 600:cafe-test ]] || return 1
   curl --max-time 3 -fs "$url/admin/" | grep -F '/admin/assets/' >/dev/null || return 1

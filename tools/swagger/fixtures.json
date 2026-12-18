@@ -8,7 +8,6 @@
     "registerDevice":{"platform":"HARMONY","token":"fictional-test-device"},
     "challenge":{"mobile":"13800001888","purpose":"BIND"},
     "verify":{"challengeId":"<challenge.id>","code":"<Mock OTP>"},
-    "resetPassword":{"proof":"<ACTIVATE proof>","newPassword":"<new test password>"},
     "ship":{"carrier":"模拟快递","trackingNo":"MOCK000086"}
   },
   "parameters":{

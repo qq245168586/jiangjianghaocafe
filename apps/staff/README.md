@@ -8,6 +8,8 @@ Kotlin Multiplatform 与 Compose Multiplatform 共用 [业务模块与 UI](compo
 
 订单管理员登录后直接进入[发货工作台](composeApp/src/commonMain/kotlin/cafe/Dispatch.kt)。默认展示已收款待发货订单，可按状态、订单号、客户、销售、商品或运单查询全部订单。此身份只加载本人资料与履约所需订单、收款及物流信息，不访问客户、豆单、消息和经营数据。订单详情由服务器确认全额收款、状态为待发货时，订单管理员或老板可填写承运商和运单号。销售只能查看。
 
+登录时先匿名读取一次性挑战和接收方公钥，再以 JWE 紧凑格式封装账号、密码。请求体只有 `envelope` 一个字段。共享层生成受保护的头和五段格式，JVM 和 Android 使用 JCA，iOS 使用 Security 和 CryptoKit，鸿蒙使用 CryptoArchitectureKit。挑战、公钥或加密失败时终止登录。客户端须与支持 `GET /api/v1/staff/login-challenge` 的 Go 版本一同升级。正式环境仍须使用 HTTPS 保护公钥下发和后续会话。
+
 登录凭据只在内存使用。服务器单独校验所有操作。平台包名暂为 `cn.yuroast.staff`，发布前按实际登记核对。
 
 [交互约定](contracts.json) · [TDD 与自动化验收](TDD.md) · [中文文案资源](resources/zh-Hans.json)

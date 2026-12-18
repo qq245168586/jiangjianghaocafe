@@ -14,7 +14,7 @@ func TestOrderManagerPermissions(t *testing.T) {
 	t.Setenv("CAFE_ORDER_PASSWORD", password)
 	c, cfg := newClient(t)
 	admin := c.signIn(staff, staffLogin{commerce.AdminID, cfg.AdminPassword}, commerce.Admin)
-	c.invoke(post+staff+sessionsPath, staffLogin{"orders", cfg.AdminPassword}, http.StatusUnauthorized)
+	c.invoke(post+staff+sessionsPath, c.sealed(loginPurpose, staffLogin{"orders", cfg.AdminPassword}), http.StatusUnauthorized)
 	m := c.signIn(staff, staffLogin{commerce.OrderManagerID, password}, commerce.OrderManager)
 	if u := fetch[commerce.User](m, get+staff+"/profile", nil); u.ID != "orders" || u.Name == "" || u.Role != "ORDER_MANAGER" {
 		t.Fatal("profile")
@@ -70,7 +70,7 @@ func TestOrderManagerInvitationWithoutBootstrap(t *testing.T) {
 	otp := temporarySecret()
 	t.Setenv("CAFE_MOCK_OTP", otp)
 	c, cfg := newClient(t)
-	c.invoke(post+staff+sessionsPath, staffLogin{commerce.OrderManagerID, cfg.SalesPassword}, http.StatusUnauthorized)
+	c.invoke(post+staff+sessionsPath, c.sealed(loginPurpose, staffLogin{commerce.OrderManagerID, cfg.SalesPassword}), http.StatusUnauthorized)
 	admin := c.signIn(staff, staffLogin{commerce.AdminID, cfg.AdminPassword}, commerce.Admin)
 	invite := commerce.StaffInvite{Name: "Dispatch", Phone: "13800001887", Role: commerce.OrderManager}
 	ack := fetch[commerce.Ack](admin, post+staffList, invite)
@@ -78,10 +78,10 @@ func TestOrderManagerInvitationWithoutBootstrap(t *testing.T) {
 		t.Fatal("invitation")
 	}
 	password := temporarySecret()
-	c.invoke(post+staff+sessionsPath, staffLogin{ack.ID, password}, http.StatusUnauthorized)
+	c.invoke(post+staff+sessionsPath, c.sealed(loginPurpose, staffLogin{ack.ID, password}), http.StatusUnauthorized)
 	id := fetch[commerce.Ack](c, post+commonPrefix+"/challenges", challenge{invite.Phone, "ACTIVATE"}).ID
 	proof := fetch[commerce.Verification](c, post+commonPrefix+"/verifications", verify{id, otp}).Proof
-	c.invoke(post+staff+"/password", passwordChange{proof, password}, http.StatusOK)
+	c.invoke(post+staff+"/password", c.sealed(resetPurpose, passwordChange{proof, password}), http.StatusOK)
 	m := c.signIn(staff, staffLogin{invite.Phone, password}, commerce.OrderManager)
 	m.invoke(get+staff+ordersPath, nil, http.StatusOK)
 	m.invoke(get+staff+salesPath, nil, http.StatusForbidden)

@@ -108,9 +108,17 @@ async function verify(){
         const req=route.request()
         const path=new URL(req.url()).pathname
         const auth=req.method()==='POST' && path==='/api/v1/staff/sessions'
+        if(auth){
+          const raw=req.postData()||''
+          if(!/^\{"envelope":"[\w-]+(?:\.[\w-]+){4}"\}$/.test(raw)||raw.includes(login[role])){
+            faults.push('unexpected credential body')
+            return route.abort()
+          }
+        }
+        const handshake=req.method()==='GET' && path==='/api/v1/staff/login-challenge'
         const logout=req.method()==='DELETE' && path==='/api/v1/common/sessions/current'
         const read=req.method()==='GET' && (role!=='orders' || /^\/api\/v1\/staff\/orders(?:\/[^/]+(?:\/(?:payment|parcel))?)?$/.test(path))
-        if(!auth && !logout && !read){faults.push('unexpected API');return route.abort()}
+        if(!handshake && !auth && !logout && !read){faults.push('unexpected API');return route.abort()}
         return route.continue()
       })
       page.on('pageerror',()=>faults.push('client error'))

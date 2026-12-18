@@ -38,11 +38,21 @@ func TestStaffLifecycle(t *testing.T) {
 	if err := json.Unmarshal(a.invoke(post+staff+"/employees", invite, 200), &ack); err != nil {
 		t.Fatal(err)
 	}
-	reset := map[string]any{"proof": proof(c, "ACTIVATE", phone), "newPassword": temporarySecret()}
-	c.invoke(post+staff+"/password", reset, 200)
-	c.invoke(post+staff+"/password", reset, 401)
-	employee := c.signIn(staff, staffLogin{ack.ID, reset["newPassword"].(string)}, commerce.Sales)
-	employee.invoke(get+staff+"/profile", nil, 200)
+	activation := passwordChange{proof(c, "ACTIVATE", phone), temporarySecret()}
+	sealed := c.sealed(resetPurpose, activation)
+	c.invoke(post+changeRoute, sealed, http.StatusOK)
+	c.invoke(post+changeRoute, sealed, http.StatusBadRequest)
+	c.invoke(post+changeRoute, c.sealed(resetPurpose, activation), http.StatusUnauthorized)
+	initial := staffLogin{ack.ID, activation.Password}
+	employee := c.signIn(staff, initial, commerce.Sales)
+	employee.invoke(get+staff+"/profile", nil, http.StatusOK)
+	reset := passwordChange{proof(c, "RESET", phone), temporarySecret()}
+	c.invoke(post+changeRoute, reset, http.StatusBadRequest)
+	c.invoke(post+changeRoute, c.sealed(resetPurpose, reset), http.StatusOK)
+	employee.invoke(get+staff+"/profile", nil, http.StatusUnauthorized)
+	c.invoke(post+signInRoute, c.sealed(loginPurpose, initial), http.StatusUnauthorized)
+	employee = c.signIn(staff, staffLogin{ack.ID, reset.Password}, commerce.Sales)
+	employee.invoke(get+staff+"/profile", nil, http.StatusOK)
 	req := map[string]any{"status": "FROZEN", "version": 1, "proof": proof(a, "STEP_UP", "13800001001")}
 	a.invoke(put+staff+"/employees/"+ack.ID+"/status", req, 200)
 	employee.invoke(get+staff+"/profile", nil, http.StatusUnauthorized)

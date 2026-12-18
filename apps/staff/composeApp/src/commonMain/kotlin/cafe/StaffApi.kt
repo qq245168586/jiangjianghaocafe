@@ -22,6 +22,7 @@ private object Paths {
     private const val Staff = "$Api/staff"
     const val CurrentSession = "$Api/common/sessions/current"
     const val Login = "$Staff/sessions"
+    const val Challenge = "$Staff/login-challenge"
     const val Profile = "$Staff/profile"
     const val Orders = "$Staff/orders"
     const val Customers = "$Staff/customers"
@@ -123,7 +124,11 @@ internal class StaffApi(private val origin: String, private val http: HttpClient
     override suspend fun login(account: String, password: String): User {
         val pending = SessionSlot()
         slot.getAndUpdate { pending }.token?.let(::revoke)
-        val session = request<Session>(Paths.Login, HttpMethod.Post, codec.encodeToString(Login(account, password)), credential = null, access = Access.Self)
+        val challenge = request<LoginChallenge>(Paths.Challenge, credential = null, access = Access.Self)
+        if (slot.value !== pending) throw CancellationException(Errors.Auth)
+        val envelope = Login(account, password).seal(challenge)
+        val session = request<Session>(Paths.Login, HttpMethod.Post, codec.encodeToString(envelope),
+            credential = null, access = Access.Self)
         if (!currentCoroutineContext().isActive || !slot.compareAndSet(pending, SessionSlot(session.token, session.user.role))) {
             revoke(session.token)
             throw CancellationException(Errors.Auth)

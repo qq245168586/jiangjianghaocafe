@@ -11,6 +11,7 @@
   "health",
   "invite",
   "inviteStaff",
+  "loginChallenge",
   "logout",
   "markRead",
   "messages",

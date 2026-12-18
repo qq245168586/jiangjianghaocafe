@@ -40,10 +40,11 @@ func buyerOnly(role commerce.Role) bool    { return role == commerce.Buyer }
 func adminOnly(role commerce.Role) bool    { return role == commerce.Admin }
 
 type api struct {
-	mux        *http.ServeMux
-	service    *commerce.Service
-	auth       *sessions
-	sameOrigin bool
+	mux         *http.ServeMux
+	service     *commerce.Service
+	auth        *sessions
+	credentials *credentialGate
+	sameOrigin  bool
 }
 
 type action func(commerce.User, *http.Request) (any, error)
@@ -92,13 +93,18 @@ func newAPI(service *commerce.Service, c Credentials) (*api, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &api{mux: http.NewServeMux(), service: service, auth: auth}
+	gate, err := newCredentialGate()
+	if err != nil {
+		return nil, err
+	}
+	a := &api{mux: http.NewServeMux(), service: service, auth: auth, credentials: gate}
 	a.route(get+healthPath, nil, func(_ commerce.User, _ *http.Request) (any, error) {
 		return struct {
 			Status string `json:"status"`
 		}{healthOK}, nil
 	})
-	a.route(post+staff+sessionsPath, nil, withBody(func(_ commerce.User, _ *http.Request, b staffLogin) (any, error) {
+	a.route(get+loginChallengePath, nil, gate.issue)
+	a.route(post+staff+sessionsPath, nil, withCredential(gate, loginPurpose, func(b staffLogin) (any, error) {
 		return a.login(b.Account, b.Password, staffOnly)
 	}))
 	a.route(post+mini+sessionsPath, nil, withBody(func(_ commerce.User, _ *http.Request, b miniLogin) (any, error) {

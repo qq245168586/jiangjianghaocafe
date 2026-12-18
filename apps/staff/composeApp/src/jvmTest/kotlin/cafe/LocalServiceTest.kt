@@ -179,7 +179,7 @@ class LocalServiceTest {
                 val staff = "/api/v1/staff"
                 val order = "$staff/orders/${row.id}"
                 assertEquals(listOf(
-                    "POST $staff/sessions", "GET $staff/profile", "GET $staff/orders",
+                    "GET $staff/login-challenge", "POST $staff/sessions", "GET $staff/profile", "GET $staff/orders",
                     "GET $order", "GET $order/payment", "POST $order/shipment", "GET $order/parcel",
                     "GET $staff/orders", "DELETE /api/v1/common/sessions/current",
                 ), calls.toList())

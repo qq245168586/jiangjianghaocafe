@@ -2,6 +2,9 @@
 const string = { type:'string', minLength:1 }
 const integer = { type:'integer', minimum:0, maximum:Number.MAX_SAFE_INTEGER }
 const primitive = {
+  jwe:{...string,writeOnly:true,maxLength:8192,pattern:'^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+){4}$',description:'JWE Compact · RSA-OAEP-256 + A256GCM · kid 为一次性 challenge，typ 区分登录与重置。'},
+  challenge:{...string,pattern:'^[A-Za-z0-9_-]{43}$'},
+  spki:{...string,maxLength:1024,description:'RSA 2048 公钥，SPKI DER 的标准 Base64 编码。'},
   str:string, text:{type:'string'}, date:{type:'string',format:'date'}, time:{type:'string',format:'date-time'},
   count:{...integer,minimum:1}, int:integer, delta:{type:'integer'}, bool:{type:'boolean'},
   secret:{...string,format:'password',writeOnly:true}, url:{type:'string',format:'uri'},
@@ -25,7 +28,8 @@ const models = {
   Health:'status',
   Error:'code',
   User:'id name role:ADMIN|SALES|BUYER|ORDER_MANAGER',
-  StaffLogin:'account password:secret',
+  LoginChallenge:'challenge:challenge publicKey:spki',
+  StaffLogin:'envelope:jwe',
   MiniLogin:'code:secret',
   Session:'token user:User',
   Customer:'id name salesId salesName contact phone address version:count',
@@ -43,7 +47,7 @@ const models = {
   Challenge:'mobile purpose:ACTIVATE|RESET|STEP_UP|BIND',
   Verify:'challengeId code:secret',
   Verification:'proof expiresAt:time',
-  PasswordChange:'proof:secret newPassword:secret',
+  PasswordChange:'envelope:jwe',
   SalesInfo:'id name phone?',
   Invitation:'mobile version:count',
   InviteLink:'inviteId url:url expiresAt:time',

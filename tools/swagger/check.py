@@ -7,12 +7,14 @@ from collections import Counter
 from datetime import datetime, timezone
 from urllib.parse import quote, urlsplit
 
+import httpx
+from jsonschema import Draft7Validator, FormatChecker
+
 import catalog
 import clients
 import fulfill
-import httpx
+from auth_envelope import LOGIN, RESET, envelope_only, seal_credentials
 from gateway import FIXTURE, ROLE_LOGIN, login_body
-from jsonschema import Draft7Validator, FormatChecker
 from runtime import API, DEMO, LOOPBACK, ROOT
 
 
@@ -58,7 +60,7 @@ class Run:
         assert http.get("/openapi.json", headers={"Host": "example.invalid"}).status_code == 403
         frozen = json.loads(API.read_text())
         assert self.doc["components"] == frozen["components"]
-        assert len(self.index) == 84
+        assert len(self.index) == 85
         for key, (path, m, op) in self.index.items():
             original = frozen["paths"][path][m]
             assert original["operationId"] == key
@@ -115,6 +117,8 @@ class Run:
             )
         else:
             assert body is None and raw is None, op
+        if op in ("staffLogin", "resetPassword"):
+            assert not args and not role and raw is None and envelope_only(json.dumps(body))
         started = time.monotonic()
         r = self.http.request(
             method.upper(), path, headers=headers, json=body, content=raw, params=args
@@ -147,7 +151,11 @@ class Run:
         return r.content
 
     def login(self, role):
-        data = self.call(ROLE_LOGIN[role] + "Login", None, body=login_body(self.env, role))
+        challenge = self.call("loginChallenge", None) if ROLE_LOGIN[role] == "staff" else None
+        body = login_body(self.env, role, challenge)
+        data = self.call(ROLE_LOGIN[role] + "Login", None, body=body)
+        if challenge:
+            self.call("staffLogin", None, body=body, expect=400)
         assert data["user"]["id"] == role
         self.tokens[role] = data["token"]
         return data
@@ -163,12 +171,19 @@ class Run:
         call = self.call
         invite = call("inviteStaff", body=invitation)
         mobile = invitation["phone"]
-        command = {"proof": self.proof("ACTIVATE", mobile), "newPassword": secrets.token_urlsafe(20)}
-        call("resetPassword", None, body=command)
-        call("resetPassword", None, body=command, expect=401)
-        staff = call(
-            "staffLogin", None, body={"account": invite["id"], "password": command["newPassword"]}
-        )
+        command = {
+            "proof": self.proof("ACTIVATE", mobile),
+            "newPassword": secrets.token_urlsafe(20),
+        }
+        sealed = seal_credentials(call("loginChallenge", None), command, RESET)
+        call("resetPassword", None, body=sealed)
+        call("resetPassword", None, body=sealed, expect=400)
+        # New ciphertext, spent OTP proof. This must still fail independently of replay checks.
+        reused = seal_credentials(call("loginChallenge", None), command, RESET)
+        call("resetPassword", None, body=reused, expect=401)
+        credentials = {"account": invite["id"], "password": command["newPassword"]}
+        login = seal_credentials(call("loginChallenge", None), credentials, LOGIN)
+        staff = call("staffLogin", None, body=login)
         self.tokens["new"] = staff["token"]
         profile = call("profile", "new")
         assert profile["id"] == invite["id"] and profile["role"] == invitation["role"]
@@ -184,7 +199,13 @@ class Run:
         }
         call("employeeStatus", body=change, args={"id": invite["id"]})
         call("profile", "new", expect=401)
-        return [command["newPassword"], mobile]
+        return [
+            command["newPassword"],
+            command["proof"],
+            mobile,
+            sealed["envelope"],
+            login["envelope"],
+        ]
 
     def team(self):
         call = self.call

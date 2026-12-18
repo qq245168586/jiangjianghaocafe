@@ -5,6 +5,12 @@ const fs = require('node:fs')
 const { randomUUID } = require('node:crypto')
 const { start, stop, at } = require('../local.cjs')
 const spec = require('../../contracts/openapi.local.json')
+const ts=require('typescript')
+const loadSealer = async () => {
+  const source = fs.readFileSync(at('packages/client/envelope.ts'), 'utf8')
+  const js = ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2020}}).outputText
+  return import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
+}
 const routes = Object.entries(spec.paths).flatMap(([path, methods]) =>
   Object.entries(methods).map(([method, op]) => ({
     id: op.operationId, method: method.toUpperCase(), path, op,
@@ -84,10 +90,19 @@ async function run() {
     assert.match(response.headers.get('content-type') || '', /^application\/json\b/, op.id)
     return {status:response.status, data:await response.json()}
   }
+  const {sealCredentials,CredentialPurpose}=await loadSealer()
+  const loginBody = async (op,data)=>{
+    if(op==='miniLogin')return JSON.stringify(data)
+    const handshake=await call(byID.loginChallenge,null)
+    assert.equal(handshake.status,200)
+    return JSON.stringify(await sealCredentials(handshake.data,data,CredentialPurpose.login))
+  }
   const login = async (role, op, data) => {
-    const response = await call(byID[op], null, JSON.stringify(data))
+    const wire=await loginBody(op,data)
+    const response = await call(byID[op], null, wire)
     assert.ok(response.status===200 && response.data.token && response.data.user.role.toLowerCase()===role, op)
     tokens[role] = response.data.token
+    if(op==='staffLogin')await rejects(byID[op],role,'replayed',wire,400)
   }
   await login('sales', 'staffLogin', {account:'sales',password:config.CAFE_SALES_PASSWORD})
   await login('admin', 'staffLogin', {account:'admin',password:config.CAFE_ADMIN_PASSWORD})
@@ -122,9 +137,9 @@ async function run() {
     const actor = allowed?.[0] || 'guest'
     if (id==='staffLogin'||id==='miniLogin') {
       const empty = id==='staffLogin'?{account:'admin',password:' '}:{code:''}
-      await rejects(route,'guest','emptyCredential',JSON.stringify(empty),400)
+      await rejects(route,'guest','emptyCredential',await loginBody(id,empty),400)
       const invalid = id==='staffLogin'?{account:'admin',password:randomUUID()}:{code:randomUUID()}
-      await rejects(route,'guest','invalidCredential',JSON.stringify(invalid),401)
+      await rejects(route,'guest','invalidCredential',await loginBody(id,invalid),401)
     }
     if (op.requestBody) {
       const schema = op.requestBody.content[bodyType].schema

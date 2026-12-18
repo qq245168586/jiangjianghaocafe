@@ -6,17 +6,21 @@ const { randomUUID } = require('node:crypto')
 execFileSync(at('node_modules/.bin/tsc'),['--target','ES2022','--module','commonjs','--strict','--resolveJsonModule','--outDir',at('.local/tdd/client'),'packages/client/index.ts'],{stdio:'inherit'})
 const { createStaffClient, createMiniClient, ErrorCode, Role, OrderStatus, errorText, statusText } = require('../../.local/tdd/client')
 const secret = randomUUID()
+const deferredPost=()=>{let posted;const started=new Promise(resolve=>{posted=resolve});return {started,posted}}
 const ok = data => ({status:200,data})
 const session = token => ok({token,user:{id:'s',role:Role.Sales,name:'staff'}})
 test('SDK01 | stale login cannot revive a cleared token', async () => {
  let resolve
+ const post=deferredPost()
  const calls=[]
  const client = createStaffClient(async req => {
    calls.push(req)
-   if(req.path.endsWith('/sessions'))return new Promise(done=>{resolve=done})
+   if(req.path===challengePath)return newChallenge()
+   if(req.path.endsWith('/sessions'))return new Promise(done=>{resolve=done;post.posted()})
    return ok([])
  })
  const login=client.staffLogin('sales',secret)
+ await post.started
  client.setToken('')
  resolve(session(secret))
  await assert.rejects(login, {code:ErrorCode.Unauthorized})
@@ -45,13 +49,16 @@ test('SDK03 | arbitrary server text cannot become an error or a log message',asy
 })
 test('SDK04 | revocation of stale login cannot invalidate a later login',async()=>{
  let first
+ const post=deferredPost()
  const calls=[]
  const api=createStaffClient(async req=>{
   calls.push(req)
-  if (req.body?.account==='earlier') return new Promise(resolve=>{first=resolve})
+  if(req.path===challengePath)return newChallenge()
+  if(req.method==='POST' && !first) return new Promise(resolve=>{first=resolve;post.posted()})
   return req.method==='POST' ? session(secret) : ok([])
  })
  const pending=api.staffLogin('earlier',randomUUID())
+ await post.started
  await api.staffLogin('later',randomUUID())
  first(session(randomUUID()))
  await assert.rejects(pending,{code:ErrorCode.Unauthorized})
@@ -67,13 +74,16 @@ test('SDK05 | resource dictionary covers all codes and order states',()=>{
 test('SDK06 | revoke only the obsolete token on a late server login response', async()=>{
  const requests=[]
  let first
+ const post=deferredPost()
  const old=randomUUID()
  const api=createStaffClient(async req=>{
    requests.push(req)
-   if(req.body?.account==='old')return new Promise(ready=>{first=ready})
+   if(req.path===challengePath)return newChallenge()
+   if(req.method==='POST' && !first)return new Promise(ready=>{first=ready;post.posted()})
    return req.method==='POST'?session(secret):ok([])
  })
  const pending=api.staffLogin('old',randomUUID())
+ await post.started
  await api.staffLogin('fresh',randomUUID())
  first(session(old))
  await assert.rejects(pending,{code:ErrorCode.Unauthorized})
@@ -127,4 +137,64 @@ test('SDK08 | inventory revisions come from the same HTTP response as movement r
  }
  const incompatible=createStaffClient(async()=>ok(rows))
  await assert.rejects(incompatible.stockLedger('item'),{code:ErrorCode.InvalidStatus})
+})
+
+const {generateKeyPairSync,privateDecrypt,createDecipheriv,randomBytes}=require('node:crypto')
+const loginKey=generateKeyPairSync('rsa',{modulusLength:2048})
+const challengePath='/api/v1/staff/login-challenge'
+function newChallenge(){
+ return ok({challenge:randomBytes(32).toString('base64url'),publicKey:loginKey.publicKey.export({type:'spki',format:'der'}).toString('base64')})
+}
+function unpack(value){
+ const [protectedHeader,wrapped,iv,body,tag]=value.split('.')
+ const read=value=>Buffer.from(value,'base64url')
+ const key=privateDecrypt({key:loginKey.privateKey,oaepHash:'sha256'},read(wrapped))
+ const dec=createDecipheriv('aes-256-gcm',key,read(iv))
+ dec.setAAD(Buffer.from(protectedHeader))
+ dec.setAuthTag(read(tag))
+ const plain=Buffer.concat([dec.update(read(body)),dec.final()])
+ return [JSON.parse(read(protectedHeader)),JSON.parse(plain)]
+}
+test('SDK09 | staff transport never sees either credential, uses fresh challenge and no bearer',async()=>{
+ const account=randomUUID()
+ const challenges=[]
+ const posted=[]
+ const api=createStaffClient(async req=>{
+  assert.equal(req.headers.Authorization,undefined)
+  const serialized=JSON.stringify(req)
+  assert(!serialized.includes(account) && !serialized.includes(secret))
+  if(req.path===challengePath){
+   assert.equal(req.method,'GET')
+   const item=newChallenge()
+   challenges.push(item.data.challenge)
+   return item
+  }
+  assert.equal(req.path,'/api/v1/staff/sessions')
+  assert.deepEqual(Object.keys(req.body),['envelope'])
+  posted.push(req.body.envelope)
+  return session(randomUUID())
+ })
+ api.setToken('previous')
+ await api.staffLogin(account,secret)
+ await api.staffLogin(account,secret)
+ assert.equal(posted.length,2)
+ assert.notEqual(posted[0],posted[1])
+ for(const [i,wire] of posted.entries()){
+  const [header,payload]=unpack(wire)
+  assert.deepEqual(header,{alg:'RSA-OAEP-256',enc:'A256GCM',kid:challenges[i],typ:'login+jwe'})
+  assert.deepEqual(payload,{account,password:secret})
+ }
+})
+test('SDK10 | bad handshake never falls back and an obsolete challenge cannot start a login',async()=>{
+ const calls=[]
+ const fail=createStaffClient(async req=>{calls.push(req.method);return ok({})})
+ await assert.rejects(fail.staffLogin('sales',secret))
+ assert.deepEqual(calls,['GET'])
+ let answer
+ const api=createStaffClient(async req=>{calls.push(req.method);return new Promise(done=>{answer=done})})
+ const pending=api.staffLogin('sales',secret)
+ api.setToken('')
+ answer(newChallenge())
+ await assert.rejects(pending,{code:ErrorCode.Unauthorized})
+ assert.deepEqual(calls,['GET','GET'])
 })

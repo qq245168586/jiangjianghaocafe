@@ -1,7 +1,6 @@
 package commerce
 
 import (
-	"crypto/pbkdf2"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
@@ -22,7 +21,6 @@ const (
 	invited        = "INVITED"
 	proofLife      = 5 * time.Minute
 	challengeLimit = 10
-	passwordRounds = 600000
 )
 
 type Ack struct {
@@ -390,12 +388,11 @@ func (s *Service) ResetPassword(proof, newPassword string) (Ack, error) {
 		if id == "" || grant.Purpose == activate && w.Status != invited || grant.Purpose == reset && w.Status != active {
 			return Ack{}, InvalidStatus
 		}
-		salt := newID()
-		hash, err := pbkdf2.Key(sha256.New, newPassword, []byte(salt), passwordRounds, 32)
+		verifier, err := NewPasswordVerifier(newPassword)
 		if err != nil {
 			return Ack{}, InternalError
 		}
-		w.Salt, w.Hash, w.Status = salt, hash, active
+		w.Salt, w.Hash, w.Status = verifier.salt, verifier.hash, active
 		w.Epoch++
 		st.Team.Workers[id] = w
 		for k, g := range st.Ephemeral.Proofs {
@@ -433,8 +430,7 @@ func (s *Service) LoginUser(id, secret string, bootstrap bool) (User, int, bool)
 	}
 	w := s.data.Team.Workers[id]
 	if w.Salt != "" {
-		actual, err := pbkdf2.Key(sha256.New, secret, []byte(w.Salt), passwordRounds, 32)
-		if err != nil || subtle.ConstantTimeCompare(w.Hash, actual) != 1 {
+		if !(PasswordVerifier{salt: w.Salt, hash: w.Hash}).Matches(secret) {
 			return User{}, 0, false
 		}
 	} else if !bootstrap {

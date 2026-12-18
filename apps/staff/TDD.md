@@ -21,6 +21,12 @@ source env.sh
 ./gradlew :composeApp:jvmTest --tests cafe.ContractTest --tests cafe.PrivacyTest
 ~~~
 
+## 加密登录验收
+
+`PrivacyTest` 的测试服务先生成一次性挑战和临时 RSA 密钥，校验请求体仅含 `envelope`。旧实现会发送表单原文，首次运行因测试服务拒绝请求而失败。更新客户端后，测试服务使用私钥和受保护头校验、解密，再比对账号和含多字节字符的长密码。延迟及撤销测试也走同一协议。
+
+`ExtendedProtectionTest` 验证无效挑战不能触发登录 POST。独立的 `LocalServiceTest` 核对三角色对接 Go，订单管理员仅多出一次匿名挑战请求。
+
 ## 订单管理员验收
 
 先增加角色、工作台、收款校验和 HTTP 访问范围的测试。首轮因缺少 `ORDER_MANAGER` 与本人资料接口等定义编译失败。补齐实现后，切换筛选时触发 Compose 重组错误，改为由筛选事件请求列表回到首项后复测通过。

@@ -32,6 +32,9 @@ kotlin {
             }
         }
         commonTest.dependencies { implementation(kotlin("test")) }
+        listOf("androidMain", "jvmMain").forEach {
+            getByName(it).kotlin.srcDir("src/javaSecurity/kotlin")
+        }
         androidMain.dependencies {
             implementation(libs.activity)
             implementation(libs.ktor.cio)

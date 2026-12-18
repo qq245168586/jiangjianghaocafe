@@ -22,6 +22,12 @@ nav{margin-left:auto;gap:23px}nav a{color:#ffead4;text-decoration:none;font-size
 .swagger-ui .opblock-tag small{font-size:13px}.swagger-ui .opblock{box-shadow:none;border-radius:7px}
 .swagger-ui .opblock .opblock-summary-path{font-size:14px}.swagger-ui .opblock .opblock-summary-operation-id{font-size:12px}
 @media(max-width:740px){header>div,main{padding:18px 14px}nav{margin-left:0}.auth button{padding:7px 11px}.swagger-ui .opblock .opblock-summary{flex-wrap:wrap}.swagger-ui .opblock .opblock-summary-path{font-size:12px;max-width:100%;overflow-wrap:anywhere}.swagger-ui .opblock .opblock-summary-operation-id{display:none}}
+#credentials{border:0;border-radius:14px;padding:24px;width:min(380px,90vw);color:inherit}
+#credentials::backdrop{background:#24151066}#credentials h2{font-size:20px;margin:0}
+#credentials label{display:block;margin-top:14px}
+#credentials input{border:1px solid #dacfc2;padding:9px 12px;border-radius:7px;display:block;width:100%;margin-top:4px;font:inherit}
+#credentials .auth{justify-content:flex-end;padding-bottom:0}
+#credentials button[value=confirm]{background:#a54a21;color:white}
 </style>
 <header><div>%%MARK%% <strong>姜姜好咖啡</strong><small>TEST · %%VERSION%%</small>
 <nav>%%REPORT%%<a href="/openapi.json">OpenAPI ↗</a><a href="/healthz">服务状态 ↗</a></nav></div></header>
@@ -34,6 +40,17 @@ nav{margin-left:auto;gap:23px}nav a{color:#ffead4;text-decoration:none;font-size
 </div>
 <p>选择身份后展开接口，点击 Try it out → Execute。老板和销售可查「管理订单列表」，企业采购人可查「本企业订单」或「提交订单」。</p>
 <p>仅使用虚构资料。写入会改变测试数据，支付和退款由隔离验收程序模拟签名回调。金额单位为分，重量单位为克。</p>
+<p>测试员工登录或重设密码时，请保留默认请求体。点击 Execute 后在弹窗中输入测试凭据，浏览器会先加密再发送。</p>
+<dialog id="credentials" aria-labelledby="credentials-title">
+<form method="dialog" autocomplete="off">
+<h2 id="credentials-title"><span class="for-login">员工登录</span><span class="for-reset">激活或重设密码</span></h2>
+<label><span class="for-login">账号</span><span class="for-reset">一次性验证凭据（proof）</span>
+<input id="identity" type="text" required autofocus autocomplete="off"></label>
+<label><span class="for-login">密码</span><span class="for-reset">新密码</span>
+<input id="secret" type="password" required autocomplete="new-password"></label>
+<div class="auth"><button type="button" id="cancel">取消</button><button value="confirm">加密并发送</button></div>
+</form>
+</dialog>
 <div id="swagger-ui"></div>
 </main>
 <script src="/_ui/swagger-ui-bundle.js"></script>
@@ -69,12 +86,51 @@ document.querySelector('#code').onclick=async()=>{
  try{otp.textContent=(await lab('otp')).code}catch{otp.textContent='暂时无法获取'}
  timer=setTimeout(()=>otp.textContent='',30000)
 }
+const staff='/api/v1/staff/',challengePath=staff+'login-challenge'
+const credentialRoutes=new Map([[staff+'sessions','login+jwe'],[staff+'password','reset+jwe']])
+const dialog=document.querySelector('#credentials')
+document.querySelector('#cancel').onclick=()=>dialog.close()
+function maskedInput(reset){
+ if(dialog.open)throw Error('Dialog already active')
+ const first=dialog.querySelector('#identity'),second=dialog.querySelector('#secret')
+ first.type=reset?'password':'text'
+ dialog.querySelectorAll('.for-login').forEach(node=>node.hidden=reset)
+ dialog.querySelectorAll('.for-reset').forEach(node=>node.hidden=!reset)
+ dialog.returnValue=''
+ dialog.showModal()
+ return new Promise((resolve,reject)=>dialog.addEventListener('close',()=>{
+  try{
+   if(dialog.returnValue!=='confirm')return reject(Error('Cancelled'))
+   resolve(reset?{proof:first.value.trim(),newPassword:second.value}:{account:first.value.trim(),password:second.value})
+  }finally{first.value='';second.value=''}
+ },{once:true}))
+}
+async function credentialBody(body,purpose){
+ let input
+ try{input=JSON.parse(body)}catch{throw Error('Invalid request')}
+ if(!input||Object.keys(input).length!==1||typeof input.envelope!=='string')throw Error('Envelope required')
+ if(input.envelope!=='%%FORM%%'){
+  if(!/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+){4}$/.test(input.envelope))throw Error('Invalid envelope')
+  return JSON.stringify({envelope:input.envelope})
+ }
+ const {sealCredentials}=await import('/_lab/seal.js')
+ const fields=await maskedInput(purpose==='reset+jwe')
+ const challenge=await fetch(challengePath,{cache:'no-store',redirect:'error'})
+ if(!challenge.ok)throw Error('Challenge unavailable')
+ return JSON.stringify(await sealCredentials(await challenge.json(),fields,purpose))
+}
 SwaggerUIBundle({
  url:'/openapi.json',dom_id:'#swagger-ui',deepLinking:true,docExpansion:'list',displayOperationId:true,
  defaultModelsExpandDepth:-1,filter:true,validatorUrl:null,persistAuthorization:false,showMutatedRequest:false,
- requestInterceptor:req=>{
+ requestInterceptor:async req=>{
   const url=new URL(req.url,location.href)
   if(url.origin!==location.origin)throw Error('Local requests only')
+  const purpose=credentialRoutes.get(url.pathname)
+  if(purpose||url.pathname===challengePath){
+   if(url.search)throw Error('Unexpected query')
+   if(purpose)req.body=await credentialBody(req.body,purpose)
+   return req
+  }
   if(token && url.pathname.startsWith('/api/v1/')&&!url.pathname.startsWith('/api/v1/hooks/'))
      req.headers.Authorization='Bearer '+token
   return req

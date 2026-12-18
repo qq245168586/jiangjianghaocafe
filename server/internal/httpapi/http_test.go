@@ -82,6 +82,9 @@ func fetch[T any](c client, pattern string, body any) T {
 
 func (c client) signIn(path string, body any, role commerce.Role) client {
 	c.t.Helper()
+	if path == staff {
+		body = c.sealed(loginPurpose, body)
+	}
 	got := fetch[session](c, post+path+sessionsPath, body)
 	if got.User.Role != role || got.Token == "" {
 		c.t.Fatal("invalid session")
@@ -181,7 +184,7 @@ func TestIsolationAndInvalidBodies(t *testing.T) {
 	if _, err := newSessions(Credentials{}); err == nil {
 		t.Fatal("accepted blank credentials")
 	}
-	public.invoke(post+staff+sessionsPath, staffLogin{commerce.BuyerID, cfg.BuyerCode}, http.StatusUnauthorized)
+	public.invoke(post+staff+sessionsPath, public.sealed(loginPurpose, staffLogin{commerce.BuyerID, cfg.BuyerCode}), http.StatusUnauthorized)
 	public.invoke(post+mini+sessionsPath, miniLogin{cfg.AdminPassword}, http.StatusUnauthorized)
 	public.invoke(get+staff+ordersPath, nil, http.StatusUnauthorized)
 	public.invoke(post+staff+sessionsPath, map[string]string{"account": commerce.AdminID, "password": cfg.AdminPassword, "role": string(commerce.Admin)}, http.StatusBadRequest)

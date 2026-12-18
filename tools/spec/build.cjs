@@ -14,7 +14,7 @@ const groups = {
 const roles = {open:'公开入口',buyer:'采购人',staff:'销售、老板',management:'老板、销售、订单管理员',shipping:'老板、订单管理员',documents:'老板、销售、采购人',admin:'仅老板',signed:'已登录',wechat:'微信支付验签',monitor:'本机探针'}
 const stages={L:'本地已实现',P:'待开发'}
 const content=t=>({'application/json':{schema:schema(t)}})
-const spec={openapi:'3.0.3',info:{title:require('../../brand/identity.json').name+' · 业务接口',version:'0.1.0',description:'单商家测试契约。使用模拟身份和交易。支付和退款需配置隔离验签环境。金额为人民币分，重量为克，时间为 RFC 3339。'},
+const spec={openapi:'3.0.3',info:{title:require('../../brand/identity.json').name+' · 业务接口',version:'0.2.0',description:'单商家测试契约。使用模拟身份和交易。支付和退款需配置隔离验签环境。金额为人民币分，重量为克，时间为 RFC 3339。'},
   servers:[{url:'http://127.0.0.1:18000',description:'FastAPI 测试入口，使用模拟数据和隔离签名'}],
   tags:Object.values(groups).map(([name,,description])=>({name,description})),paths:{},
   components:{schemas,securitySchemes:{Bearer:{type:'http',scheme:'bearer'},WechatSignature:{type:'apiKey',in:'header',name:'Wechatpay-Signature',description:'必须对原始报文联合时间戳、随机串验签并核对平台证书序列号或公钥 ID。禁止当作固定口令使用。'}}}}

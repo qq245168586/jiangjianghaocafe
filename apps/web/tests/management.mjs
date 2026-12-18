@@ -43,6 +43,12 @@ const startPage = async browser => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 950 } })
   page.setDefaultTimeout(10_000)
   page.on('pageerror', error => errors.push(error.message))
+  page.on('request',req=>{
+    if(req.url()!==staffAPI+'sessions'||req.method()!=='POST')return
+    const raw=req.postData()||''
+    if(!/^\{"envelope":"[\w-]+(?:\.[\w-]+){4}"\}$/.test(raw) ||
+       Object.values(password).some(p=>raw.includes(p))) errors.push('unencrypted login')
+  })
   await page.addInitScript(base => {
     const fromBrowser = window.fetch.bind(window)
     window.accessAudit = { reads: 0, invalidPolicies: 0, unsafeRequests: 0 }
@@ -646,7 +652,7 @@ try {
     assert.ok((await out).ok())
     await exact(dispatch,copy.welcome).waitFor()
     const allowed=[
-      'POST /api/v1/staff/sessions','GET /api/v1/staff/orders','DELETE /api/v1/common/sessions/current',
+      'GET /api/v1/staff/login-challenge','POST /api/v1/staff/sessions','GET /api/v1/staff/orders','DELETE /api/v1/common/sessions/current',
       'POST /api/v1/staff/orders/YR000087/shipment',
     ]
     assert.ok(requests.some(path=>path.endsWith('/parcel')))

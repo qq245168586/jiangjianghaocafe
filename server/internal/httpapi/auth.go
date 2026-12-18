@@ -45,10 +45,11 @@ type grant struct {
 }
 
 type sessions struct {
-	service *commerce.Service
-	mu      sync.Mutex
-	active  map[[sha256.Size]byte]grant
-	// Local, ephemeral secrets only. No password database and no public registration.
+	service   *commerce.Service
+	mu        sync.Mutex
+	active    map[[sha256.Size]byte]grant
+	passwords map[string]commerce.PasswordVerifier
+	// Only high-entropy mini-program test codes use a fast token digest.
 	credentials map[string][sha256.Size]byte
 }
 
@@ -61,15 +62,25 @@ func newSessions(c Credentials) (*sessions, error) {
 		return nil, commerce.InvalidInput
 	}
 	out := &sessions{
-		active: make(map[[sha256.Size]byte]grant),
+		active:    make(map[[sha256.Size]byte]grant),
+		passwords: make(map[string]commerce.PasswordVerifier),
 		credentials: map[string][sha256.Size]byte{
-			commerce.AdminID: sha256.Sum256([]byte(c.AdminPassword)),
-			commerce.SalesID: sha256.Sum256([]byte(c.SalesPassword)),
 			commerce.BuyerID: sha256.Sum256([]byte(c.BuyerCode)),
 		},
 	}
-	if pass := os.Getenv("CAFE_ORDER_PASSWORD"); strings.TrimSpace(pass) != "" {
-		out.credentials[commerce.OrderManagerID] = sha256.Sum256([]byte(pass))
+	for id, secret := range map[string]string{
+		commerce.AdminID:        c.AdminPassword,
+		commerce.SalesID:        c.SalesPassword,
+		commerce.OrderManagerID: os.Getenv("CAFE_ORDER_PASSWORD"),
+	} {
+		if strings.TrimSpace(secret) == "" {
+			continue
+		}
+		verifier, err := commerce.NewPasswordVerifier(secret)
+		if err != nil {
+			return nil, err
+		}
+		out.passwords[id] = verifier
 	}
 	return out, nil
 }
@@ -85,9 +96,14 @@ func (api *api) login(account, secret string, allowed audience) (session, error)
 		return session{}, commerce.InvalidInput
 	}
 
-	expected, exists := api.auth.credentials[account]
-	actual := sha256.Sum256([]byte(secret))
-	user, epoch, ok := api.service.LoginUser(account, secret, exists && subtle.ConstantTimeCompare(actual[:], expected[:]) == 1)
+	bootstrap := false
+	if verifier, exists := api.auth.passwords[account]; exists {
+		bootstrap = verifier.Matches(secret)
+	} else if expected, exists := api.auth.credentials[account]; exists {
+		actual := sha256.Sum256([]byte(secret))
+		bootstrap = subtle.ConstantTimeCompare(actual[:], expected[:]) == 1
+	}
+	user, epoch, ok := api.service.LoginUser(account, secret, bootstrap)
 	if !ok || !allowed(user.Role) {
 		return session{}, commerce.Unauthorized
 	}

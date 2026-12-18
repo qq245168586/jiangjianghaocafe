@@ -43,7 +43,9 @@ function primary(){
  node('go','tools/run-go.cjs')
  node('positive','tools/check-contract.cjs')
  const python=at('.local/swagger/venv/bin/python')
- run('swagger',process.env.CAFE_PYTHON||(fs.existsSync(python)?python:'python3'),['tools/swagger/main.py','verify'])
+ const pythonBin=process.env.CAFE_PYTHON||(fs.existsSync(python)?python:'python3')
+ run('credential-tests',pythonBin,['-m','unittest','discover','-s','tools/swagger','-p','test_envelope.py'])
+ run('swagger',pythonBin,['tools/swagger/main.py','verify'])
  node('negative','tools/tests/http-matrix.cjs')
  const go=json('.local/tdd/go-results.json')
  const api=json('.local/tdd/swagger-results.json').operations

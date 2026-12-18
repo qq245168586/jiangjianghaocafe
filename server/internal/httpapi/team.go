@@ -104,7 +104,7 @@ func (a *api) registerTeam() {
 		}
 		return a.service.Verify(u, b.ID, b.Code)
 	}))
-	a.route(post+staff+"/password", nil, withBody(func(_ commerce.User, _ *http.Request, b passwordChange) (any, error) {
+	a.route(post+staff+"/password", nil, withCredential(a.credentials, resetPurpose, func(b passwordChange) (any, error) {
 		return a.service.ResetPassword(b.Proof, b.Password)
 	}))
 }

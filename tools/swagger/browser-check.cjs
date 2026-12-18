@@ -1,5 +1,6 @@
 // Read-only Swagger smoke tests. The only writes are short-lived test logins.
 const {chromium}=require('playwright')
+const {randomUUID}=require('node:crypto')
 const assert=require('node:assert/strict')
 const spec=require('../../contracts/openapi.local.json')
 const paths=Object.entries(spec.paths).flatMap(([path,items])=>Object.entries(items).map(([method,op])=>({...op,method,path})))
@@ -20,6 +21,37 @@ async function run(){
     const revision=await page.locator('header small').innerText()
     console.log(revision,markers.length,'Swagger operations')
     if(process.argv[3])assert(revision.includes(process.argv[3].slice(0,10)))
+    // These use a nonexistent account and an invalid proof. A 401 demonstrates
+    // the envelope was opened and rejected without changing any password.
+    async function protectedRequest(id,typ){
+      const route=paths.find(op=>op.operationId===id)
+      const block=page.locator('.opblock[id$="-'+id+'"]')
+      await block.locator('.opblock-summary').click()
+      await block.locator('.try-out__btn').click()
+      const key=randomUUID(), password=randomUUID()
+      const w=page.waitForResponse(r=>r.url()===base+route.path)
+      await block.locator('button.execute').click()
+      const dialog=page.locator('#credentials')
+      await dialog.locator('#identity').fill(key)
+      await dialog.locator('#secret').fill(password)
+      await dialog.locator('button[value=confirm]').click()
+      const response=await w
+      assert.equal(response.status(),401)
+      const request=response.request(), body=request.postData()
+      assert(!body.includes(password) && !body.includes(key))
+      assert.equal(await request.headerValue('authorization'),null)
+      const data=JSON.parse(body)
+      assert.deepEqual(Object.keys(data),['envelope'])
+      const parts=data.envelope.split('.')
+      assert.equal(parts.length,5)
+      assert.equal(JSON.parse(Buffer.from(parts[0],'base64url')).typ,typ)
+      assert(!await dialog.locator('#secret').inputValue())
+      assert(!await dialog.locator('#identity').inputValue())
+      assert(!await block.evaluate((node,value)=>node.innerText.includes(value),password))
+      console.log('PASS',id,'encrypted request, invalid credentials rejected')
+    }
+    await protectedRequest('staffLogin','login+jwe')
+    await protectedRequest('resetPassword','reset+jwe')
     async function get(role,id){
       const spec=paths.find(op=>op.operationId===id)
       assert.equal(spec.method,'get')

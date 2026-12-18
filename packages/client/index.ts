@@ -1,3 +1,4 @@
+import { CredentialPurpose, sealCredentials, type LoginChallenge } from './envelope'
 import type {
   ClientRequest, ClientResponse, CreateCustomer, Customer, Message, Order, PlaceOrder, Product,
   Revocation, Session, Transport, User,
@@ -17,6 +18,7 @@ const staff = version + '/staff'
 const mini = version + '/mini'
 const paths = {
   logout: version + '/common/sessions/current',
+  loginChallenge: staff + '/login-challenge',
   staffLogin: staff + '/sessions',
   miniLogin: mini + '/sessions',
   products: mini + '/products',
@@ -71,7 +73,18 @@ function connection(transport: Transport) {
   async function login(path: string, body: object): Promise<Session> {
     setToken('')
     const attempt = generation
-    const session = await request<Session>(path, http.create, body, undefined, null)
+    let wire = body
+    if (path === paths.staffLogin) {
+      const challenge = await request<LoginChallenge>(paths.loginChallenge, http.read, undefined, undefined, null)
+      if (generation !== attempt) throw new ApiError(ErrorCode.Unauthorized)
+      try {
+        wire = await sealCredentials(challenge, body, CredentialPurpose.login)
+      } catch {
+        throw new ApiError(ErrorCode.InvalidInput)
+      }
+      if (generation !== attempt) throw new ApiError(ErrorCode.Unauthorized)
+    }
+    const session = await request<Session>(path, http.create, wire, undefined, null)
     if (typeof session?.token !== 'string' || !session.token.trim()) throw new ApiError(ErrorCode.Unauthorized)
     if (generation !== attempt) {
       // Never restore an obsolete login or send the active user's token to revoke it.
