@@ -38,9 +38,17 @@ func (p Product) line(quantity int) Line {
 	return Line{ArtworkKey: p.ArtworkKey, SKUID: p.ID, Name: p.Name, Quantity: quantity, PriceFen: p.PriceFen, WeightGrams: p.WeightGrams}
 }
 
+func (st *state) activeStaff(actor User) bool {
+	current, ok := st.activeUser(actor.ID)
+	return ok && current.Role == actor.Role && current.Role.IsStaff()
+}
+
 func (st *state) visible(actor User, o Order) bool {
+	if actor.Role.IsStaff() && !st.activeStaff(actor) {
+		return false
+	}
 	switch actor.Role {
-	case Admin:
+	case Admin, OrderManager:
 		return true
 	case Sales:
 		return o.SalesID == actor.ID
@@ -80,7 +88,7 @@ func (s *Service) Order(actor User, id string) (Order, error) {
 }
 
 func (s *Service) Messages(actor User) ([]Message, error) {
-	if !actor.Role.IsStaff() {
+	if !actor.Role.IsSeller() {
 		return nil, Forbidden
 	}
 	s.mu.RLock()
@@ -100,7 +108,7 @@ func (s *Service) notify(st *state, o Order) {
 		if _, ok := st.activeUser(u.ID); !ok {
 			continue
 		}
-		if u.Role != Admin && u.ID != o.SalesID {
+		if u.Role != Admin && (u.Role != Sales || u.ID != o.SalesID) {
 			continue
 		}
 		message := Message{ID: newID(), OrderID: o.ID, CustomerName: o.CustomerName, TotalFen: o.TotalFen, CreatedAt: o.CreatedAt}
@@ -177,7 +185,7 @@ func (s *Service) Submit(actor User, key string, input OrderRequest) (Order, err
 		if !ok {
 			return Order{}, Forbidden
 		}
-		if _, active := st.activeUser(customer.SalesID); !active {
+		if seller, active := st.activeUser(customer.SalesID); !active || !seller.Role.IsSeller() {
 			return Order{}, InvalidStatus
 		}
 		if customer.Version != input.CustomerVersion {
@@ -209,7 +217,7 @@ func (s *Service) Submit(actor User, key string, input OrderRequest) (Order, err
 }
 
 func (s *Service) Ship(actor User, id string, in Shipment) (Order, error) {
-	if actor.Role != Admin {
+	if !actor.Role.CanShip() {
 		return Order{}, Forbidden
 	}
 	in.Carrier, in.TrackingNo = strings.TrimSpace(in.Carrier), strings.TrimSpace(in.TrackingNo)
@@ -217,6 +225,10 @@ func (s *Service) Ship(actor User, id string, in Shipment) (Order, error) {
 		return Order{}, InvalidInput
 	}
 	return commit(s, func(st *state) (Order, error) {
+		// Recheck the identity under the same lock as shipment and case status.
+		if !st.activeStaff(actor) {
+			return Order{}, Forbidden
+		}
 		row, ok := st.Orders[id]
 		if !ok {
 			return Order{}, NotFound

@@ -3,6 +3,7 @@ import { bindActions, project, View } from './views'
 import { CustomerDetail } from './components/CustomerDetail'
 import { CustomerForm } from './components/CustomerForm'
 import { OrderDetail } from './components/OrderDetail'
+import { Dispatch, DispatchDetail } from './components/Dispatch'
 import { Tool } from '@staff/model'
 import { OperationsContext, toolsFor } from './operations'
 import { Catalogue } from './components/Catalogue'
@@ -49,6 +50,19 @@ export function App() {
   const api = useMemo(() => toolsFor(client), [client])
   const [refreshId, refresh] = useState(0)
   if (!vm.user) return <SessionForm {...project(vm, View.SessionForm)} />
+  const profile = (
+        <section className="row profile">
+          <i className="avatar">{vm.user.name[0]}</i><div><b>{vm.user.name}</b><small>{zh.role[vm.user.role]}</small></div>
+          <button title={zh.logout} aria-label={zh.logout} disabled={vm.busy} onClick={vm.logout}><LogOut /></button>
+        </section>
+  )
+  if (vm.dispatch) return <div className="dispatch">
+    <header><div className="row dispatch-inner"><Brand/>{profile}</div></header>
+    <Dispatch {...project(vm,View.Dispatch)}/>
+    {vm.panel===Panel.Order && <DetailDrawer {...project(vm,View.DetailDrawer)}>
+      <DispatchDetail {...project(vm,View.DispatchDetail)}/>
+    </DetailDrawer>}
+  </div>
   const tool = vm.tool && (vm.admin || !tools[vm.tool].owner) ? vm.tool : undefined
   const content = tool ? tools[tool].content : destinations[vm.tab].content
   const unread = vm.messages.filter(m => !m.read).length
@@ -77,10 +91,7 @@ export function App() {
               onClick={()=>vm.openTool(id)}><Icon/>{zh[id]}</button>
           })}
         </nav>
-        <section className="row profile">
-          <i className="avatar">{vm.user.name[0]}</i><div><b>{vm.user.name}</b><small>{zh.role[vm.user.role]}</small></div>
-          <button title={zh.logout} aria-label={zh.logout} disabled={vm.busy} onClick={vm.logout}><LogOut /></button>
-        </section>
+        {profile}
       </aside>
       <main>
         <header className="row">

@@ -1,4 +1,4 @@
-"""Use the installed simulator and the server's two test accounts. No app login shortcuts."""
+"""Use the installed simulator and the server's three test accounts. No app login shortcuts."""
 import os
 import plistlib
 import re
@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 BUILD = ROOT / ".local/ios/Build/Products"
 HOST = os.environ.get("CAFE_TEST_HOST", "cafe")
-CREDENTIAL_KEYS = ("CAFE_ADMIN_PASSWORD", "CAFE_SALES_PASSWORD")
+CREDENTIAL_KEYS = ("CAFE_ADMIN_PASSWORD", "CAFE_SALES_PASSWORD", "CAFE_ORDER_PASSWORD")
 
 
 def credentials():
@@ -20,9 +20,11 @@ def credentials():
         raise ValueError("Invalid test host")
     output = subprocess.check_output([
         "ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", HOST,
-        "grep -E '^CAFE_(ADMIN|SALES)_PASSWORD=' /etc/jiangjianghao-test.env",
+        "grep -E '^CAFE_(ADMIN|SALES|ORDER)_PASSWORD=' /etc/jiangjianghao-test.env",
     ], text=True)
     pairs = dict(line.split("=", 1) for line in output.splitlines())
+    if not all(pairs.get(k) for k in CREDENTIAL_KEYS):
+        raise SystemExit("The test host must provide all three staff credentials")
     return {k: pairs[k] for k in CREDENTIAL_KEYS}
 
 
@@ -42,15 +44,18 @@ def main(device):
             "xcodebuild", "test-without-building", "-xctestrun", run.name,
             "-destination", "platform=iOS Simulator,id=" + device,
             "-parallel-testing-enabled", "NO", "-collect-test-diagnostics", "never",
-            "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "150",
+            "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "210",
         ]
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                                    env={k:v for k,v in os.environ.items() if k not in CREDENTIAL_KEYS})
         passed = False
         for line in process.stdout:
-            for value in secrets.values():
+            # XCTest keyboard activity can contain raw or escaped field values.
+            if "type " in line.lower() or "typeText" in line:
+                continue
+            for value in sorted(secrets.values(), key=len, reverse=True):
                 line = line.replace(value, "***")
-            if "Executed 1 test, with 0 failures" in line or ("testBothRoles" in line and "passed" in line):
+            if "testBothRoles" in line and "passed" in line:
                 passed = True
             print(line, end="", flush=True)
         if process.wait() or not passed:

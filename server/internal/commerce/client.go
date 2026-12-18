@@ -95,7 +95,7 @@ func clientMap[T any](m *map[string]T) map[string]T {
 }
 
 func (st *state) staffClient(actor User, id string) (Customer, error) {
-	if !actor.Role.IsStaff() {
+	if !actor.Role.IsSeller() {
 		return Customer{}, Forbidden
 	}
 	c, ok := st.Customers[id]
@@ -121,7 +121,7 @@ func (st *state) resolveClientSales(code string) (SalesInfo, error) {
 		code = uid
 	}
 	u, ok := st.activeUser(code)
-	if !ok || !u.Role.IsStaff() {
+	if !ok || !u.Role.IsSeller() {
 		return SalesInfo{}, NotFound
 	}
 	return SalesInfo{ID: u.ID, Name: u.Name}, nil

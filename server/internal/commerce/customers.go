@@ -29,7 +29,7 @@ func textWithin(v string, min, max int) bool {
 }
 
 func (s *Service) Salespeople(actor User) ([]User, error) {
-	if !actor.Role.IsStaff() {
+	if !actor.Role.IsSeller() {
 		return nil, Forbidden
 	}
 	if actor.Role == Sales {
@@ -39,7 +39,7 @@ func (s *Service) Salespeople(actor User) ([]User, error) {
 	defer s.mu.RUnlock()
 	result := make([]User, 0)
 	for _, u := range s.data.Users {
-		if _, ok := s.data.activeUser(u.ID); ok && u.Role.IsStaff() {
+		if _, ok := s.data.activeUser(u.ID); ok && u.Role.IsSeller() {
 			result = append(result, u)
 		}
 	}
@@ -65,7 +65,7 @@ func (c Customer) StaffView() Customer {
 }
 
 func (s *Service) Customers(actor User) ([]Customer, error) {
-	if !actor.Role.IsStaff() {
+	if !actor.Role.IsSeller() {
 		return nil, Forbidden
 	}
 	s.mu.RLock()
@@ -94,7 +94,7 @@ func (s *Service) Customer(actor User) (Customer, error) {
 }
 
 func (s *Service) Register(actor User, input Registration) (Customer, error) {
-	if !actor.Role.IsStaff() {
+	if !actor.Role.IsSeller() {
 		return Customer{}, Forbidden
 	}
 	if input.SalesID == "" {
@@ -126,7 +126,7 @@ func (s *Service) register(st *state, id string, input Registration) (Customer, 
 	input.LicenseRef = strings.TrimSpace(input.LicenseRef)
 	seller, _ := st.activeUser(input.SalesID)
 	code, ok := NormalizeCreditCode(input.CreditCode)
-	if !ok || !seller.Role.IsStaff() || !textWithin(input.Name, 1, maxName) ||
+	if !ok || !seller.Role.IsSeller() || !textWithin(input.Name, 1, maxName) ||
 		!textWithin(input.Contact, minContact, maxPerson) || !phoneFormat.MatchString(input.Phone) ||
 		!textWithin(input.Address, minAddress, maxAddress) || !textWithin(input.LicenseRef, 1, maxReference) ||
 		(input.Type != Company && input.Type != SoleTrader) ||
@@ -149,7 +149,7 @@ func (s *Service) Transfer(actor User, id string, change Transfer) (Customer, er
 	}
 	return commit(s, func(st *state) (Customer, error) {
 		seller, _ := st.activeUser(change.SalesID)
-		if !seller.Role.IsStaff() || change.Version < initialVersion {
+		if !seller.Role.IsSeller() || change.Version < initialVersion {
 			return Customer{}, InvalidInput
 		}
 		c, ok := st.Customers[id]

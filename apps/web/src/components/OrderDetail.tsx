@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Printer, Truck } from 'lucide-react'
-import { money, type Order } from '@client'
+import { money, type Order, type Parcel, type PayState } from '@client'
 import { zh } from '@staff/zh'
 import { shortTime } from '@staff/workspace'
 import { View, type ViewProps } from '../views'
@@ -51,18 +51,10 @@ export function OrderDetail({ vm }: ViewProps<typeof View.OrderDetail>) {
   return (
     <>
       <OrderReceipt order={order}/>
-      <PaymentAndParcel key={order.id} order={order}/>
-      {vm.canShip && (
-        <form onSubmit={e => { e.preventDefault(); void vm.ship() }}>
-          <label>{zh.carrier}
-            <input autoComplete="off" value={vm.carrier} onChange={e => vm.updateCarrier(e.target.value)} required />
-          </label>
-          <label>{zh.trackingNo}
-            <input autoComplete="off" value={vm.trackingNo} onChange={e => vm.updateTracking(e.target.value)} required />
-          </label>
-          <button className="primary" disabled={vm.busy || vm.offline || task.busy}><Truck />{zh.shipment}</button>
-        </form>
-      )}
+      {vm.payment ? <OrderUpdates order={order} payment={vm.payment}/> :
+        <PaymentAndParcel key={order.id} order={order}/>}
+      {vm.payment && !vm.canShip && <p role="alert">{zh.paymentHold}</p>}
+      <ShipmentForm vm={{...vm, busy:vm.busy || task.busy}}/>
       <button disabled={task.disabled || vm.busy} onClick={()=>void task.run(()=>api.printCopy(order.id),setReceipt)}>
         <Printer/>{zh.printOrder}
       </button>
@@ -71,22 +63,43 @@ export function OrderDetail({ vm }: ViewProps<typeof View.OrderDetail>) {
   )
 }
 
+export function ShipmentForm({vm}: ViewProps<typeof View.ShipmentForm>) {
+  if (!vm.canShip) return null
+  return (
+    <form onSubmit={e => { e.preventDefault(); void vm.ship() }}>
+      <label>{zh.carrier}
+        <input autoComplete="off" required value={vm.carrier} onChange={e => vm.updateCarrier(e.target.value)} />
+      </label>
+      <label>{zh.trackingNo}
+        <input autoComplete="off" required value={vm.trackingNo} onChange={e => vm.updateTracking(e.target.value)} />
+      </label>
+      <button className="primary" disabled={vm.busy || vm.offline}><Truck />{zh.shipment}</button>
+    </form>
+  )
+}
+
+export function OrderUpdates({order,payment,parcel}: {order:Order;payment?:PayState;parcel?:Parcel}) {
+  return <>
+    {payment && <section className="receipt">
+      <div className="row"><span>{zh.paidAmount}</span><b>{money(payment.paidFen)}</b></div>
+      {payment.verifying && <p>{zh.channelVerifying}</p>}
+      {payment.paidAt && <p>{zh.paidAt} {shortTime(payment.paidAt)}</p>}
+    </section>}
+    {order.trackingNo && <section>
+      <h3>{zh.shipmentInfo}</h3>
+      <p>{order.carrier}{zh.separator}<span>{order.trackingNo}</span></p>
+      {parcel?.history.map((row,i)=><p key={i}>{shortTime(row.at)} {row.text}</p>)}
+    </section>}
+  </>
+}
+
 export function PaymentAndParcel({order}: {order: Order}) {
   const {api}=useOperations()
   const payment=useQuery(()=>api.staffPayment(order.id),order.status)
   const parcel=useQuery(async()=>order.trackingNo ? api.staffParcel(order.id) : undefined,order.trackingNo)
   return <>
     <QueryNotice {...payment}/>
-    {payment.data && <section className="receipt">
-      <div className="row"><span>{zh.paidAmount}</span><b>{money(payment.data.paidFen)}</b></div>
-      {payment.data.verifying && <p>{zh.channelVerifying}</p>}
-      {payment.data.paidAt && <p>{zh.paidAt} {shortTime(payment.data.paidAt)}</p>}
-    </section>}
-    {order.trackingNo && <section>
-      <h3>{zh.shipmentInfo}</h3>
-      <p>{order.carrier}{zh.separator}{order.trackingNo}</p>
-      <QueryNotice {...parcel}/>
-      {parcel.data?.history.map((row,i)=><p key={i}>{shortTime(row.at)} {row.text}</p>)}
-    </section>}
+    {order.trackingNo && <QueryNotice {...parcel}/>}
+    <OrderUpdates order={order} payment={payment.data} parcel={parcel.data}/>
   </>
 }

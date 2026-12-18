@@ -128,6 +128,10 @@ func (s *Service) Employees(actor User) ([]User, error) {
 	return list, nil
 }
 func (st *state) workerID(mobile string) string {
+	// A bootstrap-only identity has no mobile and cannot use the OTP flow.
+	if mobile == "" {
+		return ""
+	}
 	for id, w := range st.Team.Workers {
 		if w.Mobile == mobile {
 			return id
@@ -203,7 +207,7 @@ func (s *Service) ChangeStaff(actor User, id string, in StaffChange) (Ack, error
 	})
 }
 func (s *Service) Preference(actor User, push bool) (Ack, error) {
-	if !actor.Role.IsStaff() {
+	if !actor.Role.IsSeller() {
 		return Ack{}, Forbidden
 	}
 	return commit(s, func(st *state) (Ack, error) {
@@ -217,7 +221,7 @@ func (s *Service) Preference(actor User, push bool) (Ack, error) {
 	})
 }
 func (s *Service) MarkRead(actor User, id string) (Ack, error) {
-	if !actor.Role.IsStaff() {
+	if !actor.Role.IsSeller() {
 		return Ack{}, Forbidden
 	}
 	return commit(s, func(st *state) (Ack, error) {
@@ -239,14 +243,14 @@ func (st *state) removeDevices(id, session string) {
 	}
 }
 func (s *Service) UnlinkSession(actor User, session string) error {
-	if !actor.Role.IsStaff() {
+	if !actor.Role.IsSeller() {
 		return nil
 	}
 	_, err := commit(s, func(st *state) (bool, error) { st.removeDevices(actor.ID, proofDigest(session)); return true, nil })
 	return err
 }
 func (s *Service) Device(actor User, session, id, platform, token string, remove bool) (Ack, error) {
-	if !actor.Role.IsStaff() {
+	if !actor.Role.IsSeller() {
 		return Ack{}, Forbidden
 	}
 	if !textWithin(id, 1, maxReference) || (!remove && (!textWithin(strings.TrimSpace(token), 1, 4096) || (platform != "IOS" && platform != "ANDROID" && platform != "HARMONY"))) {
@@ -316,7 +320,7 @@ func (s *Service) Challenge(actor User, mobile, purpose string) (Ack, error) {
 	target := st.workerID(mobile)
 	switch purpose {
 	case StepUp:
-		if !actor.Role.IsStaff() || target != actor.ID {
+		if !actor.Role.IsSeller() || target != actor.ID {
 			return Ack{}, Forbidden
 		}
 	case Bind:

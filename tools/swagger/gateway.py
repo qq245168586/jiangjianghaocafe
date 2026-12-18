@@ -28,7 +28,7 @@ ALLOWED_HEADERS = {
     "wechatpay-signature-type",
 }
 FORWARD = {"content-type", "content-disposition", "x-stock-version"}
-ROLE_LOGIN = {"buyer": "mini", "guest": "mini", "admin": "staff", "sales": "staff"}
+ROLE_LOGIN = {"buyer": "mini", "guest": "mini", "admin": "staff", "sales": "staff", "orders": "staff"}
 
 
 def schema():

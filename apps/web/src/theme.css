@@ -297,3 +297,57 @@ nav { margin-bottom:24px }
   .shell,.drawer:has(.printable),dialog:has(.printable) { position:static; display:block; overflow:visible; width:100%; height:auto; min-height:0; max-height:none; padding:0 }
   .printable .item { break-inside:avoid }
 }
+.dispatch { min-height:100dvh }
+.dispatch-inner { max-width:1280px; margin:auto; padding-inline:var(--margin) }
+.dispatch header { background:linear-gradient(90deg,var(--espresso) 28%, transparent 51%, var(--espresso) 73%),var(--espresso) url('./assets/ridge.svg') center 62% / max(58%,640px) auto no-repeat; color:var(--paper); padding:0; height:auto }
+.dispatch header .dispatch-inner { min-height:84px; padding-block:14px }
+.dispatch .brand { font-size:20px }
+.dispatch .profile { padding:0; border:0; margin:0; gap:12px }
+.dispatch .profile button { margin-left:8px; background:#ffffff14 }
+.dispatch .profile button:hover { background:#ffffff28 }
+.dispatch .profile small { display:block; margin-top:0 }
+.dispatch .avatar { background:var(--ginger); color:var(--espresso) }
+.dispatch main { padding-block:36px }
+.dispatch .segments button { padding:8px 14px; font-size:14px }
+.dispatch .segments button[aria-pressed=true] { background:var(--espresso); color:white }
+.dispatch td { padding-block:22px }
+.dispatch td:nth-child(2),.dispatch td:nth-child(3) { white-space:normal; max-width:275px; overflow-wrap:anywhere }
+.dispatch td:nth-child(3) div + div { margin-top:7px }
+.dispatch td:last-child,.dispatch th:last-child { text-align:right }
+.dispatch td:last-child button { padding:8px 13px; font-size:13px; min-width:104px }
+.dispatch td time { display:block; font-size:12px; color:var(--muted); margin-top:5px }
+.dispatch td:nth-child(3) small { color:var(--muted); margin-left:10px; white-space:nowrap; display:inline-block; font-size:12px }
+.dispatch td .link { font-size:15px; max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:left }
+.dispatch .num small { display:block; margin-top:4px; font-weight:500 }
+.dispatch .empty .link svg { width:14px; height:14px }
+@media(max-width:1020px) {
+  .dispatch .search { width:100% }
+}
+@media(max-width:850px) {
+  .dispatch .table-wrap { padding-bottom:0 }
+  .dispatch table,.dispatch tbody { display:block }
+  .dispatch thead { display:none }
+  .dispatch tbody tr { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; padding:20px; gap:10px; border-top:1px solid var(--line) }
+  .dispatch td { display:block; padding:0; max-width:none; white-space:normal; overflow-wrap:anywhere }
+  .dispatch td:first-child { grid-column:1; grid-row:1 }
+  .dispatch td:nth-child(2) { grid-column:1; max-width:none; font-weight:600 }
+  .dispatch td:nth-child(3) { grid-column:1; max-width:none; font-size:13px }
+  .dispatch td:nth-child(4) { grid-column:2; grid-row:2; justify-self:end }
+  .dispatch td:nth-child(5) { grid-column:2; grid-row:1; justify-self:end }
+  .dispatch td:last-child { grid-column:2; grid-row:3 }
+  .dispatch td:first-child time,.dispatch td small { display:block; margin:4px 0 0 }
+}
+@media(max-width:680px) {
+  .dispatch .dispatch-inner { padding-inline:14px }
+  .dispatch header .dispatch-inner { min-height:68px; background:var(--espresso) }
+  .dispatch .profile { gap:4px }
+  .dispatch .brand { font-size:16px }
+  .dispatch header .brand span { display:inline }
+  .dispatch .heading { margin-bottom:16px }
+  .dispatch h1 { font-size:22px }
+  .dispatch main { padding-block:20px }
+  .dispatch .segments { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100% }
+  .dispatch .segments button { padding:8px 4px; font-size:13px }
+  .dispatch tbody tr { padding:16px }
+  .dispatch td:last-child button { padding:7px 10px; min-width:92px }
+}

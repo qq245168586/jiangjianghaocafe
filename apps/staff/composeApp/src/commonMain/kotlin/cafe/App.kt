@@ -27,12 +27,17 @@ import kotlinx.coroutines.delay
 
 private const val PollMs = 15_000L
 private const val RecentOrders = 3
-private object A11y {
+internal object A11y {
     const val Account = "staff-account"
     const val Password = "staff-password"
     const val Submit = "staff-submit"
     const val Logout = "staff-logout"
     const val Hero = "overview-sales"
+    const val Dispatch = "dispatch-desk"
+    const val DispatchAll = "dispatch-all"
+    const val DispatchRow = "dispatch-order"
+    const val DispatchBack = "dispatch-back"
+    const val DispatchLoaded = "dispatch-loaded"
     fun tab(section: Section) = "nav-" + section.name
 }
 
@@ -55,7 +60,9 @@ private object A11y {
         Surface(Modifier.fillMaxSize(), color = Style.canvas) {
             Box(Modifier.safeDrawingPadding().imePadding(), contentAlignment = Alignment.TopCenter) {
                 val user = state.user
-                if (user == null) SignIn(state, configured) else key(user.id) { Dashboard(state, user) }
+                if (user == null) SignIn(state, configured) else key(user.id, user.role) {
+                    if (user.ordersOnly) DispatchBoard(state, user) else Dashboard(state, user)
+                }
             }
         }
     }

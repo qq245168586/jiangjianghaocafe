@@ -4,7 +4,8 @@ import androidx.compose.ui.test.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import io.ktor.client.utils.HttpResponseReceived
-import io.ktor.http.HttpMethod
+import io.ktor.http.*
+import java.util.concurrent.ConcurrentLinkedQueue
 import org.junit.Assume.assumeTrue
 import kotlin.test.*
 
@@ -134,6 +135,54 @@ class LocalServiceTest {
                 assertTrue(seller.load().catalog.any { it.id == bean.id })
                 admin.signOut()
                 seller.signOut()
+            } finally {
+                transport.close()
+            }
+        }
+    }
+
+    @Test fun liveDispatchUsesOnlyOrderRequestsAndCanShipAcrossOwners() {
+        val origin = System.getenv("CAFE_TEST_API") ?: ""
+        assumeTrue(origin.matches(Regex("""http://127\.0\.0\.1:\d+""")))
+        runBlocking {
+            val transport = newTransport()
+            val calls = ConcurrentLinkedQueue<String>()
+            val revoked = CompletableDeferred<Int>()
+            transport.monitor.subscribe(HttpResponseReceived) { response ->
+                val request = response.call.request
+                calls.add(request.method.value + " " + request.url.encodedPath)
+                if (request.method == HttpMethod.Delete) revoked.complete(response.status.value)
+            }
+            try {
+                val dispatch = StaffApi(origin, transport)
+                val actor = dispatch.login("orders", checkNotNull(System.getenv("CAFE_ORDER_PASSWORD")))
+                assertEquals(Role.ORDER_MANAGER, actor.role)
+                assertEquals(actor, dispatch.profile())
+                val list = dispatch.load()
+                assertEquals(Workspace(orders = list.orders), list)
+                assertTrue(list.orders.map { it.salesId }.distinct().size > 1)
+                val forbidden = Sandbox()
+                assertFailsWith<ApiException> { dispatch.register(forbidden.draft) }
+                assertFailsWith<ApiException> { dispatch.transfer(forbidden.buyer, forbidden.owner) }
+                assertFailsWith<ApiException> { dispatch.ledger("sku") }
+                assertFailsWith<ApiException> { dispatch.adjustStock("sku", InventoryChange(1, "In", 1), "denied") }
+                assertFailsWith<ApiException> { dispatch.publish("bean", Publish(false, 1)) }
+                assertFailsWith<ApiException> { dispatch.markRead("message") }
+                val row = list.orders.first { it.status == OrderStatus.TO_SHIP && it.salesId == "admin" }
+                assertEquals(row, dispatch.detail(row.id))
+                assertEquals(row.totalFen, dispatch.payment(row.id).paidFen)
+                assertEquals(OrderStatus.SHIPPED, dispatch.ship(row.id, "Dispatch", "TEST087").status)
+                assertEquals("TEST087", dispatch.parcel(row.id).trackingNo)
+                assertEquals(OrderStatus.SHIPPED, dispatch.load().orders.single { it.id == row.id }.status)
+                dispatch.signOut()
+                assertEquals(200, withTimeout(5_000) { revoked.await() })
+                val staff = "/api/v1/staff"
+                val order = "$staff/orders/${row.id}"
+                assertEquals(listOf(
+                    "POST $staff/sessions", "GET $staff/profile", "GET $staff/orders",
+                    "GET $order", "GET $order/payment", "POST $order/shipment", "GET $order/parcel",
+                    "GET $staff/orders", "DELETE /api/v1/common/sessions/current",
+                ), calls.toList())
             } finally {
                 transport.close()
             }

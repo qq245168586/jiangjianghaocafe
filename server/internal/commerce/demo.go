@@ -10,10 +10,11 @@ import (
 )
 
 const (
-	AdminID = "admin"
-	SalesID = "sales"
-	BuyerID = "buyer"
-	GuestID = "guest"
+	AdminID        = "admin"
+	SalesID        = "sales"
+	OrderManagerID = "orders"
+	BuyerID        = "buyer"
+	GuestID        = "guest"
 )
 
 //go:embed demo.json

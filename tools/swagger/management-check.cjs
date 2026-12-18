@@ -12,9 +12,45 @@ const host=process.env.CAFE_TEST_HOST || 'cafe'
 function credentials(){
   assert(/^[\w][\w.-]*$/.test(host))
   const out=execFileSync('ssh',['-o','BatchMode=yes','-o','StrictHostKeyChecking=yes',host,
-    "grep -E '^CAFE_(ADMIN|SALES)_PASSWORD=' /etc/jiangjianghao-test.env"],{encoding:'utf8'})
+    "grep -E '^CAFE_(ADMIN|SALES|ORDER)_PASSWORD=' /etc/jiangjianghao-test.env"],{encoding:'utf8'})
   const settings=Object.fromEntries(out.trim().split('\n').map(line=>line.split('=')))
-  return {admin:settings.CAFE_ADMIN_PASSWORD,sales:settings.CAFE_SALES_PASSWORD}
+  return {admin:settings.CAFE_ADMIN_PASSWORD,sales:settings.CAFE_SALES_PASSWORD,orders:settings.CAFE_ORDER_PASSWORD}
+}
+
+async function inspectDispatch(page,rows,save){
+  const queue=page.locator('.dispatch')
+  const segment=status=>queue.locator('.segments button[data-status="'+status+'"]')
+  const dialog=page.locator('dialog .drawer')
+  await queue.getByRole('heading',{name:copy.dispatch,exact:true}).waitFor()
+  assert.equal(await segment('TO_SHIP').getAttribute('aria-pressed'),'true')
+  assert.equal(await page.locator('nav,aside,.metrics,.team-members,.reports,.message').count(),0)
+  const pending=rows.filter(row=>row.status==='TO_SHIP')
+  assert.equal(await queue.locator('tbody tr').count(),pending.length)
+  await save('queue')
+  if(pending.length){
+    const {id,totalFen}=pending[0]
+    const loaded=page.waitForResponse(r=>r.url()===base+'/api/v1/staff/orders/'+id+'/payment')
+    await queue.getByText(id,{exact:true}).click()
+    const payment=await (await loaded).json()
+    assert.equal(payment.paidFen,totalFen)
+    assert.ok(payment.paidAt && !payment.verifying)
+    await dialog.getByLabel(copy.trackingNo).waitFor()
+    await dialog.getByText(copy.paidAmount,{exact:true}).waitFor()
+    assert.equal(await dialog.getByText(copy.printOrder,{exact:true}).count(),0)
+    await save('paid')
+    await dialog.getByRole('button',{name:copy.close,exact:true}).click()
+  }
+  await segment('').click()
+  assert.equal(await queue.locator('tbody tr').count(),rows.length)
+  await save('all')
+  const shipped=rows.find(row=>row.trackingNo && row.status==='SHIPPED')
+  if(shipped){
+    await queue.getByText(shipped.id,{exact:true}).click()
+    await dialog.getByText(shipped.trackingNo).first().waitFor()
+    assert.equal(await dialog.locator('input,form').count(),0)
+    await save('shipped')
+    await dialog.getByRole('button',{name:copy.close,exact:true}).click()
+  }
 }
 
 async function verify(){
@@ -26,12 +62,23 @@ async function verify(){
   fs.mkdirSync(target,{recursive:true,mode:0o700})
   const browser=await chromium.launch({channel:'chrome'})
   const totals={}
+  let allIDs
   try{
-    for(const role of ['admin','sales']){
+    for(const role of ['admin','sales','orders']){
       const owner=role==='admin'
       const page=await browser.newPage({viewport:{width:1480,height:986},deviceScaleFactor:1})
       page.setDefaultTimeout(12500)
       const faults=[]
+      // A live check must never submit an invite, mark a message or ship an order.
+      await page.route('**/api/v1/**',async route=>{
+        const req=route.request()
+        const path=new URL(req.url()).pathname
+        const auth=req.method()==='POST' && path==='/api/v1/staff/sessions'
+        const logout=req.method()==='DELETE' && path==='/api/v1/common/sessions/current'
+        const read=req.method()==='GET' && (role!=='orders' || /^\/api\/v1\/staff\/orders(?:\/[^/]+(?:\/(?:payment|parcel))?)?$/.test(path))
+        if(!auth && !logout && !read){faults.push('unexpected API');return route.abort()}
+        return route.continue()
+      })
       page.on('pageerror',()=>faults.push('client error'))
       page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(base+'/'))faults.push('external request')})
       page.on('response',r=>{if(r.status()>=400)faults.push(r.status())})
@@ -47,31 +94,49 @@ async function verify(){
       await page.locator('form button.primary').click()
       const rows=await (await orders).json()
       assert(Array.isArray(rows) && rows.length)
-      if(!owner)assert(rows.every(r=>r.salesId===role))
       totals[role]=rows.length
-      await page.locator('.metrics strong').first().waitFor()
-      assert.equal(await page.locator('nav button').count(),owner?8:6)
-      assert.equal(await tab(copy.staffTeam).count(),owner?1:0)
-      await page.locator('.chart-dot').first().waitFor()
-      await save('overview')
-      await tab(copy.orders).click()
-      await page.getByText(rows[0].id,{exact:true}).first().waitFor()
-      await tab(copy.customers).click()
-      await page.locator('tbody tr').first().waitFor()
-      await tab(copy.catalog).click()
-      await page.locator('.bean-card').first().waitFor()
-      assert.equal(await page.getByText(copy.newBean,{exact:true}).count(),owner?1:0)
-      await save('catalog')
-      await tab(copy.reports).click()
-      await page.locator('.reports tbody tr').first().waitFor()
-      if(!owner)assert.equal(await page.locator('.reports tbody tr').count(),1)
-      await save('reports')
-      if(owner){
-        await tab(copy.staffTeam).click()
-        await page.locator('.team-members tbody tr').first().waitFor()
+      const ids=rows.map(r=>r.id).sort()
+      if(owner)allIDs=ids
+      if(role==='sales')assert(rows.every(r=>r.salesId===role))
+      if(role==='orders'){
+        assert.deepEqual(ids,allIDs)
+        await inspectDispatch(page,rows,save)
+      }else{
+        await page.locator('.metrics strong').first().waitFor()
+        assert.equal(await page.locator('nav button').count(),owner?8:6)
+        assert.equal(await tab(copy.staffTeam).count(),owner?1:0)
+        await page.locator('.chart-dot').first().waitFor()
+        await save('overview')
+        await tab(copy.orders).click()
+        await page.getByText(rows[0].id,{exact:true}).first().waitFor()
+        await save('orders')
+        await tab(copy.customers).click()
+        await page.locator('tbody tr').first().waitFor()
+        await save('customers')
+        await tab(copy.catalog).click()
+        await page.locator('.bean-card').first().waitFor()
+        assert.equal(await page.getByText(copy.newBean,{exact:true}).count(),owner?1:0)
+        await save('catalog')
+        await tab(copy.reports).click()
+        await page.locator('.reports tbody tr').first().waitFor()
+        if(!owner)assert.equal(await page.locator('.reports tbody tr').count(),1)
+        await save('reports')
+        if(owner){
+          await tab(copy.staffTeam).click()
+          await page.locator('.team-members tbody tr').first().waitFor()
+          await page.locator('.team-members').getByText(copy.role.ORDER_MANAGER).first().waitFor()
+          await save('team')
+          await page.getByRole('button',{name:copy.inviteEmployee,exact:true}).click()
+          const sheet=page.locator('dialog .drawer')
+          await sheet.getByLabel(copy.employeeRole).selectOption('ORDER_MANAGER')
+          await sheet.getByText(copy.dispatchInvitationHint).waitFor()
+          await save('invite')
+          await sheet.getByRole('button',{name:copy.close,exact:true}).click()
+        }
+        await tab(copy.messages).click()
+        await page.locator('.message').first().waitFor()
+        await save('messages')
       }
-      await tab(copy.messages).click()
-      await page.locator('.message').first().waitFor()
       await page.locator('.profile button').click()
       await page.locator('.login form').waitFor()
       assert.deepEqual(faults,[])

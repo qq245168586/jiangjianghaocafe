@@ -38,7 +38,7 @@ func (a *api) registerCatalog() {
 	a.route(post+quotesRoute, buyerOnly, withBody(func(actor commerce.User, _ *http.Request, in commerce.VerifyQuote) (any, error) {
 		return a.service.Quote(actor, in)
 	}))
-	a.route(get+catalogCollection, staffOnly, func(actor commerce.User, _ *http.Request) (any, error) {
+	a.route(get+catalogCollection, sellerOnly, func(actor commerce.User, _ *http.Request) (any, error) {
 		return a.service.Catalog(actor)
 	})
 	a.route(post+catalogCollection, adminOnly, withBody(func(actor commerce.User, _ *http.Request, in commerce.Bean) (any, error) {
@@ -66,11 +66,11 @@ func (a *api) registerCatalog() {
 	a.route(put+settingsRoute, adminOnly, withBody(func(actor commerce.User, _ *http.Request, in commerce.Settings) (any, error) {
 		return a.service.SaveSettings(actor, in)
 	}))
-	a.route(get+salesReport, staffOnly, a.salesReport)
-	a.route(post+exportCollection, staffOnly, withBody(func(actor commerce.User, _ *http.Request, in commerce.ExportRequest) (any, error) {
+	a.route(get+salesReport, sellerOnly, a.salesReport)
+	a.route(post+exportCollection, sellerOnly, withBody(func(actor commerce.User, _ *http.Request, in commerce.ExportRequest) (any, error) {
 		return a.service.Export(actor, in)
 	}))
-	a.route(get+exportCollection+"/{id}", staffOnly, func(actor commerce.User, r *http.Request) (any, error) {
+	a.route(get+exportCollection+"/{id}", sellerOnly, func(actor commerce.User, r *http.Request) (any, error) {
 		token, expiry, err := a.service.ExportLink(actor, r.PathValue(resourceID))
 		if err != nil {
 			return nil, err

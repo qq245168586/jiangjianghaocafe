@@ -56,7 +56,7 @@ func exportSignature(text string) string {
 func (job exportJob) expires() time.Time { return job.CreatedAt.Add(exportLifetime) }
 func (job exportJob) accessible(st *state, actorID string, at time.Time) bool {
 	u, ok := st.activeUser(actorID)
-	return ok && job.Owner == actorID && u.Role == job.OwnerRole && u.Role.IsStaff() &&
+	return ok && job.Owner == actorID && u.Role == job.OwnerRole && u.Role.IsSeller() &&
 		job.Epoch == st.epoch(actorID) && at.Before(job.expires())
 }
 
@@ -138,7 +138,7 @@ func (st *state) exportData(actor User, in ExportRequest) ([]byte, error) {
 	return b.Bytes(), nil
 }
 func (s *Service) Export(actor User, in ExportRequest) (Ack, error) {
-	if !actor.Role.IsStaff() {
+	if !actor.Role.IsSeller() {
 		return Ack{}, Forbidden
 	}
 	return commit(s, func(st *state) (Ack, error) {
@@ -170,7 +170,7 @@ func (s *Service) Export(actor User, in ExportRequest) (Ack, error) {
 	})
 }
 func (s *Service) ExportLink(actor User, id string) (string, time.Time, error) {
-	if !actor.Role.IsStaff() {
+	if !actor.Role.IsSeller() {
 		return "", time.Time{}, Forbidden
 	}
 	var expiresAt time.Time

@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ROLE = {
     "admin": "老板",
     "sales": "销售",
+    "orders": "订单管理员",
     "buyer": "企业采购人",
     "guest": "未绑定采购人",
     "open": "公开",

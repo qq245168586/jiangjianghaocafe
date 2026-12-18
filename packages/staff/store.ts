@@ -1,8 +1,8 @@
-import { Role, ApiError, ErrorCode, errorText, CustomerType } from '@client'
-import type { StaffClient, OrderStatus, CreateCustomer, Customer } from '@client'
+import { Role, ApiError, ErrorCode, errorText, CustomerType, OrderStatus } from '@client'
+import type { StaffClient, CreateCustomer, Customer } from '@client'
 import { POLL_INTERVAL_MS } from './config'
 import {
-  Tab, Tool, Panel, initialState, closedPanel, emptyFilters, fieldsFor, isAdmin, canShip,
+  Tab, Tool, Panel, initialState, closedPanel, emptyFilters, fieldsFor, isAdmin, isDispatcher, canShip,
   type State, type Inputs, type Snapshot,
 } from './model'
 import { zh } from './zh'
@@ -13,7 +13,12 @@ type Listener = () => void
 const latestFirst = (a: { createdAt: string }, b: { createdAt: string }) =>
   Date.parse(b.createdAt) - Date.parse(a.createdAt)
 
-async function snapshot(client: StaffClient): Promise<Snapshot> {
+async function snapshot(client: StaffClient, role: Role): Promise<Snapshot> {
+  if (role === Role.OrderManager) {
+    const orders = await client.staffOrders()
+    return { orders: orders.sort(latestFirst), customers: [], messages: [], sales: [] }
+  }
+  if (role !== Role.Admin && role !== Role.Sales) throw new ApiError(ErrorCode.Forbidden)
   const [orders, customers, messages, sales] = await Promise.all([
     client.staffOrders(), client.customers(), client.messages(), client.sales(),
   ])
@@ -50,13 +55,13 @@ export function createWorkspaceStore(client: StaffClient, apiAvailable: boolean)
   function clear() { patch(emptyFilters) }
 
   function navigate(tab: Tab, status?: OrderStatus, linked?: Customer) {
-    if (state.busy) return
+    if (state.busy || isDispatcher(state)) return
     patch({ ...closedPanel(state.user?.id), query: '', tab, status, tool: undefined,
       linked: linked && { id: linked.id, name: linked.name },
       filter: linked || tab === Tab.Messages ? '' : state.filter })
   }
   function openTool(tool: Tool) {
-    if (!state.user || state.busy) return
+    if (!state.user || state.busy || isDispatcher(state)) return
     if ((tool === Tool.Team || tool === Tool.Settings) && !isAdmin(state)) return
     patch({ ...closedPanel(state.user.id), ...emptyFilters, tool, notice: '' })
   }
@@ -96,16 +101,20 @@ export function createWorkspaceStore(client: StaffClient, apiAvailable: boolean)
     finally { if (active()) patch({ busy: false }) }
   }
   async function reload(active: () => boolean) {
-    const next = await snapshot(client)
+    if (!state.user) return
+    const next = await snapshot(client, state.user.role)
     if (!active()) return
     const order = next.orders.find(item => item.id === state.order?.id)
     const customer = next.customers.find(item => item.id === state.customer?.id)
     const linked = next.customers.find(item => item.id === state.linked?.id)
     const changed = state.customer && customer && (customer.version !== state.customer.version ||
       customer.salesId !== state.customer.salesId)
+    const orderChanged = (isDispatcher(state) || isAdmin(state)) && state.order && order &&
+      (state.order.status !== order.status || state.order.trackingNo !== order.trackingNo)
     const lost = (state.order && !order) || (state.customer && !customer)
     patch({ ...next, offline: false, linked: linked && { id: linked.id, name: linked.name },
-      ...(lost || changed ? closedPanel(state.user?.id) : { order, customer }),
+      ...(lost || changed || orderChanged ? closedPanel(state.user.id) : { order, customer }),
+      ...(orderChanged ? { error: zh.orderChanged } : {}),
       ...(changed ? { error: errorText(new ApiError(ErrorCode.CustomerChanged)) } : {}),
     })
   }
@@ -154,9 +163,9 @@ export function createWorkspaceStore(client: StaffClient, apiAvailable: boolean)
         return
       }
       try {
-        if (user.role !== Role.Admin && user.role !== Role.Sales) throw new ApiError(ErrorCode.Forbidden)
-        const rows = await snapshot(client)
-        if (active()) patch({ ...rows, user, offline: false })
+        const rows = await snapshot(client, user.role)
+        const landing = user.role === Role.OrderManager ? { tab: Tab.Orders, status: OrderStatus.ToShip } : {}
+        if (active()) patch({ ...rows, ...landing, user, offline: false })
       } catch (error) {
         if (active()) client.setToken('')
         throw error
@@ -168,11 +177,17 @@ export function createWorkspaceStore(client: StaffClient, apiAvailable: boolean)
     return run(async active => {
       const order = await client.staffOrder(id)
       if (order.id !== id) throw new ApiError(ErrorCode.InvalidInput)
-      if (active()) patch({ ...closedPanel(state.user?.id), order, panel: Panel.Order })
+      if (!active()) return
+      const verifySettlement = isDispatcher(state) || (isAdmin(state) && order.status === OrderStatus.ToShip)
+      const [payment, parcel] = verifySettlement ? await Promise.all([
+        client.staffPayment(id), order.trackingNo ? client.staffParcel(id) : undefined,
+      ]) : []
+      if (payment && payment.orderId !== id) throw new ApiError(ErrorCode.InvalidInput)
+      if (active()) patch({ ...closedPanel(state.user?.id), order, payment, parcel, panel: Panel.Order })
     })
   }
   async function openMessage(orderId: string) {
-    if (state.busy || !state.user) return
+    if (state.busy || !state.user || isDispatcher(state)) return
     const entry = state.messages.find(row => row.orderId === orderId)
     if (!entry) return
     const opened = openOrder(orderId)
@@ -189,7 +204,7 @@ export function createWorkspaceStore(client: StaffClient, apiAvailable: boolean)
     }
   }
   function openCustomer(customer?: Customer) {
-    if (state.busy || !state.user) return
+    if (state.busy || !state.user || isDispatcher(state)) return
     if (customer) {
       customer = state.customers.find(item => item.id === customer?.id)
       if (!customer) return
@@ -201,7 +216,15 @@ export function createWorkspaceStore(client: StaffClient, apiAvailable: boolean)
   function save(write: () => Promise<unknown>, notice: string, resetFilters = false) {
     if (state.offline) return
     return run(async active => {
-      await write()
+      try {
+        await write()
+      } catch (error) {
+        if (active() && state.panel === Panel.Order &&
+          !(error instanceof ApiError && error.code === ErrorCode.Unauthorized)) {
+          await sync(active)
+        }
+        throw error
+      }
       if (!active()) return
       patch({ ...closedPanel(state.user?.id), ...(resetFilters ? emptyFilters : {}), notice })
       clearTimeout(flashTimer)

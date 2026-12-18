@@ -68,6 +68,9 @@ func newSessions(c Credentials) (*sessions, error) {
 			commerce.BuyerID: sha256.Sum256([]byte(c.BuyerCode)),
 		},
 	}
+	if pass := os.Getenv("CAFE_ORDER_PASSWORD"); strings.TrimSpace(pass) != "" {
+		out.credentials[commerce.OrderManagerID] = sha256.Sum256([]byte(pass))
+	}
 	return out, nil
 }
 

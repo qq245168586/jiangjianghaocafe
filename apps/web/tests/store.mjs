@@ -16,7 +16,7 @@ const compile = await build({
   `, resolveDir: process.cwd() },
 })
 const { createWorkspaceStore, Role, Panel, Tab, CustomerType, OrderStatus, ApiError, ErrorCode,
-  paidTimeline, periodDays, priceInFen, paidSummary, shortTime, select } = await import('data:text/javascript;base64,' + Buffer.from(compile.outputFiles[0].contents).toString('base64'))
+  paidTimeline, periodDays, priceInFen, paidSummary, shortTime, select, isPaidOrder } = await import('data:text/javascript;base64,' + Buffer.from(compile.outputFiles[0].contents).toString('base64'))
 
 const record = (id, purpose, scenario) => test(id + ' ' + purpose, scenario)
 const source = JSON.parse(readFileSync('../../server/internal/commerce/demo.json', 'utf8'))
@@ -38,6 +38,7 @@ function fixture(user = owner, available = true) {
     messages: async () => [],
     staffOrders: async () => [sale],
     staffOrder: async () => sale,
+    staffPayment: async id => ({ ...settled,orderId:id }),
     transfer: async (...args) => calls.push(['transfer', ...args]),
     ship: async (...args) => calls.push(['ship', ...args]),
     createCustomer: async draft => calls.push(['register', draft]),
@@ -333,4 +334,99 @@ record('WEB-S25','opening a message marks only that read, preserving its detail 
   assert.equal(t.state().order.id,sale.id)
   t.act.logout()
   assert.deepEqual(t.state().messages,[])
+})
+
+const dispatcher = {id:'orders',name:'Dispatch',role:'ORDER_MANAGER'}
+const unpaid = {...sale,id:'next',status:OrderStatus.Unpaid,salesId:owner.id}
+const sent = {...sale,id:'sent',status:OrderStatus.Shipped,carrier:'SF',trackingNo:'TEST-89'}
+const settled = { orderId:sale.id, status:sale.status, paidFen:sale.totalFen, paidAt:sale.createdAt, verifying:false }
+function dispatchFixture() {
+  const t=fixture(dispatcher)
+  t.client.staffOrders=async()=>[sale,unpaid,sent]
+  t.client.staffPayment=async id=>({...settled,orderId:id})
+  for (const name of ['sales','customers','messages','catalog','reports','markRead']) {
+    t.client[name]=async()=>{ t.calls.push([name]); throw Error(name) }
+  }
+  return t
+}
+record('WEB-S26','dispatch login, refresh and poll request only orders and expose no other destinations', async()=>{
+  const t=dispatchFixture()
+  await t.signIn()
+  assert.equal(t.state().user?.role,dispatcher.role)
+  assert.equal(Role.OrderManager,dispatcher.role)
+  await t.act.refresh()
+  await t.act.poll()
+  for (const tab of [Tab.Home,Tab.Customers,Tab.Messages]) t.act.navigate(tab)
+  for (const tool of ['catalog','reports','staffTeam','settings']) t.act.openTool(tool)
+  draft(t.act)
+  await t.act.create()
+  await t.act.openMessage(sale.id)
+  assert.equal(t.state().tool,undefined)
+  assert.equal(t.state().tab,Tab.Orders)
+  assert.equal(t.state().panel,undefined)
+  assert.equal(t.state().status,OrderStatus.ToShip)
+  assert.deepEqual(select(t.state()).metrics,[])
+  for (const status of Object.values(OrderStatus)) {
+    assert.equal(isPaidOrder(status),[OrderStatus.ToShip,OrderStatus.Shipped,OrderStatus.Completed].includes(status))
+  }
+  assert.deepEqual(select(t.state()).visibleOrders,[sale])
+  t.act.clear()
+  assert.equal(select(t.state()).visibleOrders.length,3)
+  t.act.setField('query','test-89')
+  assert.deepEqual(select(t.state()).visibleOrders,[sent])
+  assert.deepEqual(t.calls,[])
+  t.act.logout()
+  assert.deepEqual(t.state(),fixture().state())
+})
+record('WEB-S27','dispatch and owner both require an exact and verified payment',async()=>{
+  for(const user of [owner,dispatcher]) {
+   for(const [order,change] of [[unpaid,{}],[sale,{verifying:true}],[sale,{paidFen:0}],[sale,{paidAt:undefined}],
+    [sale,{paidAt:' '}],[sale,{paidFen:sale.totalFen-1}],[sale,{orderId:sent.id}],[sale,{status:OrderStatus.Shipped}]]) {
+    const t=user===owner?fixture(owner):dispatchFixture()
+    t.client.staffOrder=async()=>order
+    t.client.staffPayment=async()=>({...settled,...change})
+    await t.signIn()
+    await t.act.openOrder(order.id)
+    assert.equal(t.state().user?.role,user.role)
+    assert.equal(select(t.state()).canShip,false)
+    t.act.setField('carrier','SF')
+    t.act.setField('trackingNo','TEST-88')
+    await t.act.ship()
+    assert.deepEqual(t.calls,[])
+   }
+  }
+})
+record('WEB-S28','server rejection refreshes the shipment queue and removes stale write access', async()=>{
+  const t=dispatchFixture()
+  await t.signIn()
+  await t.act.openOrder(sale.id)
+  assert.ok(select(t.state()).canShip)
+  t.act.setField('carrier','SF')
+  t.act.setField('trackingNo','TEST-88')
+  t.client.ship=async()=>{throw new ApiError(ErrorCode.InvalidStatus)}
+  t.client.staffOrders=async()=>[{...sent,id:sale.id}]
+  await t.act.ship()
+  assert.ok(t.state().error)
+  assert.equal(t.state().orders[0].status,OrderStatus.Shipped)
+  assert.equal(select(t.state()).canShip,false)
+  assert.equal(select(t.state()).visibleOrders.length,0)
+  assert.deepEqual(t.calls,[])
+})
+record('WEB-S29','dispatch accepts only one submission and preserves the authoritative result under delayed polling',async()=>{
+  const t=dispatchFixture()
+  await t.signIn()
+  await t.act.openOrder(sale.id)
+  const slow=Promise.withResolvers()
+  t.client.staffOrders=()=>slow.promise
+  const old=t.act.poll()
+  t.client.staffOrders=async()=>[{...sent,id:sale.id}]
+  t.act.setField('carrier',' SF ')
+  t.act.setField('trackingNo',' TEST-88 ')
+  await Promise.all([t.act.ship(),t.act.ship()])
+  slow.resolve([sale])
+  await old
+  assert.deepEqual(t.calls,[['ship',sale.id,'SF','TEST-88']])
+  assert.equal(t.state().orders[0].status,OrderStatus.Shipped)
+  assert.equal(t.state().panel,undefined)
+  t.act.logout()
 })

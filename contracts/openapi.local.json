@@ -724,7 +724,7 @@
           "管理共用"
         ],
         "summary": "管理账号登录",
-        "description": "老板和销售使用同一表单，角色由账号决定。",
+        "description": "老板、销售和订单管理员共用登录页。服务端根据账号返回角色。",
         "x-stage": "local",
         "x-clients": [
           "Web",
@@ -1301,7 +1301,7 @@
           "管理共用"
         ],
         "summary": "管理订单列表",
-        "description": "只读。销售按下单时的归属过滤，老板可查看全员。",
+        "description": "老板与订单管理员可查全部订单，销售仅查下单时归属自己的订单。",
         "x-stage": "local",
         "x-clients": [
           "Web",
@@ -1309,7 +1309,7 @@
           "Android",
           "鸿蒙"
         ],
-        "x-access": "staff",
+        "x-access": "management",
         "x-pages": [
           "A01",
           "A03",
@@ -1418,7 +1418,7 @@
           "管理共用"
         ],
         "summary": "管理订单详情",
-        "description": "按订单销售鉴权，旧单不返回转出后的客户联系方式。",
+        "description": "老板与订单管理员可查全部订单，销售按订单归属查看。订单不返回转交后的客户联系方式。",
         "x-stage": "local",
         "x-clients": [
           "Web",
@@ -1426,7 +1426,7 @@
           "Android",
           "鸿蒙"
         ],
-        "x-access": "staff",
+        "x-access": "management",
         "x-pages": [
           "A04",
           "A20",
@@ -1540,7 +1540,7 @@
           "管理共用"
         ],
         "summary": "登记发货",
-        "description": "仅待发货订单可发出。相同运单重试返回原结果，变更单号需走更正。",
+        "description": "老板或订单管理员登记承运商和运单号。须全额到账、待发货且未被售后拦截。相同运单重试返回原结果，更正仅限老板。",
         "x-stage": "local",
         "x-clients": [
           "Web",
@@ -1548,7 +1548,7 @@
           "Android",
           "鸿蒙"
         ],
-        "x-access": "admin",
+        "x-access": "shipping",
         "x-pages": [
           "B13",
           "B14",
@@ -4939,7 +4939,7 @@
           "管理共用"
         ],
         "summary": "只读收款结果",
-        "description": "未核清不允许发货，没有人工入账操作。",
+        "description": "只读。服务端核实全额到账后方可发货，无人工确认收款。",
         "x-stage": "local",
         "x-clients": [
           "Web",
@@ -4947,7 +4947,7 @@
           "Android",
           "鸿蒙"
         ],
-        "x-access": "staff",
+        "x-access": "management",
         "x-pages": [
           "A20",
           "B12",
@@ -5052,7 +5052,7 @@
           "管理共用"
         ],
         "summary": "查看物流",
-        "description": "按订单归属校验。",
+        "description": "老板与订单管理员可查全部订单物流，销售限本人订单。",
         "x-stage": "local",
         "x-clients": [
           "Web",
@@ -5060,7 +5060,7 @@
           "Android",
           "鸿蒙"
         ],
-        "x-access": "staff",
+        "x-access": "management",
         "x-pages": [
           "B36",
           "W51"
@@ -7290,7 +7290,7 @@
           "管理共用"
         ],
         "summary": "邀请员工",
-        "description": "授予老板权限须二次验证。",
+        "description": "可邀请销售或订单管理员，授予老板权限须二次验证。",
         "x-stage": "local",
         "x-clients": [
           "Web",
@@ -7529,7 +7529,7 @@
           "Android",
           "鸿蒙"
         ],
-        "x-access": "staff",
+        "x-access": "management",
         "x-pages": [
           "A15",
           "A30",
@@ -8934,7 +8934,7 @@
           "Android",
           "鸿蒙"
         ],
-        "x-access": "signed",
+        "x-access": "documents",
         "x-pages": [
           "M13",
           "M21",
@@ -9058,7 +9058,7 @@
           "Android",
           "鸿蒙"
         ],
-        "x-access": "signed",
+        "x-access": "documents",
         "x-pages": [
           "M43",
           "A36",
@@ -9171,7 +9171,7 @@
           "Android",
           "鸿蒙"
         ],
-        "x-access": "signed",
+        "x-access": "documents",
         "x-pages": [
           "M21",
           "M41",
@@ -9477,7 +9477,8 @@
             "enum": [
               "ADMIN",
               "SALES",
-              "BUYER"
+              "BUYER",
+              "ORDER_MANAGER"
             ]
           }
         }
@@ -11152,7 +11153,8 @@
             "type": "string",
             "enum": [
               "ADMIN",
-              "SALES"
+              "SALES",
+              "ORDER_MANAGER"
             ]
           },
           "proof": {

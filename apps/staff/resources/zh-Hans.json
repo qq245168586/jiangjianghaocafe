@@ -124,7 +124,19 @@
     "reset": "清除筛选",
     "buyerCount": "成交客户",
     "buyerUnit": " 家次",
-    "ownNet": "我的近 30 天净销售额"
+    "ownNet": "我的近 30 天净销售额",
+    "dispatchDesk": "发货工作台",
+    "dispatchQuery": "搜索订单号、客户、豆款或运单号",
+    "dispatchDone": "待发货订单已处理完毕",
+    "dispatchNone": "没有符合条件的订单",
+    "dispatchPick": "待发订单",
+    "dispatchBags": "待配货袋数",
+    "dispatchSent": "在途订单",
+    "dispatchRole": "订单管理员",
+    "dispatchViewAll": "查看全部订单",
+    "dispatchVerify": "请刷新核对收款结果后再发货",
+    "dispatchRefresh": "发货结果待核实，请先刷新订单",
+    "dispatchRetry": "重新加载"
   },
   "RegistrationCopy": {
     "title": "新增客户",

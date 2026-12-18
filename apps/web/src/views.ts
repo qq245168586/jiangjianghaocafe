@@ -20,6 +20,8 @@ type Model = ReturnType<typeof bindActions>
 type Fields = readonly (keyof Model)[]
 const paidOverview = ['admin', 'filter', 'visibleOrders'] as const
 const customerTable = ['visibleCustomers', 'openCustomer'] as const
+const shipment = ['order', 'canShip', 'ship', Input.Carrier, Input.TrackingNo,
+  'updateCarrier', 'updateTracking', 'busy', 'offline'] as const
 
 export const View = {
   SessionForm: [Input.Account, Input.Password, 'error', 'busy', 'updateAccount', 'updatePassword', 'login'],
@@ -32,8 +34,11 @@ export const View = {
   DetailDrawer: ['panel', 'title', 'busy', 'close', 'error', 'offline'],
   CustomerDetail: ['customer', 'navigate', 'admin', 'transfer', Input.AssignedTo, 'updateOwner', 'sales', 'busy', 'offline'],
   CustomerForm: ['sales', 'admin', 'fields', 'draft', 'setDraft', 'create', 'busy', 'offline'],
-  OrderDetail: ['order', 'canShip', 'ship', Input.Carrier, Input.TrackingNo,
-    'updateCarrier', 'updateTracking', 'busy', 'offline'],
+  ShipmentForm: shipment,
+  OrderDetail: [...shipment, 'payment'],
+  Dispatch: ['notice', 'busy', 'offline', 'error', 'panel', 'refresh', 'visibleOrders', 'openOrder',
+    Input.Query, Input.Status, 'updateQuery', 'updateStatus', 'clear'],
+  DispatchDetail: [...shipment, 'payment', 'parcel'],
 } as const satisfies Record<string, Fields>
 
 export type ViewProps<T extends Fields> = { vm: Readonly<Pick<Model, T[number]>> }

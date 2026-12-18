@@ -12,7 +12,7 @@ Go 服务只监听回环地址。隔离测试环境已实现 [84 项 OpenAPI 操
 
 在本机的干净 Git 工作区运行 `npm run deploy:test`，构建当前 `HEAD`。发布包只含 Go 可执行文件、`REVISION`、systemd 服务配置和 `admin/` 静态资源。部署命令通过 SSH 流式执行。远端 Go 以 `CAFE_RUNTIME=staging` 启动，仅在 `127.0.0.1:8000` 提供管理网页、业务接口和[健康检查](http://127.0.0.1:8000/healthz)。该环境保留样例数据，不启用模拟验证码和支付回调，未接入真实收付款。
 
-运行 `npm run tunnel` 后访问[管理网页](http://127.0.0.1:8000/admin/)。另开本机交互终端执行 `npm run accounts`，通过 SSH 查看 `admin` 和 `sales` 的测试口令。iOS 模拟器 Debug 构建默认访问 `http://localhost:8000`，通过同一条隧道读写测试数据。客户端只用标准登录表单，模拟身份切换仅在本机 Swagger 中提供。保持隧道连接，在本机运行 `npm run test:management` 验收当前版本。
+运行 `npm run tunnel` 后访问[管理网页](http://127.0.0.1:8000/admin/)。另开本机交互终端执行 `npm run accounts`，通过 SSH 查看已配置的测试账号口令。iOS 模拟器 Debug 构建默认访问 `http://localhost:8000`，通过同一条隧道读写测试数据。客户端只用标准登录表单，模拟身份切换仅在本机 Swagger 中提供。保持隧道连接，在本机运行 `npm run test:management` 验收当前版本。
 
 ## 本机启动网页与小程序联调
 
@@ -33,6 +33,7 @@ export PATH="$PWD/../.tools/go/bin:$PATH"
 export GOCACHE="$PWD/.local/build"
 export CAFE_ADMIN_PASSWORD="$(openssl rand -hex 16)"
 export CAFE_SALES_PASSWORD="$(openssl rand -hex 16)"
+export CAFE_ORDER_PASSWORD="$(openssl rand -hex 16)"
 export CAFE_BUYER_CODE="$(openssl rand -hex 16)"
 go run ./cmd/cafe
 ```
@@ -43,6 +44,7 @@ go run ./cmd/cafe
 | --- | --- |
 | `CAFE_ADMIN_PASSWORD` | 管理账号 `admin` 的临时密码，陈屿可查看全团队和本人业务 |
 | `CAFE_SALES_PASSWORD` | 销售账号 `sales` 的临时密码，林晓只看本人客户和本人历史订单 |
+| `CAFE_ORDER_PASSWORD` | 可选，订单管理员 `orders` 的临时密码。周宁可查看全部订单并登记发货。未设置时该内置账号无法登录 |
 | `CAFE_BUYER_CODE` | 本地采购凭据，对应白昼咖啡的苏晴 |
 | `CAFE_GUEST_CODE` | 可选，与现有采购凭据不同。对应尚未绑定客户的程青，可测试自助登记或接受邀请 |
 | `CAFE_MOCK_OTP` | 可选，本进程的测试验证码。未设置时无法发起验证挑战，不发送真实短信 |
@@ -52,13 +54,29 @@ go run ./cmd/cafe
 | `CAFE_STATE` | 可选，例如 `.local/state.enc`。未设置时进程退出即清空业务数据。指定后只允许单个服务进程使用该文件 |
 | `CAFE_SNAPSHOT_KEY` | 磁盘模式必填。独立随机 32 字节密钥的标准 Base64 编码，由受控环境注入。禁止与支付密钥、账号口令共用 |
 
-两项管理密码和已绑定采购凭据缺一不可。会话只保存在内存中，有效期 8 小时。快照每次写入采用新的随机 nonce 和 AES-256-GCM 认证加密，文件权限 0600。快照包含虚构客户、订单、附件及已激活或重设密码的员工口令派生值，不保存明文密码、登录令牌和验证码。`npm run dev` 使用内存模式，每次重新运行都能回到初始数据。
+启动时需要老板、销售和已绑定采购人的凭据。会话只保存在内存中，有效期 8 小时。快照每次写入采用新的随机 nonce 和 AES-256-GCM 认证加密，文件权限 0600。快照包含虚构客户、订单、附件及已激活或重设密码的员工口令派生值，不保存明文密码、登录令牌和验证码。`npm run dev` 使用内存模式，每次重新运行都能回到初始数据。
+
+## 订单管理员
+
+老板可邀请角色为 `ORDER_MANAGER` 的员工。受邀员工通过现有验证和激活流程设置自己的密码。内置账号 `orders` 没有绑定手机号，使用环境变量提供的密码。加载旧快照时会补齐此账号，保留原订单、客户归属和已有员工状态。
+
+通过 `POST /api/v1/staff/sessions` 登录后，订单管理员只能调用以下受保护接口。表中路径均以 `/api/v1` 开头。
+
+| 操作 | 接口 |
+| --- | --- |
+| 查看本人资料 | `GET /staff/profile` |
+| 查询全部订单和详情 | `GET /staff/orders`、`GET /staff/orders/{id}` |
+| 查看收款状态和物流 | `GET /staff/orders/{id}/payment`、`GET /staff/orders/{id}/parcel` |
+| 登记发货 | `POST /staff/orders/{id}/shipment` |
+| 退出当前会话 | `DELETE /common/sessions/current` |
+
+仅限服务端已确认全额到账、状态为 `TO_SHIP` 且没有待处理售后的订单发货。首次发货会通知采购人并记录操作人。已发货后重交相同快递公司和运单号不会重复通知，修改运单仍仅限老板。订单管理员不参与客户分配或销售统计，不能开单、收款、操作售后、打印客户联、访问客户档案、商品、消息、报表或管理其他员工。
 
 ## 首次联调
 
 1. 采购人在小程序选择花魁 6 袋和黄波旁 4 袋。服务端按 SKU 价格核算应付 ¥1,520，订单显示未付款。销售和老板各收到一条站内消息。
 2. 管理端同时使用 `sales` 和 `admin` 登录。老板把白昼咖啡转给自己后，旧单仍归林晓。使用旧客户版本提交时会返回 `CUSTOMER_CHANGED`。刷新客户资料再下单，新单仅通知陈屿一次。
-3. 用既有样例单 `YR000086` 体验老板登记发货。新采购单无法人工改成已收款。模拟预支付只生成测试参数。普通开发模式未配置回调，新单保持未付款，取消或超时关闭后释放库存。定时任务每分钟检查满 30 分钟的未付款订单和符合自动收货条件的订单。
+3. 用既有样例单 `YR000086` 体验老板或订单管理员登记发货。新采购单无法人工改成已收款。模拟预支付只生成测试参数。普通开发模式未配置回调，新单保持未付款，取消或超时关闭后释放库存。定时任务每分钟检查满 30 分钟的未付款订单和符合自动收货条件的订单。
 4. 测试建档时，可用虚构代码 `91330106MA0YU0002P`、模拟附件编号 `mock-license` 和虚构联系方式。改店名、全角输入或更换销售再次登记，服务仍会返回 `DUPLICATE_CUSTOMER`。个体户必须填写经营者姓名。
 5. 在 Swagger 实例中用未绑定采购人核对销售码 `LX0821`（林晓）或 `CY1001`（陈屿）。自助登记或接受邀请都需要与手机号匹配的 `BIND` 凭证。邀请 URL 只指向测试文档，绑定请用 `acceptInvite` 提交邀请编号和凭证。
 

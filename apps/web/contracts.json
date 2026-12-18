@@ -2,7 +2,7 @@
   {
     "id": "WEB.App",
     "name": "管理工作台入口",
-    "version": 1,
+    "version": 2,
     "source": "src/App.tsx",
     "inputs": [
       "服务地址配置",
@@ -11,7 +11,7 @@
     ],
     "outputs": [
       "未登录只显示登录页",
-      "登录后按角色展示总览、订单、客户和消息",
+      "老板和销售进入原有总览，订单管理员只进入发货工作台",
       "离线只读，401 和页面离开清空凭据",
       "主动退出请求撤销服务端会话",
       "撤销失败时显示本机退出提示，迟到的回包不能改变新会话"
@@ -34,7 +34,10 @@
       "WEB-S21",
       "WEB-S22",
       "WEB-UI19",
-      "WEB-UI20"
+      "WEB-UI20",
+      "WEB-S26",
+      "WEB-UI28",
+      "WEB-UI30"
     ],
     "props": {},
     "returns": "Element",
@@ -42,7 +45,8 @@
       "Role": {
         "Admin": "ADMIN",
         "Buyer": "BUYER",
-        "Sales": "SALES"
+        "Sales": "SALES",
+        "OrderManager": "ORDER_MANAGER"
       },
       "OrderStatus": {
         "Closed": "CLOSED",
@@ -390,16 +394,16 @@
   {
     "id": "WEB.OrderDetail",
     "name": "订单与发货",
-    "version": 1,
+    "version": 2,
     "source": "src/components/OrderDetail.tsx",
     "inputs": [
       "订单快照、商品行、金额、物流",
-      "角色、状态、网络、提交中标记",
+      "角色、状态、网络、提交中标记及可选的服务端收款记录",
       "物流公司及运单号"
     ],
     "outputs": [
       "显示归属销售、商品小计、应付总额、订单状态",
-      "仅老板在线且待发货时可提交非空物流信息",
+      "老板与销售共用详情中，仅老板在线且服务端确认同单全额到账、处于待发货状态时可提交物流信息",
       "重复触发只提交一次，成功后显示配送结果"
     ],
     "cases": [
@@ -409,7 +413,8 @@
       "WEB-UI12",
       "WEB-S08",
       "WEB-S09",
-      "WEB-S19"
+      "WEB-S19",
+      "WEB-S27"
     ],
     "props": {
       "vm": {
@@ -418,6 +423,7 @@
         "carrier": "string",
         "offline": "boolean",
         "order?": "Order | undefined",
+        "payment?": "PayState | undefined",
         "ship": "() => Promise<void> | undefined",
         "trackingNo": "string",
         "updateCarrier": "(value: string) => void",
@@ -515,7 +521,7 @@
   {
     "id": "WEB.SessionForm",
     "name": "员工账号登录",
-    "version": 1,
+    "version": 2,
     "source": "src/components/SessionForm.tsx",
     "inputs": [
       "账号、密码、请求中标记和错误信息",
@@ -524,7 +530,7 @@
     "outputs": [
       "发起登录时立即清空密码",
       "失败显示通用安全错误",
-      "仅老板和销售允许进入工作台，登录过期返回此页"
+      "老板和销售进入经营工作台，订单管理员进入发货工作台，登录过期返回此页"
     ],
     "cases": [
       "WEB-UI01",
@@ -845,15 +851,16 @@
   {
     "id": "WEB.Team",
     "name": "团队管理",
-    "version": 1,
+    "version": 2,
     "inputs": [
       "当前客户、有效销售、员工列表及邀请资料"
     ],
     "outputs": [
-      "按归属查看销售名下客户，创建销售邀请，权限由服务端复核"
+      "可邀请销售或订单管理员，仅有销售归属资格的员工显示查看客户入口"
     ],
     "cases": [
-      "WEB-UI23"
+      "WEB-UI23",
+      "WEB-UI27"
     ],
     "source": "src/components/Management.tsx",
     "props": {
@@ -906,5 +913,135 @@
       "onComplete": "(ref: string) => void"
     },
     "returns": "Element"
+  },
+  {
+    "id": "WEB.ShipmentForm",
+    "name": "登记发货表单",
+    "version": 1,
+    "source": "src/components/OrderDetail.tsx",
+    "inputs": [
+      "发货权限、操作锁与网络状态",
+      "物流公司和运单号"
+    ],
+    "outputs": [
+      "仅可发货时显示，提交期间锁定重复点击"
+    ],
+    "cases": [
+      "WEB-UI08",
+      "WEB-S09",
+      "WEB-S29",
+      "WEB-UI29"
+    ],
+    "props": {
+      "vm": {
+        "busy": "boolean",
+        "canShip": "boolean",
+        "carrier": "string",
+        "offline": "boolean",
+        "order?": "Order | undefined",
+        "ship": "() => Promise<void> | undefined",
+        "trackingNo": "string",
+        "updateCarrier": "(value: string) => void",
+        "updateTracking": "(value: string) => void"
+      }
+    },
+    "returns": "Element | null"
+  },
+  {
+    "id": "WEB.OrderUpdates",
+    "name": "订单收款与物流状态",
+    "version": 1,
+    "source": "src/components/OrderDetail.tsx",
+    "inputs": [
+      "订单、可选的收款和配送结果"
+    ],
+    "outputs": [
+      "显示实际付款金额、时间、配送单号与物流轨迹，只读"
+    ],
+    "cases": [
+      "WEB-UI21",
+      "WEB-UI28",
+      "WEB-UI29"
+    ],
+    "props": {
+      "order": "Order",
+      "payment?": "PayState | undefined",
+      "parcel?": "Parcel | undefined"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.Dispatch",
+    "name": "发货工作台",
+    "version": 1,
+    "source": "src/components/Dispatch.tsx",
+    "inputs": [
+      "全量订单、筛选状态、关键词与操作结果"
+    ],
+    "outputs": [
+      "默认待发货，允许切换全量或指定状态，支持订单号、收货企业和物流单号搜索",
+      "可刷新或打开订单详情，无业绩、消息、客户或打印等入口",
+      "列表显示订单金额，待发货、已发货和已完成显示已付款标记，不逐行查询支付状态"
+    ],
+    "cases": [
+      "WEB-S26",
+      "WEB-UI28",
+      "WEB-UI30"
+    ],
+    "props": {
+      "vm": {
+        "busy": "boolean",
+        "clear": "() => void",
+        "error": "string",
+        "notice": "string",
+        "offline": "boolean",
+        "openOrder": "(id: string) => Promise<void> | undefined",
+        "panel?": "Panel | undefined",
+        "query": "string",
+        "refresh": "() => Promise<void> | undefined",
+        "status": "OrderStatus | undefined",
+        "updateQuery": "(value: string) => void",
+        "updateStatus": "(value: OrderStatus | undefined) => void",
+        "visibleOrders": "Order[]"
+      }
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.DispatchDetail",
+    "name": "发货工作台订单详情",
+    "version": 1,
+    "source": "src/components/Dispatch.tsx",
+    "inputs": [
+      "授权订单、支付结果与物流轨迹",
+      "物流公司及运单号"
+    ],
+    "outputs": [
+      "只读核对订单、收款及物流，仅收款已核实且待发货时展示表单",
+      "发货结果以服务器为准，失败提示并刷新订单列表"
+    ],
+    "cases": [
+      "WEB-S27",
+      "WEB-S28",
+      "WEB-S29",
+      "WEB-UI28",
+      "WEB-UI29"
+    ],
+    "props": {
+      "vm": {
+        "busy": "boolean",
+        "canShip": "boolean",
+        "carrier": "string",
+        "offline": "boolean",
+        "order?": "Order | undefined",
+        "ship": "() => Promise<void> | undefined",
+        "trackingNo": "string",
+        "updateCarrier": "(value: string) => void",
+        "updateTracking": "(value: string) => void",
+        "payment?": "PayState | undefined",
+        "parcel?": "Parcel | undefined"
+      }
+    },
+    "returns": "Element | null"
   }
 ]

@@ -22,8 +22,14 @@ internal class WorkspaceController(private val api: StaffRepository, private val
     var data by mutableStateOf(Workspace())
         private set
     var owner by mutableStateOf<String?>(null)
-    var registering by mutableStateOf(false)
-    var section by mutableStateOf(Section.Overview)
+    private var editing by mutableStateOf(false)
+    var registering: Boolean
+        get() = editing
+        set(value) { editing = value && user?.ordersOnly == false }
+    private var activeSection by mutableStateOf(Section.Overview)
+    var section: Section
+        get() = if (user?.ordersOnly == true) Section.Orders else activeSection
+        set(value) { if (user?.ordersOnly != true) activeSection = value }
     var detail by mutableStateOf<Order?>(null)
         private set
     var payment by mutableStateOf<PayState?>(null)
@@ -97,15 +103,17 @@ internal class WorkspaceController(private val api: StaffRepository, private val
         }
     }
 
-    private suspend fun load() {
+    private suspend fun load(recheck: Boolean = false) {
         val current = ++generation
         val result = api.load()
         if (current == generation) {
-            data = result.copy(customers = result.customers.map(Customer::maskPhone))
+            data = if (user?.ordersOnly == true) Workspace(orders = result.orders)
+                else result.copy(customers = result.customers.map(Customer::maskPhone))
             profile = data.customers.find { it.id == profile?.id }
             val before = detail
             val order = data.orders.find { it.id == before?.id }
-            if (order != before || (order != null && payment == null)) {
+            if (order != before || (order != null && (recheck || payment == null ||
+                    order.status == OrderStatus.TO_SHIP && !payment.settledFor(order)))) {
                 showOrder(order, current)
             }
         }
@@ -122,7 +130,7 @@ internal class WorkspaceController(private val api: StaffRepository, private val
     }
 
     fun refresh() {
-        if (user != null) execute { load() }
+        if (user != null) execute { load(recheck = true) }
     }
 
     suspend fun poll() {
@@ -174,7 +182,7 @@ internal class WorkspaceController(private val api: StaffRepository, private val
     }
 
     fun openMessage(row: Message) {
-        if (user == null) return
+        if (user?.ordersOnly != false) return
         val incoming = data.messages.find { it.id == row.id && it.orderId == row.orderId } ?: return
         execute {
             if (!incoming.read) {
@@ -245,15 +253,28 @@ internal class WorkspaceController(private val api: StaffRepository, private val
     }
 
     fun openCustomer(row: Customer) {
-        if (user == null || busy) return
+        if (user?.ordersOnly != false || busy) return
         profile = data.customers.find { it.id == row.id }
     }
 
     fun ship(carrier: String, number: String) {
         val row = detail ?: return
-        if (user?.canShip(row) != true || carrier.isBlank() || number.isBlank()) return
+        if (user?.canShip(row) != true || !payment.settledFor(row) || carrier.isBlank() || number.isBlank()) return
         execute {
-            val result = api.ship(row.id, carrier.trim(), number.trim())
+            val result = try {
+                api.ship(row.id, carrier.trim(), number.trim())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: ApiException) {
+                if (failure.code != Errors.Invalid) payment = null
+                throw failure
+            } catch (_: Exception) {
+                currentCoroutineContext().ensureActive()
+                // A lost acknowledgement may mean the parcel is already registered.
+                payment = null
+                error = Copy.dispatchRefresh
+                return@execute
+            }
             currentCoroutineContext().ensureActive()
             showOrder(result, generation)
             load()
@@ -262,7 +283,7 @@ internal class WorkspaceController(private val api: StaffRepository, private val
 
     fun register(input: RegistrationInput) {
         val actor = user ?: return
-        if (input.issue() != null) return
+        if (actor.ordersOnly || input.issue() != null) return
         if (input.salesId != null && (actor.role != Role.ADMIN || data.staff.none { it.id == input.salesId })) return
         execute {
             val result = api.register(input).maskPhone()

@@ -75,6 +75,7 @@ export function Reports({admin}: {admin:boolean}) {
 }
 
 interface TeamProps { customers: Customer[]; sales: User[]; onOwner: (id:string)=>void }
+const invitedRoles = [Role.Sales, Role.OrderManager] as const
 export function Team({customers,sales,onOwner}: TeamProps) {
   const {api}=useOperations()
   const users=useQuery(api.employees)
@@ -83,7 +84,8 @@ export function Team({customers,sales,onOwner}: TeamProps) {
   const [name,setName]=useState('')
   const [phone,setPhone]=useState('')
   const [account,setAccount]=useState('')
-  const close=()=>{setEditing(false);setName('');setPhone('');task.setError('')}
+  const [role,setRole]=useState<typeof invitedRoles[number]>(Role.Sales)
+  const close=()=>{setEditing(false);setName('');setPhone('');setRole(Role.Sales);task.setError('')}
   return (
     <section className="card team-members">
       <div className="row tools">
@@ -98,8 +100,8 @@ export function Team({customers,sales,onOwner}: TeamProps) {
           <tbody>{users.data?.map(user=><tr key={user.id}>
             <td><b>{user.name}</b></td><td>{user.id}</td>
             <td><span className="badge">{zh.role[user.role]}</span></td>
-            <td>{customers.filter(c=>c.salesId===user.id).length}</td>
-            <td>{sales.some(owner=>owner.id===user.id)
+            <td>{user.role===Role.OrderManager ? zh.dash : customers.filter(c=>c.salesId===user.id).length}</td>
+            <td>{user.role!==Role.OrderManager && sales.some(owner=>owner.id===user.id)
               ? <button className="link" onClick={()=>onOwner(user.id)}>{zh.viewClients}<ArrowUpRight/></button>
               : zh.ownerInactive}</td>
           </tr>)}</tbody>
@@ -108,7 +110,7 @@ export function Team({customers,sales,onOwner}: TeamProps) {
       {editing && <Sheet title={zh.inviteEmployee} close={close} busy={task.busy}>
         <form onSubmit={e=>{
           e.preventDefault()
-          void task.run(()=>api.inviteStaff({name:name.trim(),phone:phone.trim(),role:Role.Sales}), result=>{
+          void task.run(()=>api.inviteStaff({name:name.trim(),phone:phone.trim(),role}), result=>{
             setAccount(result.id)
             close()
             users.reload()
@@ -116,7 +118,15 @@ export function Team({customers,sales,onOwner}: TeamProps) {
         }}>
           <label>{zh.employeeName}<input value={name} required onChange={e=>setName(e.target.value)} autoComplete="off"/></label>
           <label>{zh.employeePhone}<input value={phone} required type="tel" pattern="1[0-9]{10}" onChange={e=>setPhone(e.target.value)} autoComplete="off"/></label>
-          <p>{zh.invitationHint}</p>
+          <label>{zh.employeeRole}
+            <select value={role} disabled={task.busy} onChange={event=>{
+              const selected=invitedRoles.find(id=>id===event.target.value)
+              if (selected) setRole(selected)
+            }}>
+              {invitedRoles.map(id=><option key={id} value={id}>{zh.role[id]}</option>)}
+            </select>
+          </label>
+          <p>{role===Role.OrderManager ? zh.dispatchInvitationHint : zh.invitationHint}</p>
           {task.error && <p role="alert">{task.error}</p>}
           <button className="primary" disabled={task.disabled}>{zh.sendInvite}</button>
         </form>

@@ -16,7 +16,7 @@ const paths = { web: root + 'apps/web/', server: root + 'server/' }
 const tmp = paths.web + '.e2e/'
 const testBinary = tmp + 'cafe-' + randomUUID()
 const go = existsSync(root + '.tools/go/bin/go') ? root + '.tools/go/bin/go' : 'go'
-const password = { admin: randomUUID(), sales: randomUUID(), buyer: randomUUID() }
+const password = { admin: randomUUID(), sales: randomUUID(), orders: randomUUID(), buyer: randomUUID() }
 const loopback = '127.0.0.1'
 const ports = { api: 18081, web: 5173 }
 const origin = 'http://' + loopback + ':'
@@ -109,7 +109,7 @@ async function signIn(browser, account) {
 const capture = (page, name) => page.screenshot({ path: tmp + 'web-' + name + '.png' })
 const exact = (page, text) => page.getByText(text, { exact: true }).first()
 const goto = (page, text) => page.locator('nav button').filter({ hasText: text }).click()
-const close = page => page.getByRole('button', { name: copy.close }).click()
+const close = page => page.getByRole('button', { name: copy.close, exact: true }).click()
 const drawer = page => page.locator('.drawer')
 
 async function inspect(page) {
@@ -266,7 +266,7 @@ try {
   })
   start(paths.server, testBinary, [], {
     CAFE_PORT: String(ports.api), CAFE_STATE: '', CAFE_ADMIN_PASSWORD: password.admin,
-    CAFE_SALES_PASSWORD: password.sales, CAFE_BUYER_CODE: password.buyer,
+    CAFE_SALES_PASSWORD: password.sales, CAFE_ORDER_PASSWORD: password.orders, CAFE_BUYER_CODE: password.buyer,
   })
   start(paths.web, './node_modules/.bin/vite', [], { VITE_API_BASE_URL: api })
   await Promise.all([waitFor(api + '/healthz'), waitFor(web)])
@@ -543,6 +543,110 @@ try {
     assert.equal(await page.getByLabel(copy.freight).inputValue(),'8.20')
     await page.close()
     await staff.close()
+  })
+  await step('WEB-UI27','admin invites a dispatcher without making them a sales owner',async()=>{
+    const page=await signIn(browser,'admin')
+    await goto(page,copy.staffTeam)
+    await exact(page,copy.inviteEmployee).click()
+    const dialog=drawer(page)
+    const role=dialog.getByLabel(copy.employeeRole)
+    assert.equal(await role.inputValue(),'SALES')
+    await role.selectOption('ORDER_MANAGER')
+    await dialog.getByLabel(copy.employeeName).fill('发货同事')
+    await dialog.getByLabel(copy.employeePhone).fill('13800009994')
+    const sending=page.waitForRequest(req=>req.method()==='POST' && req.url()===staffAPI+'employees')
+    await dialog.getByText(copy.sendInvite).click()
+    assert.equal((await sending).postDataJSON().role,'ORDER_MANAGER')
+    const row=page.locator('.team-members tbody tr').filter({hasText:'发货同事'})
+    await row.getByText(copy.role.ORDER_MANAGER).waitFor()
+    assert.equal(await row.locator('button').count(),0)
+    await goto(page,copy.customers)
+    assert.equal(await page.getByLabel(copy.sales).locator('option').filter({hasText:'发货同事'}).count(),0)
+    await page.close()
+  })
+  let dispatch
+  const requests=[]
+  const segment = status => dispatch.locator('.dispatch .segments button[data-status="'+status+'"]')
+  await step('WEB-UI28','dispatch landing has only orders, status filters and scoped search',async()=>{
+    dispatch=await startPage(browser)
+    dispatch.on('request',req=>{
+      if(req.url().startsWith(api+'/')) requests.push(req.method()+' '+req.url().slice(api.length))
+    })
+    await dispatch.locator('input').first().fill('orders')
+    await dispatch.locator('input').last().fill(password.orders)
+    await dispatch.locator('.primary').click()
+    await dispatch.locator('.dispatch h1').filter({hasText:copy.dispatch}).waitFor()
+    await dispatch.locator('.profile').getByText(copy.role.ORDER_MANAGER).waitFor()
+    assert.equal(await segment('TO_SHIP').getAttribute('aria-pressed'),'true')
+    assert.equal(await dispatch.locator('nav,aside,select,.metrics,.reports,.stats,.bean-card,.message').count(),0)
+    for(const text of [copy.home,copy.customers,copy.messages,copy.staffTeam,copy.addCustomer,copy.catalog,copy.reports,copy.settings,copy.downloadSales]) {
+      assert.equal(await exact(dispatch,text).count(),0)
+    }
+    await exact(dispatch,'YR000087').waitFor()
+    await dispatch.locator('tbody').getByText(copy.paid,{exact:true}).waitFor()
+    assert.ok((await dispatch.locator('tbody .num').innerText()).includes('552.00'))
+    assert.ok(!requests.some(path=>path.endsWith('/payment')))
+    await capture(dispatch,'orders')
+    await segment('').click()
+    await exact(dispatch,'YR000086').waitFor()
+    assert.equal(await dispatch.locator('tbody tr').count(),4)
+    const search=dispatch.getByRole('searchbox')
+    await search.fill('yr000086')
+    assert.equal(await dispatch.locator('tbody tr').count(),1)
+    await exact(dispatch,'YR000086').click()
+    await drawer(dispatch).getByText('SF000086').waitFor()
+    assert.equal(await exact(dispatch,copy.printOrder).count(),0)
+    assert.equal(await exact(dispatch,copy.shipment).count(),0)
+    await close(dispatch)
+    await search.fill('')
+    await segment('UNPAID').click()
+    assert.equal(await dispatch.locator('tbody').getByText(copy.paid,{exact:true}).count(),0)
+    await dispatch.locator('tbody button.link').first().click()
+    await drawer(dispatch).getByText(copy.paidAmount).waitFor()
+    assert.equal(await drawer(dispatch).locator('input,form').count(),0)
+    await close(dispatch)
+    await dispatch.setViewportSize({width:375,height:812})
+    await inspect(dispatch)
+    await capture(dispatch,'orders-narrow')
+    await dispatch.setViewportSize({width:1440,height:950})
+  })
+  await step('WEB-UI29','shipment rejection refresh, successful dispatch and server parcel visibility',async()=>{
+    await segment('TO_SHIP').click()
+    await exact(dispatch,'YR000087').click()
+    const d=drawer(dispatch)
+    await d.getByLabel(copy.carrier).fill(fixture.carrier)
+    await d.getByLabel(copy.trackingNo).fill('SF000087')
+    await capture(dispatch,'dispatch-detail')
+    const path=staffAPI+'orders/YR000087/shipment'
+    await dispatch.route(path,r=>r.fulfill({status:409,json:{code:'INVALID_STATUS'},headers:{'Access-Control-Allow-Origin':web}}),{times:1})
+    const refreshed=dispatch.waitForResponse(r=>r.url()===staffAPI+'orders')
+    await d.getByText(copy.shipment).click()
+    await d.getByRole('alert').waitFor()
+    await refreshed
+    await d.getByText(copy.shipment).click()
+    await exact(dispatch,copy.shipDone).waitFor()
+    await exact(dispatch,copy.noOrders).waitFor()
+    await segment('SHIPPED').click()
+    await exact(dispatch,'YR000087').click()
+    await d.getByText('SF000087').waitFor()
+    assert.equal(await d.locator('input,form').count(),0)
+    await close(dispatch)
+  })
+  await step('WEB-UI30','dispatch request allowlist through refresh and explicit logout',async()=>{
+    await dispatch.getByRole('button',{name:copy.refresh}).click()
+    const out=dispatch.waitForResponse(r=>r.url()===api+'/api/v1/common/sessions/current')
+    await dispatch.getByRole('button',{name:copy.logout}).click()
+    assert.ok((await out).ok())
+    await exact(dispatch,copy.welcome).waitFor()
+    const allowed=[
+      'POST /api/v1/staff/sessions','GET /api/v1/staff/orders','DELETE /api/v1/common/sessions/current',
+      'POST /api/v1/staff/orders/YR000087/shipment',
+    ]
+    assert.ok(requests.some(path=>path.endsWith('/parcel')))
+    assert.ok(requests.some(path=>path.endsWith('/payment')))
+    for(const path of requests) assert.ok(allowed.includes(path) || /^GET \/api\/v1\/staff\/orders\/[^/?]+(?:\/(payment|parcel))?$/.test(path),path)
+    await inspect(dispatch)
+    await dispatch.close()
   })
   assert.deepEqual(errors, [])
   const entries=JSON.parse(readFileSync(new URL('../contracts.json',import.meta.url)))

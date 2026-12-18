@@ -122,7 +122,7 @@ func (s *Service) ProductDetail(id string) (BeanDetail, error) {
 	return s.data.beanView(index, id), nil
 }
 func (s *Service) Catalog(actor User) ([]BeanDetail, error) {
-	if !actor.Role.IsStaff() {
+	if !actor.Role.IsSeller() {
 		return nil, Forbidden
 	}
 	s.mu.RLock()

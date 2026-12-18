@@ -48,7 +48,7 @@ async function start(test=false) {
   const port=await freePort(test?0:8080)
   if(!test) await freePort(webPort)
   const config={ CAFE_PORT:String(port),CAFE_STATE:'',CAFE_BUYER_CODE:mkSecret(),
-    CAFE_ADMIN_PASSWORD:mkSecret(),CAFE_SALES_PASSWORD:mkSecret() }
+    CAFE_ADMIN_PASSWORD:mkSecret(),CAFE_SALES_PASSWORD:mkSecret(),CAFE_ORDER_PASSWORD:mkSecret() }
   const base='http://'+loopback+':'+port
   const exe=test?server+'-test':server
   execGo(['build','-o',exe,'./cmd/cafe'])
@@ -64,7 +64,7 @@ async function start(test=false) {
 function presentCredentials(config,output) {
   if(!output.isTTY) return
   output.write('\n本机临时管理账号，仅供本次联调。退出后失效，请勿转发。\n'+
-    'admin  '+config.CAFE_ADMIN_PASSWORD+'\nsales  '+config.CAFE_SALES_PASSWORD+'\n')
+    'admin  '+config.CAFE_ADMIN_PASSWORD+'\nsales  '+config.CAFE_SALES_PASSWORD+'\norders '+config.CAFE_ORDER_PASSWORD+'\n')
 }
 async function dev() {
   const {base,config}=await start()

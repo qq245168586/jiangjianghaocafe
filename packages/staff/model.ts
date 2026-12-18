@@ -1,5 +1,5 @@
 import { OrderStatus, Role, CustomerType, statusText } from '@client'
-import type { CreateCustomer, Customer, Message, Order, User } from '@client'
+import type { CreateCustomer, Customer, Message, Order, Parcel, PayState, User } from '@client'
 import { RECENT_LIMIT, SHANGHAI_OFFSET_MS } from './config'
 import { zh } from './zh'
 import { Draft } from './fields'
@@ -53,13 +53,15 @@ export interface State extends Snapshot, Inputs {
   error: string
   notice: string
   order?: Order
+  payment?: PayState
+  parcel?: Parcel
   customer?: Customer
   linked?: Pick<Customer, 'id' | 'name'>
   draft: CreateCustomer
 }
 
 export const closedPanel = (salesId = '') => ({
-  panel: undefined, order: undefined, customer: undefined, error: '',
+  panel: undefined, order: undefined, payment: undefined, parcel: undefined, customer: undefined, error: '',
   assignedTo: '', carrier: '', trackingNo: '',
   draft: {
     type: CustomerType.Company, name: '', operatorName: '', creditCode: '',
@@ -78,25 +80,33 @@ export function initialState(): State {
 }
 
 export const isAdmin = (s: State) => s.user?.role === Role.Admin
-export const canShip = (s: State) => isAdmin(s) && s.order?.status === OrderStatus.ToShip
+export const isDispatcher = (s: State) => s.user?.role === Role.OrderManager
+export function canShip(s: State) {
+  const { order, payment } = s
+  if (order?.status !== OrderStatus.ToShip) return false
+  return (isAdmin(s) || isDispatcher(s)) && payment?.orderId === order.id && payment.status === order.status &&
+    !payment.verifying && Boolean(payment.paidAt?.trim()) && payment.paidFen === order.totalFen && payment.paidFen > 0
+}
 const titles = [zh.detail, zh.customerDetail, zh.addCustomer]
 
 export function select(s: State) {
   const admin = isAdmin(s)
+  const dispatch = isDispatcher(s)
   const tabs = [admin ? zh.home : zh.workspace, zh.orders, zh.customers, zh.messages]
   const title = s.panel === undefined ? tabs[s.tab] : titles[s.panel]
   const matchesSales = (item: Customer | Order) => !s.filter || item.salesId === s.filter
   const query = s.query.trim().toLowerCase()
   const contains = (...parts: string[]) => parts.join(' ').toLowerCase().includes(query)
-  const scoped = s.orders.filter(matchesSales)
+  const scoped = dispatch ? s.orders : s.orders.filter(matchesSales)
   const visibleOrders = scoped.filter(item =>
     (!s.status || item.status === s.status) &&
     (!s.linked || item.customerId === s.linked.id) &&
-    contains(item.customerName, item.id, item.salesName))
+    (dispatch ? contains(item.customerName, item.id, item.trackingNo ?? '', item.carrier ?? '') :
+      contains(item.customerName, item.id, item.salesName)))
   const visibleCustomers = s.customers.filter(item =>
     matchesSales(item) && contains(item.name, item.salesName))
-  const recent = scoped.slice(0, RECENT_LIMIT)
-  const metrics = [
+  const recent = dispatch ? [] : scoped.slice(0, RECENT_LIMIT)
+  const metrics = dispatch ? [] : [
     { title: zh.orderCount, count: scoped.length, tab: Tab.Orders, status: undefined },
     ...[OrderStatus.Unpaid, OrderStatus.ToShip].map(status => ({
       title: statusText(status), count: scoped.filter(item => item.status === status).length,
@@ -104,6 +114,6 @@ export function select(s: State) {
     })),
     { title: zh.customerCount, count: s.customers.filter(matchesSales).length, tab: Tab.Customers, status: undefined },
   ]
-  return { admin, tabs, title, visibleOrders, visibleCustomers, recent, metrics,
+  return { admin, dispatch, tabs, title, visibleOrders, visibleCustomers, recent, metrics,
     canShip: canShip(s), fields: fieldsFor(s.draft.type) }
 }

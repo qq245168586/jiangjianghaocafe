@@ -12,6 +12,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 BUYER = "buyer"
 ADMIN = "admin"
+DISPATCH = "orders"
 STEP_UP_MOBILE = "13800001001"
 SIGNATURE = "Wechatpay-Signature"
 RETRY = "Idempotency-Key"
@@ -169,6 +170,8 @@ def _payment(run, order):
         state = call("paymentState", BUYER, args=target)
         assert state["status"] == "UNPAID" and state["paidFen"] == 0
         call("ship", ADMIN, args=target, body=shipment, expect=409)
+        assert call("staffPayment", DISPATCH, args=target) == state
+        call("ship", DISPATCH, args=target, body=shipment, expect=409)
 
     transaction = {
         "appid": run.channel.app_id,
@@ -184,6 +187,7 @@ def _payment(run, order):
     assert state["status"] == "TO_SHIP" and state["paidFen"] == order["totalFen"]
     staff = call("staffPayment", ADMIN, args=target)
     assert staff == state and staff.get("paidAt")
+    assert call("staffPayment", DISPATCH, args=target) == staff
     call("cancelOrder", BUYER, args=target, expect=409)
     call("followup", ADMIN, args=target, body=EXAMPLES["followup"])
     assert call("printCopy", ADMIN, args=target)["id"] == order["id"]
@@ -194,14 +198,20 @@ def _payment(run, order):
         args={"id": invoice["id"]},
         body={"number": secrets.token_hex(10), "issuedAt": _now()},
     )
-    sent = call("ship", ADMIN, args=target, body=shipment)
+    call("ship", "sales", args=target, body=shipment, expect=403)
+    sent = call("ship", DISPATCH, args=target, body=shipment)
     assert sent["status"] == "SHIPPED"
+    assert call("ship", DISPATCH, args=target, body=shipment) == sent
+    assert call("ship", ADMIN, args=target, body=shipment) == sent
+    call("ship", DISPATCH, args=target, body=dict(shipment, trackingNo="MOCK-OTHER"), expect=409)
     correction = EXAMPLES["correctShipment"]
+    call("correctShipment", DISPATCH, args=target, body=correction, expect=403)
     call("correctShipment", ADMIN, args=target, body=correction)
     call("correctShipment", ADMIN, args=target, body=correction, expect=409)
     parcel = call("miniParcel", BUYER, args=target)
     assert parcel["trackingNo"] == correction["trackingNo"]
     assert call("staffParcel", ADMIN, args=target) == parcel
+    assert call("staffParcel", DISPATCH, args=target) == parcel
     assert call("receive", BUYER, args=target)["status"] == "COMPLETED"
     return transaction
 
@@ -283,6 +293,7 @@ def check(run):
     cancelled = _purchase(run, item, 1)
     result = run.call("cancelOrder", BUYER, args={"id": cancelled["id"]})
     assert result["state"] == "CLOSED" and _stock(run)["available"] == item["available"]
+    run.call("ship", DISPATCH, args={"id": cancelled["id"]}, body=EXAMPLES["ship"], expect=409)
     order = _purchase(run, item, 3)
     transaction = _payment(run, order)
     assert _stock(run)["available"] == item["available"] - 3

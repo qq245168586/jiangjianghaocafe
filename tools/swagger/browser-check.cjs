@@ -42,6 +42,8 @@ async function run(){
     }
     const all=await get('admin','staffOrders')
     const own=await get('sales','staffOrders')
+    const queue=await get('orders','staffOrders')
+    assert.deepEqual(queue.map(o=>o.id).sort(),all.map(o=>o.id).sort())
     const company=await get('buyer','miniOrders')
     const list=await get('guest','products')
     assert(all.length>own.length && own.every(o=>o.salesId==='sales'))

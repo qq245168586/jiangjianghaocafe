@@ -24,12 +24,16 @@ const (
 type Role string
 
 const (
-	Admin Role = "ADMIN"
-	Sales Role = "SALES"
-	Buyer Role = "BUYER"
+	Admin        Role = "ADMIN"
+	Sales        Role = "SALES"
+	OrderManager Role = "ORDER_MANAGER"
+	Buyer        Role = "BUYER"
 )
 
-func (r Role) IsStaff() bool { return r == Admin || r == Sales }
+// Staff membership alone grants no sales or customer access.
+func (r Role) IsStaff() bool  { return r.IsSeller() || r == OrderManager }
+func (r Role) IsSeller() bool { return r == Admin || r == Sales }
+func (r Role) CanShip() bool  { return r == Admin || r == OrderManager }
 
 type User struct {
 	ID   string `json:"id"`

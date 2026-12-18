@@ -22,11 +22,15 @@ import androidx.compose.ui.unit.dp
         PairLine(Copy.total, money(order.totalFen))
         when (order.status) {
             OrderStatus.UNPAID -> Caption(Copy.pending)
-            OrderStatus.TO_SHIP -> Caption(Copy.received)
+            OrderStatus.TO_SHIP -> Caption(when {
+                state.payment.settledFor(order) -> Copy.received
+                state.busy -> Copy.checkingPayment
+                else -> Copy.dispatchVerify
+            })
             else -> order.trackingNo?.let { Caption(listOfNotNull(order.carrier, it).joinToString(Copy.gap)) }
         }
         state.payment?.takeIf { it.orderId == order.id }?.let { payment ->
-            if (payment.verifying) Caption(Copy.checkingPayment)
+            if (payment.verifying && order.status != OrderStatus.TO_SHIP) Caption(Copy.checkingPayment)
             if (payment.paidAt != null) {
                 PairLine(Copy.getPaid, money(payment.paidFen), Style.success)
                 Caption(Copy.paidAt + Copy.separator + localTime(payment.paidAt))
@@ -40,7 +44,7 @@ import androidx.compose.ui.unit.dp
                 Caption(localTime(event.at) + Copy.gap + label)
             }
         }
-        if (user.canShip(order)) {
+        if (user.canShip(order) && state.payment.settledFor(order)) {
             OutlinedTextField(carrier, { carrier = it }, Modifier.fillMaxWidth(), singleLine = true,
                 label = { Text(Copy.carrier) }, shape = Style.control)
             OutlinedTextField(tracking, { tracking = it }, Modifier.fillMaxWidth(), singleLine = true,

@@ -28,7 +28,7 @@
   {
     "id": "staff.ManagementScreen",
     "name": "身份分流",
-    "version": 1,
+    "version": 2,
     "kind": "composable",
     "permission": "public",
     "signature": "state: WorkspaceController, configured: Boolean",
@@ -38,14 +38,17 @@
     ],
     "outputs": [
       "无会话只显示登录",
-      "有会话才加载工作台，撤权后清空缓存并回登录"
+      "有会话才加载工作台，撤权后清空缓存并回登录",
+      "订单管理员只挂载发货工作台，老板与销售保留原有工作台"
     ],
     "cases": [
       "FlowTest.loginFailureClearsThePasswordAndRetriesWithAccount",
       "FlowTest.emptyOriginNeverSendsCredentials",
       "LocalServiceTest.clickThroughBothRolesOnGo",
       "WorkspaceTest.revokedScopeDoesNotDisplayCachedData",
-      "WorkspaceTest.unauthorizedPollPurgesWorkspace"
+      "WorkspaceTest.unauthorizedPollPurgesWorkspace",
+      "FlowTest.dispatchDeskPrioritizesPaidOrdersAndHasNoOtherTabs",
+      "WorkspaceTest.dispatchScopeStaysIsolatedDuringPollingAndRoleChanges"
     ]
   },
   {
@@ -229,9 +232,9 @@
   {
     "id": "staff.Detail",
     "name": "订单详情及登记发货",
-    "version": 1,
+    "version": 2,
     "kind": "composable",
-    "permission": "staff",
+    "permission": "management",
     "signature": "state: WorkspaceController, user: User, order: Order",
     "source": "composeApp/src/commonMain/kotlin/cafe/Detail.kt",
     "inputs": [
@@ -240,8 +243,9 @@
     ],
     "outputs": [
       "未付款显示等待核账，无人工收款操作",
-      "仅老板可对待发货订单发货，提交期间禁用",
-      "成功显示物流和已发货状态"
+      "仅老板和订单管理员可在订单待发货、同单收款状态匹配且确认全额到账时登记物流，提交期间禁用",
+      "成功显示物流和已发货状态",
+      "变更冲突或发货结果未知时重新校验，避免重复发货"
     ],
     "cases": [
       "FlowTest.shipmentRequiresBothFieldsAndDisablesRepeatedSubmit",
@@ -249,7 +253,10 @@
       "FlowTest.ownerFilterAppliesToOrdersAndCustomersButNotInbox",
       "WorkspaceTest.noDoubleShipment",
       "DomainTest.entitlement",
-      "LocalServiceTest.bothManagementRoles"
+      "LocalServiceTest.bothManagementRoles",
+      "FlowTest.dispatchDeskPrioritizesPaidOrdersAndHasNoOtherTabs",
+      "WorkspaceTest.shipmentRequiresMatchedFullSettlementAndRefreshAfterConflict",
+      "LocalServiceTest.liveDispatchUsesOnlyOrderRequestsAndCanShipAcrossOwners"
     ]
   },
   {
@@ -405,9 +412,9 @@
   {
     "id": "staff.StaffApi",
     "name": "管理服务客户端",
-    "version": 1,
+    "version": 2,
     "kind": "adapter",
-    "permission": "staff",
+    "permission": "management",
     "source": "composeApp/src/commonMain/kotlin/cafe/StaffApi.kt",
     "inputs": [
       "受信源站、登录响应及服务端授权的管理操作"
@@ -416,14 +423,17 @@
       "调用管理接口，禁用自动跳转",
       "显式退出立即丢弃本地令牌，删除请求仅携带旧令牌",
       "保护诊断输出，不记录密码、会话、交易或联系资料",
-      "迟到的登录不得覆盖新会话或恢复已注销会话，撤销迟到凭据"
+      "迟到的登录不得覆盖新会话或恢复已注销会话，撤销迟到凭据",
+      "订单管理员仅读取本人资料和订单、收款与物流，只能登记发货，其他业务请求在发送前拒绝"
     ],
     "cases": [
       "LocalServiceTest.bothManagementRoles",
       "ExtendedProtectionTest.transportRejectsRemotePlaintextAndCredentials",
       "PrivacyTest.revokeTokenOnceEvenIfRemoteFails",
       "ExtendedProtectionTest.workspaceDiagnosticNeverContainsCustomerAndTrackingDetails",
-      "PrivacyTest.delayedHttpLoginCannotRestoreOrOverwriteActiveToken"
+      "PrivacyTest.delayedHttpLoginCannotRestoreOrOverwriteActiveToken",
+      "LocalServiceTest.liveDispatchUsesOnlyOrderRequestsAndCanShipAcrossOwners",
+      "WorkspaceTest.dispatchScopeStaysIsolatedDuringPollingAndRoleChanges"
     ]
   },
   {
@@ -747,19 +757,97 @@
   {
     "id": "staff.Settlement",
     "name": "到账及配送进度",
-    "version": 1,
+    "version": 2,
     "kind": "section",
-    "permission": "staff",
+    "permission": "management",
     "source": "composeApp/src/commonMain/kotlin/cafe/Detail.kt",
     "inputs": [
       "当前订单、服务端支付状态及物流记录"
     ],
     "outputs": [
-      "展示已收金额、到账时间及物流进度，仅老板能为已收款待发货订单发货"
+      "展示实付、到账时间与物流状态。仅老板和订单管理员可为核实全额到账、已记录到账时间的待发货订单登记物流。"
     ],
     "cases": [
       "WorkspaceTest.messageOrderAndPrivateDetailsFollowSession",
-      "LocalServiceTest.liveCatalogReportsReadAndFulfillment"
+      "LocalServiceTest.liveCatalogReportsReadAndFulfillment",
+      "WorkspaceTest.shipmentRequiresMatchedFullSettlementAndRefreshAfterConflict"
+    ]
+  },
+  {
+    "id": "staff.DispatchBoard",
+    "name": "发货工作台",
+    "version": 1,
+    "kind": "composable",
+    "permission": "orderManager",
+    "signature": "state: WorkspaceController, user: User",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Dispatch.kt",
+    "inputs": [
+      "服务器返回的订单管理员身份、全量订单和当前详情",
+      "订单状态、关键词、刷新、返回、退出"
+    ],
+    "outputs": [
+      "默认只看待发货，支持全部状态与关键词组合，打开订单可查看收款和物流",
+      "没有其他业务导航或销售筛选，退出后清空工作数据"
+    ],
+    "cases": [
+      "FlowTest.dispatchDeskPrioritizesPaidOrdersAndHasNoOtherTabs",
+      "WorkspaceTest.dispatchScopeStaysIsolatedDuringPollingAndRoleChanges",
+      "WorkspaceTest.shipmentRequiresMatchedFullSettlementAndRefreshAfterConflict",
+      "LocalServiceTest.liveDispatchUsesOnlyOrderRequestsAndCanShipAcrossOwners"
+    ]
+  },
+  {
+    "id": "staff.DispatchSummary",
+    "name": "发货进度",
+    "version": 1,
+    "kind": "composable",
+    "permission": "orderManager",
+    "signature": "orders: List<Order>",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Dispatch.kt",
+    "inputs": [
+      "全量订单和各行的袋数"
+    ],
+    "outputs": [
+      "展示待发订单数、待配货袋数及在途单数，不展示经营报表"
+    ],
+    "cases": [
+      "FlowTest.dispatchDeskPrioritizesPaidOrdersAndHasNoOtherTabs"
+    ]
+  },
+  {
+    "id": "staff.DispatchFilters",
+    "name": "发货筛选",
+    "version": 1,
+    "kind": "composable",
+    "permission": "orderManager",
+    "signature": "current: OrderStatus?, choose: (OrderStatus?) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Dispatch.kt",
+    "inputs": [
+      "当前状态与切换回调"
+    ],
+    "outputs": [
+      "点击全部传空值，其他选项传对应的订单状态"
+    ],
+    "cases": [
+      "FlowTest.dispatchDeskPrioritizesPaidOrdersAndHasNoOtherTabs"
+    ]
+  },
+  {
+    "id": "staff.DispatchRow",
+    "name": "发货单卡片",
+    "version": 1,
+    "kind": "composable",
+    "permission": "orderManager",
+    "signature": "order: Order, open: () -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Dispatch.kt",
+    "inputs": [
+      "订单快照及打开事件"
+    ],
+    "outputs": [
+      "显示客户、状态、豆款袋数、编号、销售、时间和金额，点击查看该订单"
+    ],
+    "cases": [
+      "FlowTest.dispatchDeskPrioritizesPaidOrdersAndHasNoOtherTabs"
     ]
   }
 ]

@@ -33,9 +33,11 @@ const (
 
 type audience func(commerce.Role) bool
 
-func staffOnly(role commerce.Role) bool { return role.IsStaff() }
-func buyerOnly(role commerce.Role) bool { return role == commerce.Buyer }
-func adminOnly(role commerce.Role) bool { return role == commerce.Admin }
+func staffOnly(role commerce.Role) bool    { return role.IsStaff() }
+func sellerOnly(role commerce.Role) bool   { return role.IsSeller() }
+func shippingOnly(role commerce.Role) bool { return role.CanShip() }
+func buyerOnly(role commerce.Role) bool    { return role == commerce.Buyer }
+func adminOnly(role commerce.Role) bool    { return role == commerce.Admin }
 
 type api struct {
 	mux        *http.ServeMux
@@ -140,13 +142,13 @@ func (a *api) registerOrderReads(prefix string, allow audience) {
 
 func (a *api) registerStaff() {
 	a.registerOrderReads(staff, staffOnly)
-	a.route(get+staff+salesPath, staffOnly, func(actor commerce.User, _ *http.Request) (any, error) {
+	a.route(get+staff+salesPath, sellerOnly, func(actor commerce.User, _ *http.Request) (any, error) {
 		return a.service.Salespeople(actor)
 	})
-	a.route(get+staff+customersPath, staffOnly, func(actor commerce.User, _ *http.Request) (any, error) {
+	a.route(get+staff+customersPath, sellerOnly, func(actor commerce.User, _ *http.Request) (any, error) {
 		return a.service.Customers(actor)
 	})
-	a.route(post+staff+customersPath, staffOnly, withBody(func(actor commerce.User, _ *http.Request, b commerce.Registration) (any, error) {
+	a.route(post+staff+customersPath, sellerOnly, withBody(func(actor commerce.User, _ *http.Request, b commerce.Registration) (any, error) {
 		c, err := a.service.Register(actor, b)
 		return c.StaffView(), err
 	}))
@@ -154,10 +156,10 @@ func (a *api) registerStaff() {
 		c, err := a.service.Transfer(actor, r.PathValue(resourceID), b)
 		return c.StaffView(), err
 	}))
-	a.route(post+staff+shipmentPath, adminOnly, withBody(func(actor commerce.User, r *http.Request, b commerce.Shipment) (any, error) {
+	a.route(post+staff+shipmentPath, shippingOnly, withBody(func(actor commerce.User, r *http.Request, b commerce.Shipment) (any, error) {
 		return a.service.Ship(actor, r.PathValue(resourceID), b)
 	}))
-	a.route(get+staff+messagesPath, staffOnly, func(actor commerce.User, _ *http.Request) (any, error) {
+	a.route(get+staff+messagesPath, sellerOnly, func(actor commerce.User, _ *http.Request) (any, error) {
 		return a.service.Messages(actor)
 	})
 }

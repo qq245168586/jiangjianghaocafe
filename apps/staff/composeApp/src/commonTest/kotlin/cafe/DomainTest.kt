@@ -10,10 +10,13 @@ class DomainTest {
         OrderStatus.UNPAID, "2026-01-02T00:00:00Z", emptyList())
 
     @Test fun entitlement() {
+        val dispatch = User("d", "D", Role.ORDER_MANAGER)
+        assertFalse(dispatch.canTransfer())
         for (status in OrderStatus.entries) {
             val row = unPaid.copy(status = status)
             assertEquals(status == OrderStatus.TO_SHIP, boss.canShip(row))
             assertFalse(seller.canShip(row))
+            assertEquals(status == OrderStatus.TO_SHIP, dispatch.canShip(row))
             assertTrue(Copy.status(status).isNotBlank())
         }
         assertTrue(boss.canTransfer())

@@ -23,7 +23,7 @@ const received=new Set()
 const validate=(validator,data,op)=>assert.ok(validator(data),op+' '+ajv.errorsText(validator.errors))
 async function check() {
   execFileSync(at('node_modules/.bin/tsc'),['--target','ES2022','--module','commonjs','--strict','--resolveJsonModule','--outDir',at('.local/client'),'packages/client/index.ts'],{stdio:'inherit'})
-  const {createMiniClient,createStaffClient,OrderStatus,ErrorCode,CustomerType}=require('../.local/client')
+  const {createMiniClient,createStaffClient,OrderStatus,ErrorCode,CustomerType,Role}=require('../.local/client')
   const {base,config}=await start(true)
   const request=async ({path,method,headers,body})=>{
     const url=new URL(path,base)
@@ -53,6 +53,13 @@ async function check() {
   const [{user:owner,token:bossToken},{user:employee,token:salesToken},{token:buyerToken}]=await Promise.all([
     admin.staffLogin('admin',config.CAFE_ADMIN_PASSWORD),
     sales.staffLogin('sales',config.CAFE_SALES_PASSWORD),buyer.miniLogin(config.CAFE_BUYER_CODE)])
+  const dispatch=createStaffClient(request)
+  const {user:manager,token:dispatchToken}=await dispatch.staffLogin('orders',config.CAFE_ORDER_PASSWORD)
+  assert.equal(manager.role,Role.OrderManager)
+  assert.ok((await admin.employees()).some(u=>u.id===manager.id && u.role===Role.OrderManager))
+  assert.ok((await admin.sales()).every(u=>u.id!==manager.id))
+  await assert.rejects(dispatch.customers(),{code:ErrorCode.Forbidden})
+  await assert.rejects(dispatch.employees(),{code:ErrorCode.Forbidden})
   const customer=await buyer.customer(),[sku]=await buyer.products()
   const proposal={customerVersion:customer.version,items:[{skuId:sku.id,quantity:2,expectedPriceFen:sku.priceFen}]}
   const key=randomUUID()
@@ -61,7 +68,7 @@ async function check() {
   assert.ok((await sales.customers()).every(c=>c.salesId===employee.id))
   assert.equal('placeOrder' in admin,false)
   assert.equal('staffOrders' in buyer,false)
-  for(const token of [bossToken,salesToken]){
+  for(const token of [bossToken,salesToken,dispatchToken]){
     const wrongScope=createMiniClient(request)
     wrongScope.setToken(token)
     await assert.rejects(wrongScope.placeOrder(proposal,key),{code:ErrorCode.Forbidden})
@@ -85,10 +92,19 @@ async function check() {
     assert.deepEqual(await client.staffOrder(order.id),order)
     assert.equal((await client.messages()).filter(m=>m.orderId===order.id).length,1)
   }
-  await assert.rejects(admin.ship(order.id,'顺丰速运','SF00123'),{code:ErrorCode.InvalidStatus})
+  const shipment=require('./swagger/fixtures.json').bodies.ship
+  const submit=(client,id)=>client.ship(id,shipment.carrier,shipment.trackingNo)
+  await assert.rejects(submit(admin,order.id),{code:ErrorCode.InvalidStatus})
+  assert.equal((await dispatch.staffPayment(order.id)).paidFen,0)
+  await assert.rejects(submit(dispatch,order.id),{code:ErrorCode.InvalidStatus})
+  assert.deepEqual(await dispatch.staffOrders(),await admin.staffOrders())
   const ready=(await admin.staffOrders()).find(o=>o.status===OrderStatus.ToShip)
-  await assert.rejects(sales.ship(ready.id,'顺丰速运','SF00123'),{code:ErrorCode.Forbidden})
-  assert.equal((await admin.ship(ready.id,'顺丰速运','SF00123')).status,OrderStatus.Shipped)
+  await assert.rejects(submit(sales,ready.id),{code:ErrorCode.Forbidden})
+  assert.equal((await dispatch.staffPayment(ready.id)).paidFen,ready.totalFen)
+  const [sent,retry]=await Promise.all([submit(dispatch,ready.id),submit(admin,ready.id)])
+  assert.equal(sent.status,OrderStatus.Shipped)
+  assert.deepEqual(retry,sent)
+  assert.equal((await dispatch.staffParcel(sent.id)).trackingNo,shipment.trackingNo)
   await assert.rejects(sales.transfer(customer.id,owner.id,customer.version),{code:ErrorCode.Forbidden})
   const after=await admin.transfer(customer.id,owner.id,customer.version)
   await assert.rejects(buyer.placeOrder(proposal,randomUUID()),{code:ErrorCode.CustomerChanged})
@@ -99,11 +115,11 @@ async function check() {
   assert.equal((await admin.messages()).filter(m=>m.orderId===own.id).length,1)
   assert.equal((await sales.messages()).filter(m=>m.orderId===own.id).length,0)
   await management({admin,sales,base,owner,employee,ready,order,created})
-  for (const client of [buyer, sales, admin]) {
+  for (const client of [buyer, sales, admin, dispatch]) {
     const receipt = await client.logout()
     assert.equal(receipt.state,'REVOKED')
   }
-  for (const token of [bossToken,salesToken,buyerToken]) {
+  for (const token of [bossToken,salesToken,buyerToken,dispatchToken]) {
     const fresh = createStaffClient(request)
     fresh.setToken(token)
     await assert.rejects(fresh.staffOrders(),{code:ErrorCode.Unauthorized})
@@ -112,7 +128,7 @@ async function check() {
   const fs=require('node:fs')
   fs.mkdirSync(at('.local/tdd'),{recursive:true,mode:0o700})
   fs.writeFileSync(at('.local/tdd/sdk-results.json'),JSON.stringify([...received].sort()))
-  console.log('OK',received.size,'operations · 3 sessions · 8 simultaneous retries · scope, inventory, transfer, notifications and shipping verified')
+  console.log('OK',received.size,'operations · 4 sessions · 8 simultaneous retries · scope, inventory, transfer, notifications and shipping verified')
 }
 async function management({admin,sales,base,owner,employee,ready,order,created}) {
   const {ExportKind,UploadKind,Role,ErrorCode}=require('../.local/client')
@@ -149,7 +165,7 @@ async function management({admin,sales,base,owner,employee,ready,order,created})
   assert(!(await sales.messages()).find(m=>m.orderId===order.id).read)
   assert.equal((await admin.staffPayment(order.id)).paidFen,0)
   assert.equal((await admin.staffPayment(ready.id)).paidFen,ready.totalFen)
-  assert.equal((await admin.staffParcel(ready.id)).trackingNo,'SF00123')
+  assert.equal((await admin.staffParcel(ready.id)).trackingNo,require('./swagger/fixtures.json').bodies.ship.trackingNo)
   assert.equal((await sales.printCopy(order.id)).totalFen,order.totalFen)
 
   const now=new Date().getUTCFullYear()

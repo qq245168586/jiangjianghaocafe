@@ -89,10 +89,12 @@ const sourceCases = [read('tests/store.mjs'),read('tests/management.mjs')].join(
 const executed = [...sourceCases.matchAll(/(?:step|record)\('(WEB-(?:UI|S)\d+)'/g)].map(match=>match[1])
 assert.equal(new Set(executed).size, executed.length)
 assert.deepEqual(declared,new Set(executed))
+const v2 = new Set(['WEB.App', 'WEB.Team', 'WEB.SessionForm', 'WEB.OrderDetail'])
+for (const id of v2) assert.ok(ids.includes(id))
 for (const row of contracts) {
-  assert.equal(row.version,1)
+  assert.equal(row.version,v2.has(row.id) ? 2 : 1,row.id)
   for (const field of ['inputs','outputs','cases']) assert.ok(row[field].length>0 && row[field].every(x=>x.trim()), row.id + '.' + field)
   assert.ok(!Object.hasOwn(row.props.vm || {},'password') || row.id==='WEB.SessionForm')
   if(row.props.vm) assert.ok(!Object.hasOwn(row.props.vm,'poll'))
 }
-console.log('PASS Web v1 contracts',actual.length,'components',declared.size,'cases')
+console.log('PASS Web contracts',actual.length,'components',declared.size,'cases')

@@ -33,7 +33,10 @@ class ComposeTest {
         onNodeWithText(Copy.received).assertExists()
         onNodeWithText(Copy.ship).assertDoesNotExist()
         onNodeWithText(Copy.carrier).assertDoesNotExist()
-        onAllNodesWithText(money(repo.paid.totalFen)).assertCountEquals(2)
+        onNodeWithText(Copy.getPaid).assertExists()
+        onNodeWithText(Copy.total).assertExists()
+        // The single line item, order total and verified receipt are equal in this fixture.
+        onAllNodesWithText(money(repo.paid.totalFen)).assertCountEquals(3)
     }
 
     @Test fun cardShowsAmountAndEmitsOnlyItsOwnId() = runComposeUiTest {

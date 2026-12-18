@@ -5,6 +5,7 @@ import kotlin.test.*
 
 internal class Sandbox : StaffRepository {
     val owner = User("a", "Manager", Role.ADMIN)
+    val dispatcher = User("d", "Dispatch", Role.ORDER_MANAGER)
     val seller = User("s", "Staff", Role.SALES)
     val buyer = Customer("client", "Retailer", seller.id, seller.name, "Customer", "13900001234", 1)
     val unpaid = Order("order-1", buyer.id, buyer.name, seller.id, seller.name, 15100,
@@ -18,6 +19,8 @@ internal class Sandbox : StaffRepository {
     var detailGate: CompletableDeferred<Unit>? = null
     var loadGate: CompletableDeferred<Unit>? = null
     var shipGate: CompletableDeferred<Unit>? = null
+    var paymentOverride: PayState? = null
+    var shipmentError: String? = null
     var loadFailure: String? = null
     var registerFailure: String? = null
     var loggedIn = false
@@ -31,7 +34,7 @@ internal class Sandbox : StaffRepository {
         loginGate?.await()
         if (password != "valid") throw ApiException(Errors.Auth)
         loggedIn = true
-        return if (account == owner.id) owner else seller
+        return listOf(owner, seller, dispatcher).first { it.id == account }
     }
     override suspend fun load(): Workspace {
         loads++
@@ -52,9 +55,11 @@ internal class Sandbox : StaffRepository {
     var publications = 0
     var reads = 0
     override suspend fun payment(id: String): PayState {
+        paymentOverride?.let { return it }
         val order = data.orders.single { it.id == id }
         val paid = order.status !in setOf(OrderStatus.UNPAID, OrderStatus.CLOSED)
-        return PayState(id, order.status, false, if (paid) order.totalFen else 0)
+        return PayState(id, order.status, false, if (paid) order.totalFen else 0,
+            if (paid) "2026-12-18T09:45:00Z" else null)
     }
     override suspend fun parcel(id: String): Parcel {
         val order = data.orders.single { it.id == id }
@@ -94,6 +99,7 @@ internal class Sandbox : StaffRepository {
     override suspend fun ship(id: String, carrier: String, tracking: String): Order {
         shipments++
         shipGate?.await()
+        shipmentError?.let { throw ApiException(it) }
         val result = data.orders.first { it.id == id }.copy(status = OrderStatus.SHIPPED, carrier = carrier, trackingNo = tracking)
         data = data.copy(orders = data.orders.map { if (it.id == id) result else it })
         return result
@@ -303,5 +309,62 @@ class WorkspaceTest {
         val workspace = repo.data.copy(reports = reports)
         assertEquals(reports, workspace.forSales(null).reports)
         assertEquals(reports.last(), workspace.forSales(repo.seller.id).reports.single())
+    }
+
+    @Test fun dispatchScopeStaysIsolatedDuringPollingAndRoleChanges() = runBlocking {
+        screen.login(repo.owner.id, "valid")
+        screen.openCustomer(repo.buyer)
+        screen.signOut()
+        screen.login(repo.dispatcher.id, "valid")
+        assertEquals(Section.Orders, screen.section)
+        assertEquals(Workspace(orders = repo.data.orders), screen.data)
+        screen.openCustomer(repo.buyer)
+        screen.register(repo.draft)
+        screen.openMessage(repo.data.messages.first())
+        screen.transfer(repo.owner)
+        assertNull(screen.profile)
+        assertNull(screen.detail)
+        assertEquals(0, repo.reads + repo.registrations.size + repo.transfers)
+        repo.data = repo.data.copy(orders = listOf(repo.paid))
+        screen.poll()
+        assertEquals(Workspace(orders = listOf(repo.paid)), screen.data)
+        screen.signOut()
+        assertEquals(Workspace(), screen.data)
+        screen.login(repo.seller.id, "valid")
+        assertEquals(Section.Overview, screen.section)
+        assertTrue(screen.data.customers.isNotEmpty())
+    }
+
+    @Test fun shipmentRequiresMatchedFullSettlementAndRefreshAfterConflict() {
+        for (actor in listOf(repo.dispatcher, repo.owner)) {
+            screen.login(actor.id, "valid")
+            val receipt = PayState(repo.paid.id, OrderStatus.TO_SHIP, false, repo.paid.totalFen, "2026-12-18T09:45:00Z")
+            val before = repo.shipments
+            for (wrong in listOf(receipt.copy(paidAt = null), receipt.copy(paidAt = " "),
+                receipt.copy(verifying = true), receipt.copy(paidFen = 0),
+                receipt.copy(paidFen = receipt.paidFen - 1), receipt.copy(status = OrderStatus.UNPAID))) {
+                repo.paymentOverride = wrong
+                screen.openOrder(repo.paid.id)
+                screen.ship("Parcel", "123")
+                assertEquals(before, repo.shipments)
+            }
+            repo.paymentOverride = receipt
+            screen.refresh()
+            repo.shipmentError = Errors.Conflict
+            screen.ship("Parcel", "123")
+            assertEquals(before + 1, repo.shipments)
+            assertNotNull(screen.error)
+            screen.ship("Parcel", "123")
+            assertEquals(before + 1, repo.shipments)
+            repo.shipmentError = null
+            repo.data = repo.data.copy(orders = listOf(repo.paid.copy(
+                status = OrderStatus.SHIPPED, carrier = "Other", trackingNo = "456")))
+            repo.paymentOverride = null
+            screen.refresh()
+            assertEquals(OrderStatus.SHIPPED, screen.detail?.status)
+            assertEquals("456", screen.parcel?.trackingNo)
+            screen.signOut()
+            repo.data = repo.data.copy(orders = listOf(repo.paid))
+        }
     }
 }

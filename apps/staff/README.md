@@ -2,9 +2,13 @@
 
 Kotlin Multiplatform 与 Compose Multiplatform 共用 [业务模块与 UI](composeApp/src/commonMain/kotlin/cafe)。Android、iOS 使用上游 Kotlin 2.2.21 和 Compose 1.9.2。鸿蒙使用配套的 CPF Kotlin 2.2.21-1.3.0、Compose 1.9.2-1.3.0 与同版本 OHPM 渲染库。鸿蒙 Gradle 工程放在 `ark/`，直接引用同一份 commonMain。独立构建目录用于隔离插件、目标平台与依赖仓库。
 
-[iOS 调试版](iosApp/README.md) 默认通过 Mac 上的 SSH 隧道连接深圳测试机。在仓库根目录运行 `npm run tunnel` 保持连接，用另一个终端运行 `npm run accounts` 查看两个管理账号。正式登录页只显示账号和密码框。
+[iOS 调试版](iosApp/README.md) 默认通过 Mac 上的 SSH 隧道连接深圳测试机。在仓库根目录运行 `npm run tunnel` 保持连接，用另一个终端运行 `npm run accounts` 查看三个管理账号。正式登录页只显示账号和密码框。
 
-当前实现包括按角色查看近 30 天业绩、筛选订单和客户、建档查重、归属转交、查看支付及物流状态、站内提醒与老板登记发货。老板可上下架豆款和增减库存，销售只读在售商品。消息在打开期间定期同步。登录凭据只在内存使用。服务器单独校验所有操作。平台包名暂为 `cn.yuroast.staff`，发布前按实际登记核对。
+当前实现包括按角色查看近 30 天业绩、筛选订单和客户、建档查重、归属转交、查看支付及物流状态、站内提醒。老板可上下架豆款和增减库存，销售只读在售商品。消息在打开期间定期同步。
+
+订单管理员登录后直接进入[发货工作台](composeApp/src/commonMain/kotlin/cafe/Dispatch.kt)。默认展示已收款待发货订单，可按状态、订单号、客户、销售、商品或运单查询全部订单。此身份只加载本人资料与履约所需订单、收款及物流信息，不访问客户、豆单、消息和经营数据。订单详情由服务器确认全额收款、状态为待发货时，订单管理员或老板可填写承运商和运单号。销售只能查看。
+
+登录凭据只在内存使用。服务器单独校验所有操作。平台包名暂为 `cn.yuroast.staff`，发布前按实际登记核对。
 
 [交互约定](contracts.json) · [TDD 与自动化验收](TDD.md) · [中文文案资源](resources/zh-Hans.json)
 
@@ -35,10 +39,10 @@ ohpm install
 hvigorw --mode module -p product=default -p module=entry@default -p buildMode=debug assembleHap --no-daemon
 ~~~
 
-宿主接入参考 [CPF 示例](https://gitcode.com/CPF-KMP-CMP/kmp-cmp-example/tree/cmp-example) 的 ABI、控制器和桥接方式。项目仅要求联网，未复制相机、媒体和备份权限。共享业务 UI 在 `App.kt`、`Detail.kt`、`Registration.kt`。HTTP 契约在 [本地 OpenAPI](../../contracts/openapi.local.json)，运行环境只接收源站，不能传入路径、认证信息或查询参数。
+宿主接入参考 [CPF 示例](https://gitcode.com/CPF-KMP-CMP/kmp-cmp-example/tree/cmp-example) 的 ABI、控制器和桥接方式。项目仅要求联网，未复制相机、媒体和备份权限。共享业务 UI 在 `App.kt`、`Dispatch.kt`、`Detail.kt`、`Registration.kt`。HTTP 契约在 [本地 OpenAPI](../../contracts/openapi.local.json)，运行环境只接收源站，不能传入路径、认证信息或查询参数。
 
 ## 核验与发布
 
-在项目根目录运行 `source apps/staff/env.sh && node tools/check-kmp.cjs`，脚本会为 JVM 测试启动临时 Go 服务并注入随机账号凭据，测试结束后关闭。单独运行 jvmTest 时会跳过三个需要 Go 的联调用例，其余交互、领域、隐私与契约测试仍执行。
+在项目根目录运行 `source apps/staff/env.sh && node tools/check-kmp.cjs`，脚本会为 JVM 测试启动临时 Go 服务并注入随机账号凭据，测试结束后关闭。单独运行 jvmTest 时会跳过四个需要 Go 的联调用例，其余交互、领域、隐私与契约测试仍执行。
 
 不提交本机的 local.properties、签名、构建缓存、私钥和开发包。Release 需要显式配置 HTTPS 地址，禁止打入测试账号或采购凭据。目前针对 SSH 隧道内的隔离测试环境，未对接真实微信、证照存储或系统推送。旧的 `harmony/` 是独立 ArkTS 样例，不是本目录的构建产物。

@@ -1,4 +1,8 @@
 {
+  "dispatchDeskPrioritizesPaidOrdersAndHasNoOtherTabs":"待发货优先，隐藏其他岗位入口",
+  "dispatchScopeStaysIsolatedDuringPollingAndRoleChanges":"轮询和账号切换保持订单岗位隔离",
+  "shipmentRequiresMatchedFullSettlementAndRefreshAfterConflict":"核对订单、实付和到账时间，冲突后刷新",
+  "liveDispatchUsesOnlyOrderRequestsAndCanShipAcrossOwners":"跨销售发货和请求权限校验",
   "orderQuickFilterSearchAndReset":"订单搜索、状态筛选及重置","directorySearchAndDashboardShortcuts":"工作台跳转与客户查询",
   "privateDraftClearedAtSignOutAndCatalogHasEmptyState":"退出清空草稿、豆单空状态","ownerReadsReportsAndEditsStock":"查看销售业绩与库存变更",
   "sellerCatalogIsReadOnlyAndMessageMovesOutOfUnread":"销售只读、消息已读过滤","reportWindowUsesBeijingDays":"北京时间自然日边界",

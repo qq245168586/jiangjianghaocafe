@@ -126,7 +126,7 @@ const block = (title,items) => '<div class="io"><h3>'+title+'</h3><ul>'+items.ma
 const item = (label,id,badge) => '<div class="record"><div><b>'+esc(label)+'</b>'+(id?code(id):'')+'</div>'+badge+'</div>'
 const sectionLink = links => '<div class="links">'+links.join('')+'</div>'
 const contrast = (label,detail) => '<details><summary>'+esc(label)+'</summary>'+detail+'</details>'
-const perms={public:'公开入口',parent:'由父级传入',admin:'仅老板',staff:'销售及老板',buyer:'采购人'}
+const perms={public:'公开入口',parent:'由父级传入',admin:'仅老板',staff:'销售及老板',management:'全部管理账号',shipping:'老板及订单管理员',orderManager:'订单管理员',buyer:'采购人'}
 function ui(row) {
  const count=casesPassed(row), d=row.cases.length
  const signature=Object.fromEntries(Object.entries(row).filter(([k])=>['signature','bindings','state','props','returns','models','properties','events'].includes(k)))
@@ -138,7 +138,7 @@ function ui(row) {
   line('交互用例 · '+d,row.cases.map(id=>item(caseTitle(id),id,recorded(passed[row.platform].has(id)))).join(''))+
   contrast('源码路径与签名','<p>'+code('apps/'+row.platform+'/'+row.source)+'</p><pre>'+esc(JSON.stringify(signature,null,2))+'</pre>')
 }
-const actor = {guest:'未登录',invalid:'无效凭据',sales:'销售',admin:'老板',buyer:'采购人'}
+const actor = {order_manager:'订单管理员',guest:'未登录',invalid:'无效凭据',sales:'销售',admin:'老板',buyer:'采购人'}
 const refusal = {scope:'身份或权限不符',emptyCredential:'空凭据',missing:'缺少字段',null:'空请求体',unknown:'未知字段',broken:'JSON 损坏',trailing:'多段 JSON',wrongType:'请求类型错误',notExposed:'本地不提供此操作'}
 function rejected(rows) {
  if(!rows.length)return '<p>'+(result?'本次报告未列此操作的拒绝用例。':'尚未执行，未记录状态码。')+'</p>'

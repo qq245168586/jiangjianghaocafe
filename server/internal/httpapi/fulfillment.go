@@ -73,7 +73,7 @@ func (a *api) registerFulfillment() {
 	a.route(post+mini+orderPath+caseListPath, buyerOnly, fulfillOnce(service.NewCase))
 	a.route(get+mini+caseItemPath, buyerOnly, fulfillRead(service.CaseDetail))
 	a.route(put+mini+caseItemPath+parcelSuffix, buyerOnly, fulfillCommand(service.ReturnParcel))
-	a.route(post+staff+orderPath+noteSuffix, staffOnly, fulfillCommand(service.Followup))
+	a.route(post+staff+orderPath+noteSuffix, sellerOnly, fulfillCommand(service.Followup))
 	a.route(put+staff+shipmentPath, adminOnly, fulfillCommand(service.CorrectShipment))
 	a.route(get+staff+caseListPath, adminOnly, func(actor commerce.User, _ *http.Request) (any, error) { return service.Cases(actor) })
 	a.route(get+staff+caseItemPath, adminOnly, fulfillRead(service.CaseDetail))
@@ -82,7 +82,7 @@ func (a *api) registerFulfillment() {
 	a.route(post+staff+caseItemPath+refundSuffix, adminOnly, fulfillOnce(service.StartRefund))
 	a.route(post+staff+caseItemPath+closeSuffix, adminOnly, fulfillCommand(service.CloseCase))
 	a.route(put+staff+issueRoute, adminOnly, fulfillCommand(service.IssueInvoice))
-	a.route(get+printRoute, staffOnly, fulfillRead(service.PrintCopy))
+	a.route(get+printRoute, sellerOnly, fulfillRead(service.PrintCopy))
 }
 
 const (

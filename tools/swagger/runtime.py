@@ -24,6 +24,7 @@ API = ROOT / "contracts/openapi.local.json"
 ROLE_KEY = {
     "admin": "CAFE_ADMIN_PASSWORD",
     "sales": "CAFE_SALES_PASSWORD",
+    "orders": "CAFE_ORDER_PASSWORD",
     "buyer": "CAFE_BUYER_CODE",
     "guest": "CAFE_GUEST_CODE",
 }
@@ -85,7 +86,7 @@ def backend(binary, port, public_port, persistent=None):
     # Only the persistent SSH-only instance has stable staff passwords. Verification
     # and buyer sessions stay independent from the interactive test instance.
     if persistent:
-        for name in ("admin", "sales"):
+        for name in ("admin", "sales", "orders"):
             secret = os.environ.get(ROLE_KEY[name])
             if secret:
                 if len(secret) < 16:

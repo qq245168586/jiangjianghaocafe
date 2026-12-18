@@ -39,34 +39,34 @@ func (a *api) registerClients() {
 		return a.service.SaveClientPermit(actor, r.PathValue(resourceID), in)
 	})
 	a.route(post+mini+clientStores+"/{id}/permits", buyerOnly, permit)
-	a.route(put+staff+clientStores+"/{id}/permit", staffOnly, permit)
-	a.route(get+staff+clientDetail, staffOnly, func(actor commerce.User, r *http.Request) (any, error) {
+	a.route(put+staff+clientStores+"/{id}/permit", sellerOnly, permit)
+	a.route(get+staff+clientDetail, sellerOnly, func(actor commerce.User, r *http.Request) (any, error) {
 		return a.service.ClientDetail(actor, r.PathValue(resourceID))
 	})
-	a.route(http.MethodPatch+" "+staff+clientDetail, staffOnly, withBody(func(actor commerce.User, r *http.Request, in commerce.ContactUpdate) (any, error) {
+	a.route(http.MethodPatch+" "+staff+clientDetail, sellerOnly, withBody(func(actor commerce.User, r *http.Request, in commerce.ContactUpdate) (any, error) {
 		return a.service.EditClient(actor, r.PathValue(resourceID), in)
 	}))
-	a.route(post+staff+clientDetail+"/licenses", staffOnly, withBody(func(actor commerce.User, r *http.Request, in commerce.CredentialChange) (any, error) {
+	a.route(post+staff+clientDetail+"/licenses", sellerOnly, withBody(func(actor commerce.User, r *http.Request, in commerce.CredentialChange) (any, error) {
 		return a.service.ReplaceClientLicense(actor, r.PathValue(resourceID), in)
 	}))
-	a.route(post+staff+clientDetail+clientStores, staffOnly, withBody(func(actor commerce.User, r *http.Request, in commerce.Address) (any, error) {
+	a.route(post+staff+clientDetail+clientStores, sellerOnly, withBody(func(actor commerce.User, r *http.Request, in commerce.Address) (any, error) {
 		return a.service.NewClientStore(actor, r.PathValue(resourceID), in)
 	}))
-	a.route(post+staff+clientDetail+"/invitations", staffOnly, withBody(func(actor commerce.User, r *http.Request, in commerce.Invitation) (any, error) {
+	a.route(post+staff+clientDetail+"/invitations", sellerOnly, withBody(func(actor commerce.User, r *http.Request, in commerce.Invitation) (any, error) {
 		out, err := a.service.ClientInvite(actor, r.PathValue(resourceID), in)
 		if err == nil {
 			out.URL = a.localURL(r, "/docs#invite-"+out.InviteID)
 		}
 		return out, err
 	}))
-	a.route(remove+staff+clientDetail+"/buyers/{buyerId}", staffOnly, func(actor commerce.User, r *http.Request) (any, error) {
+	a.route(remove+staff+clientDetail+"/buyers/{buyerId}", sellerOnly, func(actor commerce.User, r *http.Request) (any, error) {
 		return a.service.RevokeClientBuyer(actor, r.PathValue(resourceID), r.PathValue("buyerId"))
 	})
 	a.registerClientFiles()
 }
 
 func (a *api) registerClientFiles() {
-	signed := func(role commerce.Role) bool { return role.IsStaff() || role == commerce.Buyer }
+	signed := func(role commerce.Role) bool { return role.IsSeller() || role == commerce.Buyer }
 	a.route(post+commonFiles, signed, withBody(func(actor commerce.User, r *http.Request, in commerce.Upload) (any, error) {
 		out, err := a.service.BeginClientUpload(actor, in)
 		if err == nil {

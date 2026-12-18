@@ -9,7 +9,7 @@ internal fun Customer.maskPhone(): Customer = copy(phone =
     else phone.take(PhonePrefixLength) + Copy.masked + phone.takeLast(PhoneSuffixLength)
 )
 
-@Serializable enum class Role { ADMIN, SALES }
+@Serializable enum class Role { ADMIN, SALES, ORDER_MANAGER }
 @Serializable enum class OrderStatus { UNPAID, TO_SHIP, SHIPPED, COMPLETED, CLOSED }
 
 @Serializable data class User(val id: String, val name: String, val role: Role)
@@ -56,7 +56,12 @@ internal data class Workspace(
     override fun toString() = Copy.masked
 }
 internal enum class Section { Overview, Orders, Customers, Catalog, Messages }
-internal fun User.canShip(order: Order) = role == Role.ADMIN && order.status == OrderStatus.TO_SHIP
+internal val User.ordersOnly get() = role == Role.ORDER_MANAGER
+internal fun User.canShip(order: Order) =
+    (role == Role.ADMIN || ordersOnly) && order.status == OrderStatus.TO_SHIP
+internal fun PayState?.settledFor(order: Order) =
+    this != null && orderId == order.id && status == OrderStatus.TO_SHIP && order.status == status &&
+        !verifying && !paidAt.isNullOrBlank() && paidFen > 0 && paidFen == order.totalFen
 internal fun User.canTransfer() = role == Role.ADMIN
 internal fun Workspace.forSales(id: String?): Workspace {
     if (id == null) return this

@@ -97,7 +97,7 @@ export interface LicenseData {
 export interface StaffInvite {
   name: string
   phone: string
-  role: typeof Role.Admin | typeof Role.Sales
+  role: typeof Role.Admin | typeof Role.Sales | typeof Role.OrderManager
   proof?: string
 }
 export interface Invitation {

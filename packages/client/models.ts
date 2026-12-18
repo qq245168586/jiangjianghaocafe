@@ -1,4 +1,4 @@
-export const Role = { Admin: 'ADMIN', Sales: 'SALES', Buyer: 'BUYER' } as const
+export const Role = { Admin: 'ADMIN', Sales: 'SALES', OrderManager: 'ORDER_MANAGER', Buyer: 'BUYER' } as const
 export type Role = typeof Role[keyof typeof Role]
 
 export const OrderStatus = {

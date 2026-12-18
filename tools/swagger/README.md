@@ -10,7 +10,7 @@
 ## 连接深圳预发布环境
 
 1. 在已配置 SSH 别名 `cafe` 的 Mac 上运行 `npm run tunnel`，保持该终端开启。已有连接可直接复用。
-2. 另开交互终端运行 `npm run accounts`，通过 SSH 查看老板 `admin` 和销售 `sales` 的测试口令。请勿转发、截图或写进代码。
+2. 另开交互终端运行 `npm run accounts`，通过 SSH 查看老板 `admin`、销售 `sales` 和订单管理员 `orders` 的测试口令。请勿转发、截图或写进代码。
 3. 打开[管理网页](http://127.0.0.1:8000/admin/)或在 [iOS 模拟器](../../apps/staff/iosApp/README.md) 中启动 Debug 版本。模拟器默认连接 `http://localhost:8000`。两端管理同一批客户、库存和订单，操作会影响其他使用者。
 
 Go 以 `staging` 模式运行，仅在 `127.0.0.1:8000` 提供 `/admin/`、业务接口和 `/healthz`。网页请求使用同一源站。此环境使用样例业务数据，未接入真实收退款。服务器不提供 Swagger、模拟验证码、身份切换或验收报告。无需向公网开放管理端口。
@@ -32,9 +32,9 @@ python3 -m venv .local/swagger/venv
 
 1. 在本机执行 `npm run deploy:test`。脚本检查契约和发布包规则，在本机隔离环境回归全部接口，再从当前 Git `HEAD` 构建 Linux amd64 版 Go 程序和 Vite 网页。网页使用 `tunnel` 模式与 `/admin/` 基路径。
 2. 脚本经 SSH 流式传输发布包并执行部署命令。包内只含 `cafe`、`REVISION`、`jiangjianghao-test.service` 和 `admin/` 构建后的静态资源。远端校验 SHA-256。服务器不保留项目 Git 仓库、源码、部署脚本、Python 虚拟环境或验收报告。
-3. 保持 SSH 隧道连接，打开[健康检查](http://127.0.0.1:8000/healthz)，确认返回 `{"status":"ok"}`。在本机执行 `npm run test:management`，通过 Chrome 分别登录老板和销售，核对管理页面、订单归属和角色权限，并检查调试入口未开放。截图保存在本机 `.local/launch/web/`。旧版远端验收报告仅供历史追溯。
+3. 保持 SSH 隧道连接，打开[健康检查](http://127.0.0.1:8000/healthz)，确认返回 `{"status":"ok"}`。在本机执行 `npm run test:management`，通过 Chrome 分别登录老板、销售和订单管理员，核对管理页面、订单归属和角色权限，并检查调试入口未开放。截图保存在本机 `.local/launch/web/`。旧版远端验收报告仅供历史追溯。
 
-systemd 以 `cafe-test` 用户运行 `jiangjianghao-test.service`。当前版本目录为 `/opt/jiangjianghao-test/current`。加密业务快照 `/var/lib/cafe-test/test.enc` 和受限环境配置独立于发布包。重启后原会话失效，已有订单和账号口令保留。
+systemd 以 `cafe-test` 用户运行 `jiangjianghao-test.service`。当前版本目录为 `/opt/jiangjianghao-test/current`。加密业务快照 `/var/lib/cafe-test/test.enc` 和受限环境配置独立于发布包。重启后原会话失效，已有订单和账号口令保留。第一次发布带发货岗位的版本时，服务器自行生成独立的 `CAFE_ORDER_PASSWORD`，后续发布复用。此值只供预置订单管理员登录。
 
 ## 在本机使用 Swagger
 
@@ -44,6 +44,7 @@ systemd 以 `cafe-test` 用户运行 `jiangjianghao-test.service`。当前版本
 |---|---|
 | 点击「老板」，展开「管理共用」下的 `staffOrders`，点 Try it out → Execute | 初始共 8 笔，含老板名下的南窗咖啡 |
 | 切换为「销售」，重新点 Execute | 只返回林晓归属的订单，初始共 6 笔 |
+| 切换为「订单管理员」，执行 `staffOrders` 和 `staffPayment` | 查看全部订单和到账结果。可用样例待发货单 YR000086 试 `ship`，未付款新单返回 409，访问客户和员工接口返回 403。 |
 | 切换为「企业采购人」，在「客户小程序」里执行 `miniOrders` | 白昼咖啡自己的订单，初始共 5 笔 |
 | 用企业采购人执行 `placeOrder` | 示例为花魁两袋、黄波旁一袋，合计 464 元。新订单为未付款 |
 | 切换为销售或老板，执行 `messages` | 两个账号各收到一条下单消息，不能手动确认收款 |

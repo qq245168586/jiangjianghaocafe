@@ -243,7 +243,7 @@ func (s *Service) AutoReceive() error {
 }
 
 func (s *Service) Followup(actor User, id string, b Note) (Ack, error) {
-	if !actor.Role.IsStaff() {
+	if !actor.Role.IsSeller() {
 		return Ack{}, Forbidden
 	}
 	if !validMemo(b.Note) {
@@ -262,7 +262,7 @@ func (s *Service) Followup(actor User, id string, b Note) (Ack, error) {
 }
 
 func (s *Service) PrintCopy(actor User, id string) (Order, error) {
-	if !actor.Role.IsStaff() {
+	if !actor.Role.IsSeller() {
 		return Order{}, Forbidden
 	}
 	return commit(s, func(st *state) (Order, error) {

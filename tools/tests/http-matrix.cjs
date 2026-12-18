@@ -11,12 +11,14 @@ const routes = Object.entries(spec.paths).flatMap(([path, methods]) =>
   })))
 const byID = Object.fromEntries(routes.map(route => [route.id, route]))
 const permissions = {
-  staff: ['sales', 'admin'], buyer: ['buyer'], admin: ['admin'], signed: ['sales', 'admin', 'buyer'],
+  staff: ['sales', 'admin'], buyer: ['buyer'], admin: ['admin'], signed: ['sales', 'admin', 'buyer', 'order_manager'],
+  management: ['sales', 'admin', 'order_manager'], shipping: ['admin', 'order_manager'],
+  documents: ['sales','admin','buyer'],
 }
-const roles = ['guest', 'invalid', 'sales', 'admin', 'buyer']
+const roles = ['guest', 'invalid', 'sales', 'admin', 'buyer', 'order_manager']
 const header = { json: 'Content-Type', auth: 'Authorization', retry: 'Idempotency-Key' }
 const bodyType = 'application/json'
-const codes = {400:'INVALID_INPUT',401:'UNAUTHORIZED',403:'FORBIDDEN',404:'NOT_FOUND'}
+const codes = {400:'INVALID_INPUT',401:'UNAUTHORIZED',403:'FORBIDDEN',404:'NOT_FOUND',409:'INVALID_STATUS'}
 const rows = []
 
 function dereference(schema) {
@@ -89,6 +91,7 @@ async function run() {
   }
   await login('sales', 'staffLogin', {account:'sales',password:config.CAFE_SALES_PASSWORD})
   await login('admin', 'staffLogin', {account:'admin',password:config.CAFE_ADMIN_PASSWORD})
+  await login('order_manager', 'staffLogin', {account:'orders',password:config.CAFE_ORDER_PASSWORD})
   await login('buyer', 'miniLogin', {code:config.CAFE_BUYER_CODE})
 
   async function rejects(op,role,variant,body,status,options) {
@@ -136,13 +139,15 @@ async function run() {
   }
 
   // Preserve the historical blocked-path rows, including the non-public payment
-  // callback in ordinary dev mode. Neither admin nor sales can create orders.
+  // callback in ordinary dev mode. Management accounts cannot create orders.
   for (const path of ['/api/v1/staff/orders','/api/v1/staff/orders/x/confirm-payment','/api/v1/hooks/wechat/transactions','/api/v1/hooks/wechat/refunds']) {
-    for (const actor of ['sales','admin','buyer']) {
+    for (const actor of ['sales','admin','buyer','order_manager']) {
       await rejects({id:'blocked'+path,path,method:'POST'},actor,'notExposed','{}',404)
     }
   }
 
+  const expectedAccess = ['logout','profile','ship','staffOrder','staffOrders','staffParcel','staffPayment']
+  assert.deepEqual(routes.filter(r=>permissions[r.op['x-access']]?.includes('order_manager')).map(r=>r.id).sort(),expectedAccess)
   const dateRange = '?from=2025-01-01&to=2026-12-31'
   await rejects(byID.reports,'sales','anotherSeller',undefined,403,{query:dateRange+'&salesId=admin'})
   await rejects(byID.reports,'admin','duplicateFrom',undefined,400,{query:dateRange+'&from=2025-01-01'})
@@ -169,6 +174,12 @@ async function run() {
   })
   const opened = await call(byID.newCase,'buyer',claim,{...known,headers:{[header.retry]:randomUUID()}})
   assert.ok(opened.status===200 && opened.data.id,'refund precondition')
+  const shipment=require('../swagger/fixtures.json').bodies.ship
+  for (const actor of ['admin','order_manager']) {
+    await rejects(byID.ship,actor,'pendingRefund',JSON.stringify(shipment),409,known)
+    await rejects(byID.ship,actor,'forgedPayment',JSON.stringify({...shipment,paidFen:order.data.totalFen}),400,known)
+  }
+  assert.equal((await call(byID.staffOrder,'order_manager',undefined,known)).data.status,order.data.status)
   const {skuId,priceFen} = order.data.items[0]
   const inputs = {
     placeOrder:['buyer',{customerVersion:1,items:[{skuId,expectedPriceFen:priceFen,quantity:1}]}],

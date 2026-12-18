@@ -21,7 +21,7 @@ release="$base/releases/$rev"
 for key in CAFE_SNAPSHOT_KEY CAFE_ADMIN_PASSWORD CAFE_SALES_PASSWORD; do
   grep -q "^$key=." "$envfile"
 done
-if grep -Evq '^CAFE_(SNAPSHOT_KEY|ADMIN_PASSWORD|SALES_PASSWORD|BUYER_CODE)=.+$' "$envfile"; then
+if grep -Evq '^CAFE_(SNAPSHOT_KEY|ADMIN_PASSWORD|SALES_PASSWORD|ORDER_PASSWORD|BUYER_CODE)=.+$' "$envfile"; then
   echo 'Unexpected runtime settings' >&2
   exit 1
 fi
@@ -62,6 +62,12 @@ if ! grep -q '^CAFE_BUYER_CODE=' "$envfile"; then
   code=$(openssl rand -hex 24)
   printf 'CAFE_BUYER_CODE=%s\n' "$code" >> "$envfile"
   unset code
+fi
+# Generate the dedicated shipping login on the host once. Reuse it across releases.
+if ! grep -q '^CAFE_ORDER_PASSWORD=' "$envfile"; then
+  dispatch_secret=$(openssl rand -hex 12)
+  printf 'CAFE_ORDER_PASSWORD=%s\n' "$dispatch_secret" >> "$envfile"
+  unset dispatch_secret
 fi
 cp "$config" "$work/previous.service"
 activate() {

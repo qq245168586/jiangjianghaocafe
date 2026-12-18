@@ -78,7 +78,7 @@ func kindAllowed(actor User, kind string) bool {
 	case clientReturn:
 		return actor.Role == Buyer
 	case clientPermit, clientLicense:
-		return actor.Role == Buyer || actor.Role.IsStaff()
+		return actor.Role == Buyer || actor.Role.IsSeller()
 	default:
 		return false
 	}
@@ -110,7 +110,7 @@ func (st *state) attachClientFile(customerID, ref string) {
 }
 
 func (st *state) canReadClientFile(actor User, file clientFile) bool {
-	if len(file.Data) == 0 {
+	if len(file.Data) == 0 || (actor.Role != Buyer && !actor.Role.IsSeller()) {
 		return false
 	}
 	if actor.Role.IsStaff() {

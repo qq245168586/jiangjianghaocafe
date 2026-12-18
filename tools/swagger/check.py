@@ -37,7 +37,7 @@ class Run:
             return next(p["example"] for p in entry["parameters"] if p["name"] == "Idempotency-Key")
 
         assert sample_key(self.doc) != sample_key(next_doc)
-        assert http.get("/docs").raise_for_status().text.count("data-role=") == 4
+        assert http.get("/docs").raise_for_status().text.count("data-role=") == len(ROLE_LOGIN)
         assert http.get("/_ui/swagger-ui-bundle.js").status_code == 200
         assert http.get("/_ui/swagger-ui.css").status_code == 200
         if (ROOT / "REVISION").is_file():
@@ -159,17 +159,10 @@ class Run:
         self.call("verify", role, body=command, expect=401)
         return grant["proof"]
 
-    def team(self):
+    def activate_staff(self, invitation):
         call = self.call
-        admin = call("profile")
-        assert admin["id"] == "admin"
-        assert len(call("sales", "sales")) == 1
-        assert any(u["id"] == admin["id"] for u in call("sales"))
-        assert len(call("employees")) == 2
-        call("employees", "sales", expect=403)
-        sample = FIXTURE["bodies"]
-        invite = call("inviteStaff", body=sample["inviteStaff"])
-        mobile = sample["inviteStaff"]["phone"]
+        invite = call("inviteStaff", body=invitation)
+        mobile = invitation["phone"]
         command = {"proof": self.proof("ACTIVATE", mobile), "newPassword": secrets.token_urlsafe(20)}
         call("resetPassword", None, body=command)
         call("resetPassword", None, body=command, expect=401)
@@ -177,7 +170,13 @@ class Run:
             "staffLogin", None, body={"account": invite["id"], "password": command["newPassword"]}
         )
         self.tokens["new"] = staff["token"]
-        assert call("profile", "new")["id"] == invite["id"]
+        profile = call("profile", "new")
+        assert profile["id"] == invite["id"] and profile["role"] == invitation["role"]
+        if profile["role"] == "ORDER_MANAGER":
+            assert all(u["id"] != invite["id"] for u in call("sales"))
+            assert call("staffOrders", "new") == call("staffOrders")
+            call("customers", "new", expect=403)
+            call("employees", "new", expect=403)
         change = {
             "proof": self.proof("STEP_UP", DEMO["mobiles"]["admin"], "admin"),
             "status": "FROZEN",
@@ -185,6 +184,21 @@ class Run:
         }
         call("employeeStatus", body=change, args={"id": invite["id"]})
         call("profile", "new", expect=401)
+        return [command["newPassword"], mobile]
+
+    def team(self):
+        call = self.call
+        admin = call("profile")
+        assert admin["id"] == "admin"
+        assert len(call("sales", "sales")) == 1
+        assert any(u["id"] == admin["id"] for u in call("sales"))
+        assert {u["role"] for u in call("employees")} == {"ADMIN", "SALES", "ORDER_MANAGER"}
+        assert call("profile", "orders")["role"] == "ORDER_MANAGER"
+        assert all(u["role"] != "ORDER_MANAGER" for u in call("sales"))
+        call("employees", "sales", expect=403)
+        sample = FIXTURE["bodies"]
+        protected = self.activate_staff(sample["inviteStaff"])
+        protected += self.activate_staff(FIXTURE["orderManager"])
         self.call("preference", "sales", body=sample["preference"])
         device = {"id": "demo-staff-device"}
         self.call("registerDevice", "sales", args=device, body=sample["registerDevice"])
@@ -196,7 +210,7 @@ class Run:
         assert any(e["action"] == "employeeStatus" for e in audit)
         assert all(
             secret not in json.dumps(audit)
-            for secret in [*self.env.credentials.values(), command["newPassword"], mobile]
+            for secret in [*self.env.credentials.values(), *protected]
         )
 
     def orders(self):
@@ -214,6 +228,9 @@ class Run:
         assert call("miniOrder", "buyer", args=target) == order
         assert all(o["salesId"] == "sales" for o in call("staffOrders", "sales"))
         assert len(call("staffOrders")) > len(call("staffOrders", "sales"))
+        assert call("staffOrders", "orders") == call("staffOrders")
+        assert call("staffOrder", "orders", args=target) == order
+        call("placeOrder", "orders", body=sample, expect=403)
         assert all(c["salesId"] == "sales" for c in call("customers", "sales"))
         call("staffOrder", "sales", args={"id": "YR000085"}, expect=404)
         call("ship", args=target, body=FIXTURE["bodies"]["ship"], expect=409)
@@ -230,7 +247,7 @@ class Run:
         self.team()
         for actor in ROLE_LOGIN:
             self.call("logout", actor)
-            self.call("profile" if actor in ("admin", "sales") else "customer", actor, expect=401)
+            self.call("profile" if ROLE_LOGIN[actor] == "staff" else "customer", actor, expect=401)
         passed = {r["id"] for r in self.results if r["status"] < 300}
         missing = sorted(set(self.index) - passed)
         assert not missing, ("missing", missing)

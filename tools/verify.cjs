@@ -12,7 +12,7 @@ const now=Date.now()
 function run(label,cmd,args) {
  process.stdout.write('• '+label+'  ')
  const result=spawnSync(cmd,args,{encoding:'utf8',env:{...process.env,NO_COLOR:'1',FORCE_COLOR:undefined,
-  CAFE_STATE:'',CAFE_SNAPSHOT_KEY:'',CAFE_API_BASE_URL:'',CAFE_ADMIN_PASSWORD:'',CAFE_SALES_PASSWORD:'',CAFE_BUYER_CODE:''},
+  CAFE_STATE:'',CAFE_SNAPSHOT_KEY:'',CAFE_API_BASE_URL:'',CAFE_ADMIN_PASSWORD:'',CAFE_SALES_PASSWORD:'',CAFE_ORDER_PASSWORD:'',CAFE_BUYER_CODE:''},
   maxBuffer:12*1024*1024})
  const out=(result.stdout||'')+'\n'+(result.stderr||'')
  fs.writeFileSync(path.join(work,label+'.log'),out,{mode:0o600})

@@ -9,13 +9,15 @@ interface Group {
 }
 const paid = new Set<OrderStatus>([OrderStatus.ToShip, OrderStatus.Shipped, OrderStatus.Completed])
 
+export const isPaidOrder = (status: OrderStatus) => paid.has(status)
+
 /** Display-only summary of the orders already authorized by the server. */
 export function paidSummary(orders: readonly Order[], byOwner: boolean) {
   const groups = new Map<string, Group>()
   let totalFen = 0
   let count = 0
   for (const order of orders) {
-    if (!paid.has(order.status)) continue
+    if (!isPaidOrder(order.status)) continue
     const id = byOwner ? order.salesId : order.customerId
     const name = byOwner ? order.salesName : order.customerName
     const group = groups.get(id) ?? { id, name, totalFen: 0, count: 0 }
@@ -40,7 +42,7 @@ export function paidTimeline(orders: readonly Order[], days: number, now = Date.
   }))
   const byDay = new Map(entries.map(item => [item.date, item]))
   for (const order of orders) {
-    if (!paid.has(order.status)) continue
+    if (!isPaidOrder(order.status)) continue
     const stamp = Date.parse(order.createdAt)
     if (!Number.isFinite(stamp)) continue
     const day = byDay.get(dayKey(stamp))

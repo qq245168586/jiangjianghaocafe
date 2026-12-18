@@ -24,7 +24,7 @@ function fields(spec) {
 const models = {
   Health:'status',
   Error:'code',
-  User:'id name role:ADMIN|SALES|BUYER',
+  User:'id name role:ADMIN|SALES|BUYER|ORDER_MANAGER',
   StaffLogin:'account password:secret',
   MiniLogin:'code:secret',
   Session:'token user:User',
@@ -81,7 +81,7 @@ const models = {
   Publish:'visible:bool version:count',
   InventoryChange:'quantityDelta:delta reason batch? roastDate?:date version:count',
   Movement:'id skuId quantityDelta:delta reason at:time operator',
-  StaffInvite:'name phone role:ADMIN|SALES proof?:secret',
+  StaffInvite:'name phone role:ADMIN|SALES|ORDER_MANAGER proof?:secret',
   StaffChange:'status:ACTIVE|FROZEN|DISABLED version:count proof:secret',
   Preference:'pushEnabled:bool',
   Device:'platform:IOS|ANDROID|HARMONY token:secret',

@@ -31,7 +31,7 @@ type salesPeriod struct {
 }
 
 func (st *state) scopedPeriod(actor User, from, to, salesID string) (salesPeriod, error) {
-	if !actor.Role.IsStaff() {
+	if !actor.Role.IsSeller() {
 		return salesPeriod{}, Forbidden
 	}
 	if actor.Role == Sales {
@@ -48,7 +48,7 @@ func (st *state) scopedPeriod(actor User, from, to, salesID string) (salesPeriod
 	if err != nil || finish.Before(start) || !finish.Before(start.AddDate(maxReportYears, 0, 0)) {
 		return salesPeriod{}, InvalidInput
 	}
-	if salesID != "" && !st.Users[salesID].Role.IsStaff() {
+	if salesID != "" && !st.Users[salesID].Role.IsSeller() {
 		return salesPeriod{}, NotFound
 	}
 	return salesPeriod{start: start, end: finish.AddDate(0, 0, 1), salesID: salesID}, nil
@@ -86,7 +86,7 @@ type aggregate struct {
 func (st *state) salesRows(period salesPeriod) ([]Report, error) {
 	ledger := map[string]*aggregate{}
 	for _, u := range st.Users {
-		if u.Role.IsStaff() && period.includes(u.ID) {
+		if u.Role.IsSeller() && period.includes(u.ID) {
 			ledger[u.ID] = &aggregate{report: Report{SalesID: u.ID, SalesName: u.Name}, customers: map[string]struct{}{}}
 		}
 	}

@@ -74,20 +74,20 @@ func (a *api) registerTeam() {
 		return a.service.ChangeStaff(u, r.PathValue(resourceID), b)
 	}))
 	a.route(get+staff+"/profile", staffOnly, func(u commerce.User, _ *http.Request) (any, error) { return u, nil })
-	a.route(put+staff+"/preferences", staffOnly, withBody(func(u commerce.User, _ *http.Request, b preference) (any, error) {
+	a.route(put+staff+"/preferences", sellerOnly, withBody(func(u commerce.User, _ *http.Request, b preference) (any, error) {
 		return a.service.Preference(u, b.PushEnabled)
 	}))
-	a.route(put+staff+messagesPath+"/{id}/read", staffOnly, func(u commerce.User, r *http.Request) (any, error) {
+	a.route(put+staff+messagesPath+"/{id}/read", sellerOnly, func(u commerce.User, r *http.Request) (any, error) {
 		if r.ContentLength != 0 || len(r.TransferEncoding) > 0 {
 			return nil, commerce.InvalidInput
 		}
 		return a.service.MarkRead(u, r.PathValue(resourceID))
 	})
 	a.route(get+staff+"/audit", adminOnly, func(u commerce.User, _ *http.Request) (any, error) { return a.service.Audit(u) })
-	a.route(put+devicePath, staffOnly, withBody(func(u commerce.User, r *http.Request, b device) (any, error) {
+	a.route(put+devicePath, sellerOnly, withBody(func(u commerce.User, r *http.Request, b device) (any, error) {
 		return a.service.Device(u, r.Header.Get(authorizationHeader), r.PathValue(resourceID), b.Platform, b.Token, false)
 	}))
-	a.route(remove+devicePath, staffOnly, func(u commerce.User, r *http.Request) (any, error) {
+	a.route(remove+devicePath, sellerOnly, func(u commerce.User, r *http.Request) (any, error) {
 		return a.service.Device(u, r.Header.Get(authorizationHeader), r.PathValue(resourceID), "", "", true)
 	})
 	a.route(post+commonPrefix+"/challenges", nil, withBody(func(_ commerce.User, r *http.Request, b challenge) (any, error) {

@@ -27,7 +27,14 @@ final class WorkspaceTests: XCTestCase {
         add(attachment)
     }
 
-    private func check(_ account: String, key: String) throws {
+    private func awaitEnabled(_ identifier: String) -> XCUIElement {
+        let value = awaitItem(identifier)
+        let enabled = expectation(for: NSPredicate(format: "enabled == true"), evaluatedWith: value)
+        wait(for: [enabled], timeout: 20)
+        return value
+    }
+
+    private func check(_ account: String, key: String, dispatch: Bool = false) throws {
         guard let password = environment[key], !password.isEmpty else {
             throw XCTSkip("Set the runner-only staff credential")
         }
@@ -38,20 +45,47 @@ final class WorkspaceTests: XCTestCase {
         secure.tap()
         app.typeText(password)
         awaitItem("staff-submit").tap()
-        _ = awaitItem("overview-sales")
-        capture(account + "-overview")
-        for section in ["Orders", "Customers", "Catalog", "Messages"] {
-            awaitItem("nav-" + section).tap()
-            capture(account + "-" + section)
+        if dispatch {
+            _ = awaitItem("dispatch-desk")
+            _ = awaitEnabled("staff-logout")
+            for key in ["overview-sales", "nav-Overview", "nav-Orders", "nav-Customers", "nav-Catalog", "nav-Messages"] {
+                XCTAssertFalse(item(key).exists, key)
+            }
+            capture(account + "-desk")
+            let pending = item("dispatch-order")
+            if pending.exists {
+                pending.tap()
+                _ = awaitItem("dispatch-loaded")
+                capture(account + "-paid")
+                awaitEnabled("dispatch-back").tap()
+            }
+            awaitItem("dispatch-all").tap()
+            let row = awaitItem("dispatch-order")
+            capture(account + "-orders")
+            row.tap()
+            _ = awaitItem("dispatch-loaded")
+            capture(account + "-detail")
+            awaitEnabled("dispatch-back").tap()
+        } else {
+            _ = awaitItem("overview-sales")
+            _ = awaitEnabled("staff-logout")
+            XCTAssertFalse(item("dispatch-desk").exists)
+            capture(account + "-overview")
+            for section in ["Orders", "Customers", "Catalog", "Messages"] {
+                awaitItem("nav-" + section).tap()
+                capture(account + "-" + section)
+            }
         }
-        awaitItem("staff-logout").tap()
+        awaitEnabled("staff-logout").tap()
         _ = awaitItem("staff-account")
         XCTAssertFalse(item("overview-sales").exists)
+        XCTAssertFalse(item("dispatch-desk").exists)
     }
 
     func testBothRoles() throws {
         capture("sign-in")
         try check("admin", key: "CAFE_ADMIN_PASSWORD")
         try check("sales", key: "CAFE_SALES_PASSWORD")
+        try check("orders", key: "CAFE_ORDER_PASSWORD", dispatch: true)
     }
 }

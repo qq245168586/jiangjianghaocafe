@@ -1,4 +1,5 @@
 {
+  "orderManager":{"name":"徐安","phone":"13800001889","role":"ORDER_MANAGER"},
   "bodies":{
     "placeOrder":{"customerVersion":1,"items":[{"skuId":"huakui","quantity":2,"expectedPriceFen":16800},{"skuId":"bourbon","quantity":1,"expectedPriceFen":12800}]},
     "inviteStaff":{"name":"季楠","phone":"13800001888","role":"SALES"},

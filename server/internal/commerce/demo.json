@@ -11,6 +11,11 @@
       "role": "SALES"
     },
     {
+      "id": "orders",
+      "name": "周宁",
+      "role": "ORDER_MANAGER"
+    },
+    {
       "id": "buyer",
       "name": "苏晴",
       "role": "BUYER"
@@ -149,6 +154,7 @@
   ],
   "mobiles": {
     "admin": "13800001001",
-    "sales": "13800001002"
+    "sales": "13800001002",
+    "orders": ""
   }
 }
