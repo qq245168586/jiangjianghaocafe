@@ -4,21 +4,17 @@ import { money, type BeanDetail, type Product } from '@client'
 import { zh } from '@staff/zh'
 import { useOperations, useAction, useQuery } from '../operations'
 import { productImage } from '../attachments'
+import { productArt } from '../productArt'
 import { QueryNotice } from './Common'
 import { BeanEditor, SpecEditor, StockEditor } from './Inventory'
-import sun from '../assets/sun.svg'
-import gold from '../assets/gold.svg'
-import mist from '../assets/mist.svg'
-import pine from '../assets/pine.svg'
 
-const images = new Map(Object.entries({sun, gold, mist, pine}))
 export function ProductPhoto({imageId}: {imageId: string}) {
   const {api}=useOperations()
-  const [image,setImage]=useState(images.get(imageId))
+  const [image,setImage]=useState(productArt.get(imageId))
   useEffect(()=>{
-    const builtIn=images.get(imageId)
-    setImage(builtIn)
-    if (builtIn || !imageId) return
+    const artwork=productArt.get(imageId)
+    setImage(artwork)
+    if (artwork || !imageId) return
     let live=true, url=''
     productImage(api, imageId).then(file=>{
       if (!live) return
@@ -27,7 +23,7 @@ export function ProductPhoto({imageId}: {imageId: string}) {
     }).catch(()=>{ /* Use the neutral fallback for inaccessible attachments. */ })
     return ()=>{ live=false; if(url) URL.revokeObjectURL(url) }
   },[imageId,api])
-  return <div className="photo">{image?<img src={image} alt="" />:<Coffee/>}</div>
+  return <div className="photo">{image?<img src={image} alt="" referrerPolicy="no-referrer" onError={()=>setImage(undefined)}/>:<Coffee/>}</div>
 }
 const Editor = { Bean:0, Spec:1, Stock:2 } as const
 type Edit = { type:typeof Editor.Bean; detail?: BeanDetail } | {type:typeof Editor.Spec; detail: BeanDetail}

@@ -1,0 +1,62 @@
+{
+  "products": [
+    {
+      "id": "kenya", "artworkKey": "kenya", "name": "肯尼亚 · 涅里",
+      "origin": "肯尼亚", "category": "手冲", "roast": "浅烘焙", "process": "水洗",
+      "flavor": "黑加仑、红柚、蜂蜜", "weightGrams": 250, "priceFen": 9800, "available": 38
+    },
+    {
+      "id": "huila", "artworkKey": "huila", "name": "哥伦比亚 · 薇拉",
+      "origin": "哥伦比亚", "category": "手冲", "roast": "中浅烘焙", "process": "蜜处理",
+      "flavor": "黄桃、红苹果、焦糖", "weightGrams": 500, "priceFen": 11800, "available": 48
+    },
+    {
+      "id": "mandheling", "artworkKey": "mandheling", "name": "印尼 · 曼特宁",
+      "origin": "印度尼西亚", "category": "单品 SOE", "roast": "深烘焙", "process": "湿刨",
+      "flavor": "松木、黑巧、香料", "weightGrams": 1000, "priceFen": 18800, "available": 26
+    },
+    {
+      "id": "harbor", "artworkKey": "harbor", "name": "姜姜好 · 海港拼配",
+      "origin": "巴西、哥伦比亚", "category": "意式拼配", "roast": "中深烘焙", "process": "日晒、水洗",
+      "flavor": "烤榛子、太妃糖、可可", "weightGrams": 1000, "priceFen": 14800, "available": 96
+    }
+  ],
+  "customers": [
+    {
+      "id": "showcase-tide", "name": "深圳市潮汐小馆餐饮有限公司", "type": "COMPANY",
+      "creditCode": "91000000MAJJH0001B", "licenseRef": "demo-tide", "salesId": "admin",
+      "contact": "夏禾", "phone": "0755-00001001", "address": "深圳市南山区潮声里 1 号潮汐小馆"
+    },
+    {
+      "id": "showcase-lane", "name": "巷尾咖啡铺", "type": "SOLE_TRADER", "operatorName": "周芒",
+      "creditCode": "92000000MAJJH0002B", "licenseRef": "demo-lane", "salesId": "sales",
+      "contact": "周芒", "phone": "0755-00001002", "address": "深圳市福田区初晴巷 2 号巷尾咖啡铺"
+    },
+    {
+      "id": "showcase-cedar", "name": "深圳市杉野烘焙有限公司", "type": "COMPANY",
+      "creditCode": "91000000MAJJH0003H", "licenseRef": "demo-cedar", "salesId": "sales",
+      "contact": "江桐", "phone": "0755-00001003", "address": "深圳市宝安区山风里 3 号杉野烘焙"
+    },
+    {
+      "id": "showcase-kite", "name": "纸鸢咖啡馆", "type": "SOLE_TRADER", "operatorName": "许舟",
+      "creditCode": "92000000MAJJH0004H", "licenseRef": "demo-kite", "salesId": "admin",
+      "contact": "许舟", "phone": "0755-00001004", "address": "深圳市罗湖区纸鸢巷 4 号纸鸢咖啡馆"
+    }
+  ],
+  "history": [
+    {"id":"JJH0001","customerId":"daylight","skuId":"kenya","quantity":2,"status":"UNPAID","minutesAgo":2},
+    {"id":"JJH0002","customerId":"showcase-tide","skuId":"harbor","quantity":12,"status":"TO_SHIP","minutesAgo":16},
+    {"id":"JJH0003","customerId":"showcase-lane","skuId":"huila","quantity":4,"status":"TO_SHIP","minutesAgo":49},
+    {"id":"JJH0004","customerId":"daylight","skuId":"mandheling","quantity":3,"status":"TO_SHIP","hoursAgo":2},
+    {"id":"JJH0005","customerId":"showcase-cedar","skuId":"harbor","quantity":18,"status":"TO_SHIP","hoursAgo":4},
+    {"id":"JJH0006","customerId":"showcase-kite","skuId":"kenya","quantity":8,"status":"SHIPPED","carrier":"顺丰速运","trackingNo":"SF0000003006","hoursAgo":8},
+    {"id":"JJH0007","customerId":"daylight","skuId":"huila","quantity":6,"status":"SHIPPED","carrier":"顺丰速运","trackingNo":"SF0000003007","hoursAgo":23},
+    {"id":"JJH0008","customerId":"showcase-tide","skuId":"mandheling","quantity":6,"status":"SHIPPED","carrier":"中通快递","trackingNo":"ZT0000003008","hoursAgo":32},
+    {"id":"JJH0009","customerId":"daylight","skuId":"kenya","quantity":4,"status":"CLOSED","hoursAgo":45},
+    {"id":"JJH0010","customerId":"daylight","skuId":"harbor","quantity":10,"status":"COMPLETED","carrier":"顺丰速运","trackingNo":"SF0000003010","hoursAgo":68,"receivedHoursAgo":27},
+    {"id":"JJH0011","customerId":"showcase-lane","skuId":"mandheling","quantity":3,"status":"COMPLETED","carrier":"中通快递","trackingNo":"ZT0000003011","hoursAgo":125,"receivedHoursAgo":93},
+    {"id":"JJH0012","customerId":"showcase-kite","skuId":"huila","quantity":4,"status":"COMPLETED","carrier":"顺丰速运","trackingNo":"SF0000003012","hoursAgo":193,"receivedHoursAgo":163},
+    {"id":"JJH0013","customerId":"showcase-cedar","skuId":"kenya","quantity":12,"status":"COMPLETED","carrier":"顺丰速运","trackingNo":"SF0000003013","hoursAgo":317,"receivedHoursAgo":282},
+    {"id":"JJH0014","customerId":"showcase-tide","skuId":"harbor","quantity":20,"status":"COMPLETED","carrier":"中通快递","trackingNo":"ZT0000003014","hoursAgo":485,"receivedHoursAgo":446}
+  ]
+}

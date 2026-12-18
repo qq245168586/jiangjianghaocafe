@@ -43,3 +43,25 @@ test('The release gate permits only executable, revision, unit and built managem
   fs.symlinkSync(file('REVISION'),script)
   assert.notEqual(pack().status,0)
 })
+
+test('only the eight known product keys select same-origin media in tunnel mode', async()=>{
+  async function artwork(mode) {
+    const result = buildSync({
+      bundle:true, write:false, platform:'node', format:'esm', logLevel:'silent',
+      entryPoints:['apps/web/src/productArt.ts'], loader:{'.svg':'dataurl'},
+      define:{'import.meta.env.MODE':JSON.stringify(mode)},
+    })
+    return (await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'))).productArt
+  }
+  const original = ['sun','gold','mist','pine']
+  const remote = await artwork('tunnel')
+  const keys = [...original,'kenya','huila','mandheling','harbor']
+  assert.equal(remote.size,keys.length)
+  for(const key of keys) assert.equal(remote.get(key),'/media/products/'+key+'.png')
+  for(const key of ['','upload-123','../gold','sun?x','https://example.test','__proto__']) {
+    assert.equal(remote.get(key),undefined)
+  }
+  const local = await artwork('development')
+  assert.equal(local.size,original.length)
+  for(const key of original) assert.match(local.get(key),/^data:image\/svg\+xml/)
+})

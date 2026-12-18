@@ -1,8 +1,8 @@
 import type { Product, OrderLine, PlaceOrder } from '@client'
 import { notify, t, quantityAllowed } from './resources'
 
-const cartKey = 'yuroast.mini.bag.v1'
-const pendingKey = 'yuroast.mini.pending.v1.'
+const cartKey = __STORAGE_PREFIX__ + 'bag.v1'
+const pendingKey = __STORAGE_PREFIX__ + 'pending.v1.'
 const cartTabIndex = 1
 const maxBadge = 99
 let counts: Record<string, number> = Object.create(null)

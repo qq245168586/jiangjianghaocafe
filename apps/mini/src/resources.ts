@@ -47,15 +47,10 @@ export const image = {
   icon: '/static/icon.png',
   ridge: '/static/ridge.png',
 } as const
-const artwork: Record<string, string> = {
-  sun: '/static/sun.png',
-  gold: '/static/gold.png',
-  mist: '/static/mist.png',
-  pine: '/static/pine.png',
-}
+const artwork = __PRODUCT_ART__
 export function styleFor(key?: string) {
-  return key && Object.prototype.hasOwnProperty.call(artwork, key)
-    ? { tone: key, src: artwork[key] }
+  return typeof key === 'string' && Object.prototype.hasOwnProperty.call(artwork, key)
+    ? { ...artwork[key] }
     : { tone: 'mist', src: image.brand }
 }
 export const describe = (p: Product) => [p.roast, p.process].filter(Boolean).join(' · ')

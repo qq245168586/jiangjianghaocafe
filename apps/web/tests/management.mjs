@@ -21,7 +21,14 @@ const loopback = '127.0.0.1'
 const ports = { api: 18081, web: 5173 }
 const origin = 'http://' + loopback + ':'
 const api = origin + ports.api
-const web = origin + ports.web
+// Keep an active local development server untouched while exercising the same allowed port.
+let webHost = loopback
+try { await available(ports.web, loopback) } catch (err) {
+  if (err.code !== 'EADDRINUSE') throw err
+  webHost = '::1'
+  await available(ports.web, webHost)
+}
+const web = (webHost === loopback ? origin : 'http://[::1]:') + ports.web
 const procs = []
 const errors = []
 const observed = new Set()
@@ -59,11 +66,11 @@ const startPage = async browser => {
   return page
 }
 
-function available(port) {
+function available(port, host) {
   return new Promise((resolve, reject) => {
     const socket = createServer()
     socket.once('error', reject)
-    socket.listen(port, loopback, () => socket.close(resolve))
+    socket.listen(port, host, () => socket.close(resolve))
   })
 }
 function start(cwd, exe, args, settings = {}) {
@@ -259,7 +266,7 @@ async function offline(page) {
 
 let browser
 try {
-  await Promise.all(Object.values(ports).map(available))
+  await available(ports.api, loopback)
   mkdirSync(tmp, { recursive: true })
   execFileSync(go, ['build', '-o', testBinary, './cmd/cafe'], {
     cwd: paths.server, env: { ...process.env, GOCACHE: paths.server + '.local/build' },
@@ -268,7 +275,7 @@ try {
     CAFE_PORT: String(ports.api), CAFE_STATE: '', CAFE_ADMIN_PASSWORD: password.admin,
     CAFE_SALES_PASSWORD: password.sales, CAFE_ORDER_PASSWORD: password.orders, CAFE_BUYER_CODE: password.buyer,
   })
-  start(paths.web, './node_modules/.bin/vite', [], { VITE_API_BASE_URL: api })
+  start(paths.web, './node_modules/.bin/vite', ['--host', webHost], { VITE_API_BASE_URL: api })
   await Promise.all([waitFor(api + '/healthz'), waitFor(web)])
   browser = await chromium.launch({ channel: 'chrome' })
   await step('WEB-UI01','login offline clears password and stays signed out',()=>loginFailure(browser))

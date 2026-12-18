@@ -46,6 +46,7 @@ type registrationRecord struct {
 }
 
 type state struct {
+	ShowcaseBatch string `json:",omitempty"`
 	Users         map[string]User
 	Bindings      map[string]string
 	Clients       ClientState
@@ -83,9 +84,10 @@ func (st *state) clone() (state, error) {
 
 // Service is the single-process transactional store for the test deployment.
 type Service struct {
-	otp  string
-	mu   sync.RWMutex
-	data state
+	otp       string
+	mu        sync.RWMutex
+	data      state
+	readImage func(string) ([]byte, bool)
 
 	now  func() time.Time
 	save func(state) error
@@ -154,6 +156,10 @@ func readSnapshot(path string, destination *state, aead cipher.AEAD) error {
 	if err != nil {
 		return err
 	}
+	return decodeSnapshot(raw, destination, aead)
+}
+
+func decodeSnapshot(raw []byte, destination *state, aead cipher.AEAD) error {
 	plain, err := openSnapshot(aead, raw)
 	if err != nil {
 		return err

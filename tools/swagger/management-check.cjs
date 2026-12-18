@@ -8,6 +8,9 @@ const copy=require('../../packages/staff/resources/zh-CN.json')
 const base='http://127.0.0.1:8000'
 const target=path.join(__dirname,'../../.local/launch/web')
 const host=process.env.CAFE_TEST_HOST || 'cafe'
+const originalArt=['sun','gold','mist','pine']
+const productArt=[...originalArt,'kenya','huila','mandheling','harbor']
+const productURL=key=>base+'/media/products/'+key+'.png'
 
 function credentials(){
   assert(/^[\w][\w.-]*$/.test(host))
@@ -15,6 +18,28 @@ function credentials(){
     "grep -E '^CAFE_(ADMIN|SALES|ORDER)_PASSWORD=' /etc/jiangjianghao-test.env"],{encoding:'utf8'})
   const settings=Object.fromEntries(out.trim().split('\n').map(line=>line.split('=')))
   return {admin:settings.CAFE_ADMIN_PASSWORD,sales:settings.CAFE_SALES_PASSWORD,orders:settings.CAFE_ORDER_PASSWORD}
+}
+
+async function inspectCatalog(page){
+  const catalog=page.waitForResponse(r=>r.url()===base+'/api/v1/staff/catalog')
+  await page.locator('nav').getByRole('button',{name:copy.catalog,exact:true}).click()
+  const rows=await (await catalog).json()
+  const expected=rows.length===originalArt.length?originalArt:productArt
+  const cards=page.locator('.bean-card')
+  await cards.first().waitFor()
+  assert.equal(await cards.count(),rows.length)
+  await Promise.all(expected.map(async key=>{
+    const index=rows.findIndex(row=>row.bean.mainImage===key)
+    assert.ok(index>=0,'Missing catalog artwork '+key)
+    const photo=cards.nth(index).locator('.photo img')
+    await photo.waitFor()
+    const valid=await photo.evaluate(async (image,url)=>{
+      await image.decode()
+      return image.currentSrc===url && image.naturalWidth===400 && image.naturalHeight===522
+    },productURL(key))
+    assert.ok(valid,'Invalid catalog artwork '+key)
+  }))
+  return expected.length
 }
 
 async function inspectDispatch(page,rows,save){
@@ -69,7 +94,16 @@ async function verify(){
       const page=await browser.newPage({viewport:{width:1480,height:986},deviceScaleFactor:1})
       page.setDefaultTimeout(12500)
       const faults=[]
+      let photos=0
       // A live check must never submit an invite, mark a message or ship an order.
+      await page.route('**/media/products/**',async route=>{
+        const req=route.request()
+        if(req.method()!=='GET' || !productArt.some(key=>req.url()===productURL(key)) || await req.headerValue('authorization')){
+          faults.push('unexpected media request')
+          return route.abort()
+        }
+        return route.continue()
+      })
       await page.route('**/api/v1/**',async route=>{
         const req=route.request()
         const path=new URL(req.url()).pathname
@@ -83,7 +117,7 @@ async function verify(){
       page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(base+'/'))faults.push('external request')})
       page.on('response',r=>{if(r.status()>=400)faults.push(r.status())})
       page.on('console',m=>{if(m.type()==='error')faults.push('console error')})
-      const save=label=>page.screenshot({path:path.join(target,role+'-'+label+'.png'),animations:'disabled'})
+      const save=label=>page.screenshot({path:path.join(target,role+'-'+label+'.png'),animations:'disabled',fullPage:label==='catalog'})
       const tab=label=>page.locator('nav').getByRole('button',{name:label,exact:true})
       await page.goto(base+'/admin/')
       await page.locator('.login form').waitFor()
@@ -113,8 +147,7 @@ async function verify(){
         await tab(copy.customers).click()
         await page.locator('tbody tr').first().waitFor()
         await save('customers')
-        await tab(copy.catalog).click()
-        await page.locator('.bean-card').first().waitFor()
+        photos=await inspectCatalog(page)
         assert.equal(await page.getByText(copy.newBean,{exact:true}).count(),owner?1:0)
         await save('catalog')
         await tab(copy.reports).click()
@@ -140,7 +173,7 @@ async function verify(){
       await page.locator('.profile button').click()
       await page.locator('.login form').waitFor()
       assert.deepEqual(faults,[])
-      console.log(role,'PASS orders:',totals[role])
+      console.log(role,'PASS orders:',totals[role],'product images:',photos)
       await page.close()
     }
     assert(totals.admin>totals.sales)

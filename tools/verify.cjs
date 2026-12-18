@@ -32,6 +32,7 @@ function primary(){
  npm('review','run','review')
  const {apps,docs}=require('./freeze.cjs').verify()
  node('literals','tools/check-standards.cjs')
+ node('linked','--test','tools/tests/linked.test.cjs')
  const quality={}
  for(const [suite,key] of [['standards','standards'],['freeze','freeze'],['client','sdk'],['terminal','terminal'],['tunnel','tunnel']]){
   const out=node(suite,'--test','--test-reporter=tap','tools/tests/'+suite+'.test.cjs')

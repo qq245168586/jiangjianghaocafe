@@ -15,10 +15,12 @@ import (
 )
 
 const (
-	adminPrefix = "/admin/"
-	adminIndex  = "index.html"
-	assetDir    = "assets"
-	stagingCSP  = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+	adminPrefix  = "/admin/"
+	adminIndex   = "index.html"
+	productMedia = "/media/products/"
+	pngSuffix    = ".png"
+	assetDir     = "assets"
+	stagingCSP   = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
 )
 
 func stagingOrigin(r *http.Request, port string) bool {
@@ -135,6 +137,24 @@ func NewStaging(service *commerce.Service, c Credentials, port, dir string) (htt
 		}
 		if p == healthPath || strings.HasPrefix(p, version+"/") || strings.HasPrefix(p, mockStorage) || strings.HasPrefix(p, exportDownload) {
 			a.mux.ServeHTTP(w, r)
+			return
+		}
+		if strings.HasPrefix(p, productMedia) && strings.HasSuffix(p, pngSuffix) {
+			if r.Method != http.MethodGet && r.Method != http.MethodHead {
+				w.Header().Set("Allow", "GET, HEAD")
+				w.WriteHeader(http.StatusMethodNotAllowed)
+				return
+			}
+			id := strings.TrimSuffix(strings.TrimPrefix(p, productMedia), pngSuffix)
+			data, found := service.ProductImage(id)
+			if !found {
+				reply(w, nil, commerce.NotFound)
+				return
+			}
+			w.Header().Set(contentType, "image/png")
+			if r.Method == http.MethodGet {
+				_, _ = w.Write(data)
+			}
 			return
 		}
 		if p == strings.TrimSuffix(adminPrefix, "/") {

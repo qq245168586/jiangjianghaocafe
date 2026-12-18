@@ -79,6 +79,8 @@ activate() {
 }
 ready() {
   curl --max-time 3 -fs "$url/healthz" | grep -F '"status":"ok"' >/dev/null || return 1
+  curl --max-time 3 -fs "$url/media/products/kenya.png" -o /dev/null || return 1
+  [[ "$(stat -c %a:%U /var/lib/cafe-test/showcase-v1.sqlite3)" == 600:cafe-test ]] || return 1
   curl --max-time 3 -fs "$url/admin/" | grep -F '/admin/assets/' >/dev/null || return 1
   for route in /docs /checks /openapi.json /_lab/otp /.git/config /tools/swagger/main.py /admin/assets/main.js.map; do
     [[ "$(curl --max-time 3 -so /dev/null -w '%{http_code}' "$url$route")" == 404 ]] || return 1

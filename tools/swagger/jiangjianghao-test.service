@@ -11,6 +11,7 @@ EnvironmentFile=/etc/jiangjianghao-test.env
 Environment=CAFE_RUNTIME=staging
 Environment=CAFE_PORT=8000
 Environment=CAFE_STATE=/var/lib/cafe-test/test.enc
+Environment=CAFE_SHOWCASE=coffee-showcase-v1
 Environment=CAFE_MOCK_BASE=http://127.0.0.1:8000
 Environment=CAFE_MOCK_SCENARIOS=1
 ExecStart=/opt/jiangjianghao-test/current/cafe

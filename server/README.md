@@ -8,7 +8,9 @@ Go 服务只监听回环地址。隔离测试环境已实现 [84 项 OpenAPI 操
 
 运行 `npm run test:swagger` 会单独启动 FastAPI 和临时 TLS Go 服务，按 84 项契约发送 HTTP 请求，核验成功响应和预期拒绝。启动器注入模拟身份、验证码与临时验签材料，不连接微信商户。这个流程与日常网页开发各用独立数据。
 
-## 网页与 iOS 共用深圳预发布环境
+## 网页、iOS 与小程序模拟器共用深圳预发布环境
+
+测试服务使用[独立样例库](../tools/showcase/README.md)。首次从原加密快照导入，后续读写 SQLite。运行 `npm run test:showcase` 可核对远端表和商品图。
 
 在本机的干净 Git 工作区运行 `npm run deploy:test`，构建当前 `HEAD`。发布包只含 Go 可执行文件、`REVISION`、systemd 服务配置和 `admin/` 静态资源。部署命令通过 SSH 流式执行。远端 Go 以 `CAFE_RUNTIME=staging` 启动，仅在 `127.0.0.1:8000` 提供管理网页、业务接口和[健康检查](http://127.0.0.1:8000/healthz)。该环境保留样例数据，不启用模拟验证码和支付回调，未接入真实收付款。
 

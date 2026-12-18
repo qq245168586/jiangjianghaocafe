@@ -21,6 +21,7 @@ const (
 	expiryFailure      = "reservation expiry: %v"
 	listenMessage      = "coffee API %s://%s"
 	runtimeKey         = "CAFE_RUNTIME"
+	showcaseKey        = "CAFE_SHOWCASE"
 	staging            = "staging"
 	stagingPort        = "8000"
 	adminDir           = "admin"
@@ -71,7 +72,21 @@ func run(address string) error {
 	if !credentials.Ready() {
 		return errors.New(missingCredentials)
 	}
-	service, err := commerce.OpenDemo(os.Getenv(stateKey))
+	var service *commerce.Service
+	var err error
+	if batch := os.Getenv(showcaseKey); batch != "" {
+		if runtime != staging || batch != commerce.ShowcaseBatch {
+			return errors.New("invalid " + showcaseKey)
+		}
+		linked, db, openErr := commerce.OpenShowcase(os.Getenv(stateKey))
+		if openErr != nil {
+			return openErr
+		}
+		defer db.Close()
+		service = linked
+	} else {
+		service, err = commerce.OpenDemo(os.Getenv(stateKey))
+	}
 	if err != nil {
 		return err
 	}

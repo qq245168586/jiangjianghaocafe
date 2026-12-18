@@ -34,6 +34,12 @@ npm run build:dev
 
 用微信开发者工具导入 `dist/dev/mp-weixin`。开发包仅接受回环地址，允许模拟器访问临时本机 HTTP 接口。凭据为本次联调的一次性环境配置，不可放入正式包或提交。更换服务端临时码后重新构建。真机上的回环地址指向手机自身。
 
+## 模拟器连接远端测试数据
+
+在仓库根目录运行 `npm run tunnel`，再另开终端运行 `npm run mini:linked`。启动器自动读取本机 AppID、生成临时访问码并构建联调包。用微信开发者工具导入 `apps/mini/dist/linked/mp-weixin`。两小时后重跑联调命令并重新编译。仅限电脑模拟器，勿上传或提交。参见[远端数据与验收](../../tools/showcase/README.md)。
+
+豆单、购物袋、结算和订单明细都通过同一代理读取 `/media/products/{artworkKey}.png`。只接受 [图片清单](scripts/artwork.cjs) 里的键，未知键显示品牌标志。包内只保留界面资源，断开代理后请求失败会提示重试。联调包的购物袋和待重试订单与本地开发包分开保存。
+
 ## 正式构建边界
 
 `npm run build` 输出 `dist/build/mp-weixin`。构建忽略临时采购码，登录走 `wx.login`。未配置 `MINI_APP_ID` 时以本地工具游客标识完成编译，未配置 HTTPS 服务地址时禁止网络调用。该阶段暂不连接正式域名、真实微信身份或支付，不能直接上架。接入时须配置 AppID、HTTPS 请求域名以及服务端微信登录凭证交换、采购绑定、支付和通知。

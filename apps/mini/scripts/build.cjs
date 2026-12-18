@@ -2,26 +2,51 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
 const ts = require('typescript')
+const { artworkFor, uiImages } = require('./artwork.cjs')
 
 const root = path.resolve(__dirname, '..')
 const source = path.join(root, 'src')
 const sdk = path.resolve(root, '../../packages/client')
 const dev = process.argv.includes('--dev')
 const checking = dev && process.argv.includes('--check')
-const output = path.join(root, 'dist', checking ? 'checks' : dev ? 'dev' : 'build', 'mp-weixin')
+const linked = process.argv.includes('--linked')
+const proxyOrigin = 'http://127.0.0.1:18083'
+const mode = linked ? 'linked' : checking ? 'checks' : dev ? 'dev' : 'build'
+const output = path.join(root, 'dist', mode, 'mp-weixin')
 const env = process.env
 const api = env.CAFE_API_BASE_URL || ''
-const buyerCode = dev ? env.CAFE_BUYER_CODE : ''
+const buyerCode = dev || linked ? env.CAFE_BUYER_CODE : ''
 const base = api.replace(/\/+$/, '')
 const { resolveAppId, guestId } = require('./app-id.cjs')
 const wxAppId = resolveAppId({ dev, checking, env })
+if (linked) {
+  if (dev || process.argv.includes('--check')) throw Error('Mixed linked build targets')
+  if (api !== proxyOrigin || wxAppId === guestId || !/^[a-f0-9]{32}$/.test(buyerCode ?? '')) {
+    throw Error(
+      'Linked build requires the local proxy, an explicit AppID and a temporary proxy code'
+    )
+  }
+  if (fs.existsSync(output)) {
+    for (const file of fs.readdirSync(output, { recursive: true })) {
+      if (
+        path.basename(file) === 'samples.js' ||
+        (/\.(?:png|jpe?g|webp|gif|svg)$/i.test(file) &&
+          (path.dirname(file) !== 'static' || !uiImages.has(path.basename(file))))
+      ) {
+        throw Error('Unexpected linked asset. Rebuild in a clean output directory.')
+      }
+    }
+  }
+}
 if (dev && (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base) || !buyerCode)) {
   throw Error('Local build requires loopback CAFE_API_BASE_URL and temporary CAFE_BUYER_CODE')
 }
-if (!dev && api && !/^https:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(base)) {
+if (!dev && !linked && api && !/^https:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(base)) {
   throw Error('Release accepts an HTTPS origin without credentials, path or query')
 }
 const origin = base
+const productArt = artworkFor(linked ? proxyOrigin : '')
+const storagePrefix = linked ? 'cafe.linked.mini.' : 'yuroast.mini.'
 const copy = require('../src/zh-CN.json')
 function label(key, value) {
   if (typeof value !== 'string' || !value.startsWith('$')) return value
@@ -57,6 +82,7 @@ function collect(folder, target) {
     }
     if (f.name.endsWith('.d.ts') || f.name.endsWith('.test.ts')) continue
     if (!/\.(ts|png|json|wxml|wxss)$/.test(f.name)) continue
+    if (linked && f.name.endsWith('.png') && !uiImages.has(f.name)) continue
     fs.mkdirSync(target, { recursive: true })
     if (!input.endsWith('.ts')) {
       if (input.endsWith('.json')) {
@@ -86,6 +112,8 @@ function collect(folder, target) {
       )
       .replaceAll('__API_ORIGIN__', () => JSON.stringify(origin))
       .replaceAll('__BUYER_CODE__', () => JSON.stringify(buyerCode))
+      .replaceAll('__PRODUCT_ART__', () => JSON.stringify(productArt))
+      .replaceAll('__STORAGE_PREFIX__', () => JSON.stringify(storagePrefix))
     fs.writeFileSync(out.slice(0, -3) + '.js', js, { mode: 0o600 })
   }
 }
@@ -96,7 +124,7 @@ const project = {
   projectname: copy.t.brand,
   compileType: 'miniprogram',
   miniprogramRoot: './',
-  setting: { urlCheck: !dev, es6: true, minified: !dev, postcss: true },
+  setting: { urlCheck: !dev && !linked, es6: true, minified: !dev && !linked, postcss: true },
 }
 fs.writeFileSync(outputPath('project.config.json'), JSON.stringify(project, null, 2))
 const app = JSON.parse(fs.readFileSync(outputPath('app.json'), 'utf8'))

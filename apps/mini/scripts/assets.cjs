@@ -3,6 +3,7 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 const sharp = require('sharp')
 const { icons } = require('lucide')
+const { packaged, variants } = require('./artwork.cjs')
 const { IDENTITY, MARK } = require('../../../brand/load.cjs')
 const colors = { primary: IDENTITY.espresso, muted: '#786A61', white: '#fff' }
 const { ridge, bag } = vm.runInNewContext(
@@ -29,37 +30,11 @@ const glyph = (name, stroke) => {
     '</svg>'
   )
 }
-const variants = {
-  primary: [
-    'Store',
-    'ShoppingBag',
-    'ClipboardList',
-    'UserRound',
-    'MapPin',
-    'ChevronRight',
-    'ChevronLeft',
-    'Plus',
-    'Minus',
-    'ArrowRight',
-    'RefreshCw',
-    'Check',
-    'Package',
-    'Trash2',
-    'Search',
-    'ShoppingBasket',
-    'Truck',
-    'Coffee',
-    'CircleCheck',
-    'X',
-  ],
-  muted: ['Store', 'ShoppingBag', 'ClipboardList', 'UserRound'],
-  white: ['Plus', 'Check', 'ArrowRight', 'ShoppingBag', 'ChevronRight'],
-}
 Promise.all([
   ...Object.entries(variants).flatMap(([tone, names]) =>
     names.map((name) => render(name + '-' + tone, glyph(name, colors[tone]), 72))
   ),
-  ...['sun', 'gold', 'mist', 'pine'].map((id, index) => render(id, bag(index), 400)),
+  ...packaged.map((id, index) => render(id, bag(index), 400)),
   render('ridge', ridge(720, 340, false), 1100),
   render('brand', MARK, 144),
   render('icon', fs.readFileSync('../../brand/icon.svg', 'utf8'), 180),
