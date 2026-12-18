@@ -13,8 +13,8 @@ const env = process.env
 const api = env.CAFE_API_BASE_URL || ''
 const buyerCode = dev ? env.CAFE_BUYER_CODE : ''
 const base = api.replace(/\/+$/, '')
-const testAppId = 'touristappid'
-const wxAppId = env.MINI_APP_ID || testAppId
+const { resolveAppId, guestId } = require('./app-id.cjs')
+const wxAppId = resolveAppId({ dev, checking, env })
 if (dev && (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base) || !buyerCode)) {
   throw Error('Local build requires loopback CAFE_API_BASE_URL and temporary CAFE_BUYER_CODE')
 }
@@ -93,7 +93,7 @@ collect(source, output)
 collect(sdk, outputPath('sdk'))
 const project = {
   appid: wxAppId,
-  projectname: 'yuroast-mini',
+  projectname: copy.t.brand,
   compileType: 'miniprogram',
   miniprogramRoot: './',
   setting: { urlCheck: !dev, es6: true, minified: !dev, postcss: true },
@@ -125,5 +125,5 @@ console.log(
   'components, WXML and WXSS checked at',
   output
 )
-if (!origin || wxAppId === testAppId)
+if (!origin || wxAppId === guestId)
   console.log('Local compilation only. Supply HTTPS API and WeChat AppID before release.')

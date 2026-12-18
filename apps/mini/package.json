@@ -5,7 +5,7 @@
   "scripts": {
     "build": "npm run typecheck && node scripts/build.cjs",
     "build:dev": "npm run typecheck && node scripts/build.cjs --dev",
-    "test": "npm run build && npm run test:contracts && node tests/flow.cjs",
+    "test": "node --test tests/app-id.test.cjs && npm run build && npm run test:contracts && node tests/flow.cjs",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write 'src/**/*.ts' tests scripts",
     "format:check": "prettier --check 'src/**/*.ts' tests scripts",

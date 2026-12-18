@@ -21,9 +21,11 @@ npm test
 
 ## 本地开发包
 
+使用 Node.js 22 或以上版本。可在本目录新建 Git 忽略的 `.env.local`，仅填写一行 `MINI_APP_ID=<你的小程序 AppID>`。开发包会读取此项，未配置时使用游客标识。直接运行构建脚本时，进程中的 `MINI_APP_ID` 优先。自动化检查和正式构建均不读取此文件。请勿在小程序内配置 AppSecret、商户密钥或真实客户凭据。
+
 推荐先在仓库根目录、`apps/web` 和 `apps/mini` 分别执行一次 `npm ci`，然后从根目录运行 `node tools/local.cjs`。它会启动本机 Go 服务、生成临时账号并自动构建微信开发包。微信开发者工具导入 `apps/mini/dist/dev/mp-weixin` 后，就可以一边在小程序下单，一边查看管理网页的订单与站内消息。
 
-单独开发时，在同一个已设置临时 `CAFE_BUYER_CODE` 的 shell 环境中，按 [服务端说明](../../server/README.md) 启动本机 Go 服务，再在本目录执行以下命令。环境变量名称见 `.env.example`，构建脚本只读取进程环境。
+单独开发时，在同一个已设置临时 `CAFE_BUYER_CODE` 的 shell 环境中，按 [服务端说明](../../server/README.md) 启动本机 Go 服务，再在本目录执行以下命令。环境变量名称见 `.env.example`，服务地址和临时采购码只读取进程环境。
 
 ```sh
 export CAFE_API_BASE_URL="http://127.0.0.1:${CAFE_PORT:-8080}"
