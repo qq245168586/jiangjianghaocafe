@@ -1,0 +1,480 @@
+[
+  {
+    "id": "staff.App",
+    "name": "共享应用入口",
+    "version": 1,
+    "kind": "composable",
+    "permission": "public",
+    "signature": "",
+    "source": "composeApp/src/commonMain/kotlin/cafe/App.kt",
+    "inputs": [
+      "构建注入的 API_ORIGIN 与平台 HttpClient",
+      "会话标识 user.id 和应用生命周期"
+    ],
+    "outputs": [
+      "建立管理端控制器，销毁时关闭网络客户端",
+      "有会话时轮询，切换身份后不得复用旧结果",
+      "只允许 HTTPS 或本机开发源站"
+    ],
+    "cases": [
+      "ContractTest.platformHostsExposeOnlySharedScreen",
+      "ContractTest.declaredInputsAndCallbacksMatchComponentSignatures",
+      "ContractTest.everyInteractionMapsToRealTestMethods",
+      "PrivacyTest.messagesComeOnlyFromResources",
+      "ExtendedProtectionTest.transportRejectsRemotePlaintextAndCredentials",
+      "WorkspaceTest.expiredSnapshotCannotOverwriteNewData"
+    ]
+  },
+  {
+    "id": "staff.ManagementScreen",
+    "name": "身份分流",
+    "version": 1,
+    "kind": "composable",
+    "permission": "public",
+    "signature": "state: WorkspaceController, configured: Boolean",
+    "source": "composeApp/src/commonMain/kotlin/cafe/App.kt",
+    "inputs": [
+      "state.user 及 configured 配置标记"
+    ],
+    "outputs": [
+      "无会话只显示登录",
+      "有会话才加载工作台，撤权后清空缓存并回登录"
+    ],
+    "cases": [
+      "FlowTest.loginFailureClearsThePasswordAndRetriesWithAccount",
+      "FlowTest.emptyOriginNeverSendsCredentials",
+      "LocalServiceTest.clickThroughBothRolesOnGo",
+      "WorkspaceTest.revokedScopeDoesNotDisplayCachedData",
+      "WorkspaceTest.unauthorizedPollPurgesWorkspace"
+    ]
+  },
+  {
+    "id": "staff.SignIn",
+    "name": "员工登录",
+    "version": 1,
+    "kind": "composable",
+    "permission": "public",
+    "signature": "state: WorkspaceController, configured: Boolean",
+    "source": "composeApp/src/commonMain/kotlin/cafe/App.kt",
+    "inputs": [
+      "account 非空，提交前去除两端空白",
+      "password 非空，按原样提交，仅驻留内存",
+      "configured 和 busy 控制可用性"
+    ],
+    "outputs": [
+      "提交一次登录，清空密码，失败保留账号",
+      "退出后迟到的响应不得恢复会话",
+      "登录成功按服务器角色展示"
+    ],
+    "cases": [
+      "FlowTest.loginFailureClearsThePasswordAndRetriesWithAccount",
+      "FlowTest.emptyOriginNeverSendsCredentials",
+      "WorkspaceTest.signOutDiscardsDelayedLogin",
+      "WorkspaceTest.unauthenticatedAndInvalidRequestsDoNotDispatch",
+      "WorkspaceTest.hideSecretsInDiagnosticStrings",
+      "LocalServiceTest.clickThroughBothRolesOnGo"
+    ]
+  },
+  {
+    "id": "staff.Dashboard",
+    "name": "工作台与顶栏",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "state: WorkspaceController, user: User",
+    "source": "composeApp/src/commonMain/kotlin/cafe/App.kt",
+    "inputs": [
+      "登录用户、当前栏目、加载状态",
+      "返回、刷新、退出及底栏点击"
+    ],
+    "outputs": [
+      "子页只提供返回和刷新，顶层提供栏目与退出",
+      "退出立即清空本地令牌与业务状态，异步撤销原会话",
+      "加载中限制重复操作"
+    ],
+    "cases": [
+      "FlowTest.loginFailureClearsThePasswordAndRetriesWithAccount",
+      "FlowTest.ownerFilterAppliesToOrdersAndCustomersButNotInbox",
+      "FlowTest.sellerOnlySeesOwnScopeAndNoTransfer",
+      "PrivacyTest.revokeTokenOnceEvenIfRemoteFails",
+      "WorkspaceTest.signOutDiscardsDelayedDetail",
+      "LocalServiceTest.clickThroughBothRolesOnGo"
+    ]
+  },
+  {
+    "id": "staff.Overview",
+    "name": "经营概览",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "user: User, records: Workspace",
+    "source": "composeApp/src/commonMain/kotlin/cafe/App.kt",
+    "inputs": [
+      "登录用户与已按销售筛选的数据"
+    ],
+    "outputs": [
+      "老板看团队，销售看本人",
+      "展示未付款、待发货、已发货数量，并显示最近订单"
+    ],
+    "cases": [
+      "FlowTest.ownerFilterAppliesToOrdersAndCustomersButNotInbox",
+      "FlowTest.sellerOnlySeesOwnScopeAndNoTransfer",
+      "DomainTest.entitlement",
+      "LocalServiceTest.clickThroughBothRolesOnGo"
+    ]
+  },
+  {
+    "id": "staff.ScopeFilter",
+    "name": "销售范围选择",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "state: WorkspaceController",
+    "source": "composeApp/src/commonMain/kotlin/cafe/App.kt",
+    "inputs": [
+      "全部销售或成员 id",
+      "可选成员列表"
+    ],
+    "outputs": [
+      "按销售过滤概览、订单和当前客户",
+      "消息维持账号收件范围，仅老板可选销售"
+    ],
+    "cases": [
+      "FlowTest.ownerFilterAppliesToOrdersAndCustomersButNotInbox",
+      "FlowTest.sellerOnlySeesOwnScopeAndNoTransfer",
+      "DomainTest.ownershipFollowsTheSnapshot"
+    ]
+  },
+  {
+    "id": "staff.Orders",
+    "name": "订单列表",
+    "version": 1,
+    "kind": "section",
+    "permission": "staff",
+    "source": "composeApp/src/commonMain/kotlin/cafe/App.kt",
+    "inputs": [
+      "Section.Orders、当前可见订单及销售筛选条件"
+    ],
+    "outputs": [
+      "按下单时销售快照展示",
+      "结果为空显示空态，点订单进入详情"
+    ],
+    "cases": [
+      "FlowTest.ownerFilterAppliesToOrdersAndCustomersButNotInbox",
+      "FlowTest.emptyListsShowNoDataAndKeepNavigation",
+      "ComposeTest.cardShowsAmountAndEmitsOnlyItsOwnId"
+    ]
+  },
+  {
+    "id": "staff.Customers",
+    "name": "客户列表",
+    "version": 1,
+    "kind": "section",
+    "permission": "staff",
+    "source": "composeApp/src/commonMain/kotlin/cafe/App.kt",
+    "inputs": [
+      "Section.Customers、当前客户及所属销售",
+      "点绑定客户或点客户行"
+    ],
+    "outputs": [
+      "开启建档或打开当前客户档案",
+      "仅显示当前可见档案及销售名称"
+    ],
+    "cases": [
+      "FlowTest.sellerOnlySeesOwnScopeAndNoTransfer",
+      "FlowTest.ownerFilterAppliesToOrdersAndCustomersButNotInbox",
+      "FlowTest.registrationErrorRetainsDraftThenOpensNewCustomer",
+      "FlowTest.emptyListsShowNoDataAndKeepNavigation"
+    ]
+  },
+  {
+    "id": "staff.Messages",
+    "name": "站内消息",
+    "version": 1,
+    "kind": "section",
+    "permission": "staff",
+    "source": "composeApp/src/commonMain/kotlin/cafe/App.kt",
+    "inputs": [
+      "Section.Messages、当前用户消息列表"
+    ],
+    "outputs": [
+      "显示客户、金额和订单号，点击按 orderId 重新获取订单",
+      "空列表显示空态"
+    ],
+    "cases": [
+      "FlowTest.ownerFilterAppliesToOrdersAndCustomersButNotInbox",
+      "FlowTest.emptyListsShowNoDataAndKeepNavigation"
+    ]
+  },
+  {
+    "id": "staff.OrderCard",
+    "name": "订单卡片",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "order: Order, open: (String) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Theme.kt",
+    "inputs": [
+      "订单快照与 open(String) 回调"
+    ],
+    "outputs": [
+      "显示客户、状态、编号、销售与应付金额",
+      "点击仅输出对应订单 id"
+    ],
+    "cases": [
+      "ComposeTest.cardShowsAmountAndEmitsOnlyItsOwnId",
+      "FlowTest.ownerFilterAppliesToOrdersAndCustomersButNotInbox"
+    ]
+  },
+  {
+    "id": "staff.Detail",
+    "name": "订单详情及登记发货",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "state: WorkspaceController, user: User, order: Order",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Detail.kt",
+    "inputs": [
+      "订单、用户与状态",
+      "承运商和单号，去除两端空白后均须非空"
+    ],
+    "outputs": [
+      "未付款显示等待核账，无人工收款操作",
+      "仅老板可对待发货订单发货，提交期间禁用",
+      "成功显示物流和已发货状态"
+    ],
+    "cases": [
+      "FlowTest.shipmentRequiresBothFieldsAndDisablesRepeatedSubmit",
+      "ComposeTest.sellerCannotShipPaidOrder",
+      "FlowTest.ownerFilterAppliesToOrdersAndCustomersButNotInbox",
+      "WorkspaceTest.noDoubleShipment",
+      "DomainTest.entitlement",
+      "LocalServiceTest.bothManagementRoles"
+    ]
+  },
+  {
+    "id": "staff.Profile",
+    "name": "客户详情与转交",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "state: WorkspaceController, user: User, customer: Customer",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Detail.kt",
+    "inputs": [
+      "当前客户快照、归属版本、销售名单",
+      "选择与现有归属不同的员工"
+    ],
+    "outputs": [
+      "展示联系人与脱敏电话",
+      "只有老板可转交，成功刷新归属及版本",
+      "销售无转交入口，已下历史订单保留原销售"
+    ],
+    "cases": [
+      "ComposeTest.profileHidesRawPhoneAndOnlyOffersValidTransfer",
+      "FlowTest.sellerOnlySeesOwnScopeAndNoTransfer",
+      "WorkspaceTest.prohibitSalesOverrideAndUnknownOwners",
+      "LocalServiceTest.bothManagementRoles"
+    ]
+  },
+  {
+    "id": "staff.Registration",
+    "name": "新建客户",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "staff: List<User>, current: User, busy: Boolean, submit: (RegistrationInput) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Registration.kt",
+    "inputs": [
+      "staff、current、busy 与提交回调",
+      "类型、名称、信用代码、执照引用、联系人、电话、地址",
+      "个体户填写经营者，老板可选择销售"
+    ],
+    "outputs": [
+      "无效输入提示并阻止提交",
+      "公司不发送经营者，销售不发送归属覆盖",
+      "失败保留当前草稿，关闭离开不保存敏感表单",
+      "成功返回对应档案"
+    ],
+    "cases": [
+      "FlowTest.companyCanAssignSellerAndDropsOperatorOnTypeChange",
+      "FlowTest.soleTraderValidationRetainsDraftAndEmitsOnlyPermittedFields",
+      "FlowTest.registrationErrorRetainsDraftThenOpensNewCustomer",
+      "PrivacyTest.sensitiveDraftNeverGoesToSavedState",
+      "LocalServiceTest.bothManagementRoles"
+    ]
+  },
+  {
+    "id": "staff.RegistrationField",
+    "name": "客户输入项",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "label: String, value: String, busy: Boolean, keyboard: KeyboardType = KeyboardType.Text, change: (String) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Registration.kt",
+    "inputs": [
+      "标签、值、busy、键盘类型和 change(String) 回调"
+    ],
+    "outputs": [
+      "输出新文本，提交中不可编辑",
+      "按字段反馈格式错误"
+    ],
+    "cases": [
+      "FlowTest.companyCanAssignSellerAndDropsOperatorOnTypeChange",
+      "FlowTest.soleTraderValidationRetainsDraftAndEmitsOnlyPermittedFields"
+    ]
+  },
+  {
+    "id": "staff.RegistrationOwner",
+    "name": "客户归属菜单",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "owners: List<User>, selected: User?, busy: Boolean, choose: (String) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Registration.kt",
+    "inputs": [
+      "可用销售、当前选择及 busy",
+      "点击销售姓名"
+    ],
+    "outputs": [
+      "默认本人，可选员工",
+      "输出选中销售 id 并关闭菜单"
+    ],
+    "cases": [
+      "FlowTest.companyCanAssignSellerAndDropsOperatorOnTypeChange"
+    ]
+  },
+  {
+    "id": "staff.Panel",
+    "name": "面板",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "onClick: (() -> Unit)? = null, body: @Composable ColumnScope.() -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Theme.kt",
+    "inputs": [
+      "内容插槽及可选点击回调"
+    ],
+    "outputs": [
+      "回调存在时才启用点击，输出一次动作"
+    ],
+    "cases": [
+      "ComposeTest.cardShowsAmountAndEmitsOnlyItsOwnId",
+      "ComposeTest.profileHidesRawPhoneAndOnlyOffersValidTransfer"
+    ]
+  },
+  {
+    "id": "staff.PairLine",
+    "name": "双列字段",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "primary: String, label: String, accent: Color = Style.pine",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Theme.kt",
+    "inputs": [
+      "主文本、标签、颜色"
+    ],
+    "outputs": [
+      "按容器宽度左右排列，金额以分转元，保留两位小数"
+    ],
+    "cases": [
+      "ComposeTest.cardShowsAmountAndEmitsOnlyItsOwnId",
+      "ComposeTest.sellerCannotShipPaidOrder",
+      "DomainTest.integerMoney"
+    ]
+  },
+  {
+    "id": "staff.Caption",
+    "name": "说明与状态文本",
+    "version": 1,
+    "kind": "composable",
+    "permission": "staff",
+    "signature": "text: String",
+    "source": "composeApp/src/commonMain/kotlin/cafe/Theme.kt",
+    "inputs": [
+      "调用者提供的展示文案"
+    ],
+    "outputs": [
+      "只读状态、说明或脱敏信息，不触发业务操作"
+    ],
+    "cases": [
+      "FlowTest.emptyOriginNeverSendsCredentials",
+      "ComposeTest.profileHidesRawPhoneAndOnlyOffersValidTransfer",
+      "FlowTest.emptyListsShowNoDataAndKeepNavigation"
+    ]
+  },
+  {
+    "id": "staff.StaffApi",
+    "name": "管理服务客户端",
+    "version": 1,
+    "kind": "adapter",
+    "permission": "staff",
+    "source": "composeApp/src/commonMain/kotlin/cafe/StaffApi.kt",
+    "inputs": [
+      "受信源站、登录响应及服务端授权的管理操作"
+    ],
+    "outputs": [
+      "调用管理接口，禁用自动跳转",
+      "显式退出立即丢弃本地令牌，删除请求仅携带旧令牌",
+      "保护诊断输出，不记录密码、会话、交易或联系资料",
+      "迟到的登录不得覆盖新会话或恢复已注销会话，撤销迟到凭据"
+    ],
+    "cases": [
+      "LocalServiceTest.bothManagementRoles",
+      "ExtendedProtectionTest.transportRejectsRemotePlaintextAndCredentials",
+      "PrivacyTest.revokeTokenOnceEvenIfRemoteFails",
+      "ExtendedProtectionTest.workspaceDiagnosticNeverContainsCustomerAndTrackingDetails",
+      "PrivacyTest.delayedHttpLoginCannotRestoreOrOverwriteActiveToken"
+    ]
+  },
+  {
+    "id": "staff.Android",
+    "name": "Android 入口",
+    "version": 1,
+    "kind": "platform",
+    "permission": "public",
+    "source": "composeApp/src/androidMain/kotlin/cafe/MainActivity.kt",
+    "inputs": [
+      "Activity 创建"
+    ],
+    "outputs": [
+      "setContent 加载共享 App"
+    ],
+    "cases": [
+      "ContractTest.platformHostsExposeOnlySharedScreen"
+    ]
+  },
+  {
+    "id": "staff.iOS",
+    "name": "iOS 入口",
+    "version": 1,
+    "kind": "platform",
+    "permission": "public",
+    "source": "iosApp/Source/CafeStaffHost.swift",
+    "inputs": [
+      "SwiftUI 窗口创建"
+    ],
+    "outputs": [
+      "MainViewController 加载共享 App"
+    ],
+    "cases": [
+      "ContractTest.platformHostsExposeOnlySharedScreen"
+    ]
+  },
+  {
+    "id": "staff.HarmonyOS",
+    "name": "鸿蒙入口",
+    "version": 1,
+    "kind": "platform",
+    "permission": "public",
+    "source": "harmonyApp/entry/src/main/ets/pages/Index.ets",
+    "inputs": [
+      "实例创建、显隐与返回事件"
+    ],
+    "outputs": [
+      "创建 N-API 控制器并加载共享 App，转发页面事件"
+    ],
+    "cases": [
+      "ContractTest.platformHostsExposeOnlySharedScreen"
+    ]
+  }
+]

@@ -1,0 +1,214 @@
+[
+  {
+    "id": "mini.resources",
+    "pass": false
+  },
+  {
+    "id": "mini.catalog.public",
+    "pass": true
+  },
+  {
+    "id": "mini.catalog.search",
+    "pass": true
+  },
+  {
+    "id": "mini.catalog.select",
+    "pass": true
+  },
+  {
+    "id": "mini.catalog.sold",
+    "pass": false
+  },
+  {
+    "id": "mini.catalog.offline",
+    "pass": true
+  },
+  {
+    "id": "mini.catalog.privacy",
+    "pass": false
+  },
+  {
+    "id": "mini.product.detail",
+    "pass": true
+  },
+  {
+    "id": "mini.product.quantity",
+    "pass": false
+  },
+  {
+    "id": "mini.product.direct",
+    "pass": true
+  },
+  {
+    "id": "mini.product.missing",
+    "pass": true
+  },
+  {
+    "id": "mini.product.stale",
+    "pass": false
+  },
+  {
+    "id": "mini.cart.empty",
+    "pass": true
+  },
+  {
+    "id": "mini.cart.adjust",
+    "pass": true
+  },
+  {
+    "id": "mini.cart.bounds",
+    "pass": false
+  },
+  {
+    "id": "mini.cart.storage",
+    "pass": false
+  },
+  {
+    "id": "mini.cart.shortage",
+    "pass": true
+  },
+  {
+    "id": "mini.checkout.payload",
+    "pass": false
+  },
+  {
+    "id": "mini.checkout.direct",
+    "pass": true
+  },
+  {
+    "id": "mini.checkout.invalid",
+    "pass": true
+  },
+  {
+    "id": "mini.checkout.recovery",
+    "pass": true
+  },
+  {
+    "id": "mini.checkout.storage",
+    "pass": true
+  },
+  {
+    "id": "mini.checkout.corrupt",
+    "pass": false
+  },
+  {
+    "id": "mini.checkout.conflict",
+    "pass": true
+  },
+  {
+    "id": "mini.checkout.expired",
+    "pass": false
+  },
+  {
+    "id": "mini.checkout.identity",
+    "pass": true
+  },
+  {
+    "id": "mini.checkout.denied",
+    "pass": true
+  },
+  {
+    "id": "mini.checkout.hide",
+    "pass": false
+  },
+  {
+    "id": "mini.orders.filter",
+    "pass": false
+  },
+  {
+    "id": "mini.orders.detail",
+    "pass": false
+  },
+  {
+    "id": "mini.orders.empty",
+    "pass": true
+  },
+  {
+    "id": "mini.orders.retry",
+    "pass": true
+  },
+  {
+    "id": "mini.orders.unauthorized",
+    "pass": false
+  },
+  {
+    "id": "mini.orders.late",
+    "pass": false
+  },
+  {
+    "id": "mini.receipt.unpaid",
+    "pass": true
+  },
+  {
+    "id": "mini.receipt.refresh",
+    "pass": false
+  },
+  {
+    "id": "mini.receipt.reorder",
+    "pass": true
+  },
+  {
+    "id": "mini.receipt.mismatch",
+    "pass": false
+  },
+  {
+    "id": "mini.receipt.forbidden",
+    "pass": false
+  },
+  {
+    "id": "mini.profile.customer",
+    "pass": false
+  },
+  {
+    "id": "mini.profile.unauthorized",
+    "pass": false
+  },
+  {
+    "id": "mini.profile.hidden",
+    "pass": false
+  },
+  {
+    "id": "mini.profile.role",
+    "pass": false
+  },
+  {
+    "id": "mini.address.display",
+    "pass": true
+  },
+  {
+    "id": "mini.address.empty",
+    "pass": true
+  },
+  {
+    "id": "mini.feedback.retry",
+    "pass": true
+  },
+  {
+    "id": "mini.feedback.busy",
+    "pass": false
+  },
+  {
+    "id": "mini.feedback.idle",
+    "pass": false
+  },
+  {
+    "id": "mini.order-items.display",
+    "pass": true
+  },
+  {
+    "id": "mini.order-items.empty",
+    "pass": true
+  },
+  {
+    "id": "mini.stepper.emit",
+    "pass": true
+  },
+  {
+    "id": "mini.stepper.bounds",
+    "pass": true
+  },
+  {
+    "id": "mini.stepper.invalid",
+    "pass": false
+  }
+]

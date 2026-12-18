@@ -1,0 +1,30 @@
+{
+  "primaryCustomer": "白昼咖啡（杭州）有限公司",
+  "otherCustomer": "南窗咖啡",
+  "newName": "山行咖啡",
+  "query": "山行",
+  "carrier": "顺丰速运",
+  "duplicate": "同码新名称",
+  "contact": "李明",
+  "address": "本地测试收货地址",
+  "owner": "陈屿",
+  "employee": "林晓",
+  "taken": "已有客户档案",
+  "unpaid": "未付款",
+  "toShip": "待发货",
+  "blocked": [
+    "确认收款",
+    "提交订单",
+    "一键体验",
+    "新建订单"
+  ],
+  "soleTrader": {
+    "name": "栖木咖啡",
+    "operatorName": "木一",
+    "creditCode": "92330106MA0YU0098G",
+    "licenseRef": "sample-sole-archive",
+    "contact": "木二",
+    "phone": "13800004567",
+    "address": "本地测试街道五号"
+  }
+}

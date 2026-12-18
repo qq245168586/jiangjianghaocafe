@@ -1,0 +1,22 @@
+<view class="screen">
+  <feedback busy="{{busy}}" error="{{error}}" bind:retry="reload"/>
+  <block wx:if="{{item && !busy && !error}}">
+    <view class="pack large {{item.art.tone}}"><image src="{{item.art.src}}" mode="aspectFit"/></view>
+    <view class="spread heading"><text class="title">{{item.name}}</text><text class="tag">{{item.origin}}</text></view>
+    <view class="spread"><text class="amount">{{item.price}} {{t.format}}{{item.weightLabel}}</text>{{item.description}}</view>
+    <view class="paper">
+      <view class="bold">{{t.taste}}</view>
+      <view class="line">{{item.flavor}}</view>
+      <view class="spread line">
+        <view><text>{{t.quantity}}</text><view class="muted">{{t.available}} {{item.available}}{{t.bags}}</view></view>
+        <stepper quantity="{{quantity}}" max="{{item.available}}" bind:change="change"/>
+      </view>
+      <view class="spread line"><text>{{t.subtotal}}</text><text class="bold">{{amount}}</text></view>
+    </view>
+    <view class="row toolbar">
+      <button class="cart-trigger" aria-label="{{t.editCart}}" bindtap="cart"><image class="icon" src="{{bagIcon}}"/></button>
+      <button class="secondary grow" disabled="{{quantity>item.available}}" bindtap="addItem">{{t.add}}</button>
+      <button class="action grow" disabled="{{quantity>item.available}}" bindtap="buy">{{item.available?t.buy:t.sold}}</button>
+    </view>
+  </block>
+</view>

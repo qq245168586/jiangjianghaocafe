@@ -1,0 +1,12 @@
+<resources>
+    <color name="brand">#39251F</color>
+    <color name="ginger">#F4AA4E</color>
+    <color name="surface">#FAF7F0</color>
+    <style name="StaffTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:navigationBarColor">@color/brand</item>
+        <item name="android:colorAccent">@color/brand</item>
+    </style>
+</resources>

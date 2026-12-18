@@ -1,0 +1,12 @@
+{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "姜姜好咖啡"
+    },
+    {
+      "name": "load_error",
+      "value": "暂时无法加载工作台，请重新打开应用"
+    }
+  ]
+}

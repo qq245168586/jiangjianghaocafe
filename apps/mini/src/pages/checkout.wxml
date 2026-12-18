@@ -1,0 +1,29 @@
+<view class="screen">
+  <feedback busy="{{busy}}" error="{{error}}" bind:retry="reload"/>
+  <block wx:if="{{!busy && !error}}">
+    <view wx:if="{{pending}}" class="paper">
+      <view>{{t.pending}}</view>
+      <view class="warning">{{problem}}</view>
+      <button class="action toolbar" disabled="{{submitting}}" bindtap="place">{{t.recover}}</button>
+      <button class="secondary toolbar" bindtap="orders">{{t.orders}}</button>
+    </view>
+    <block wx:elif="{{customer}}">
+      <address customer="{{customer}}"/>
+      <view class="paper"><view class="bold">{{t.items}}</view><order-items items="{{items}}"/></view>
+      <view class="paper">
+        <view class="spread">{{t.subtotal}}<text>{{amount}}</text></view>
+        <view class="spread line">{{t.freight}}<text>{{t.zeroFreight}}</text></view>
+      </view>
+      <view class="muted">{{t.check}}</view>
+      <view wx:if="{{problem}}" class="warning">{{problem}}</view>
+      <view wx:if="{{!valid}}" class="toolbar">
+        <text class="warning">{{t.noStock}}</text>
+        <button class="secondary" bindtap="cart">{{t.backCart}}</button>
+      </view>
+      <view wx:else class="spread toolbar">
+        <view><view class="muted">{{t.total}}</view><text class="title">{{amount}}</text></view>
+        <button class="action" disabled="{{submitting}}" bindtap="place">{{submitting?t.working:t.confirm}}</button>
+      </view>
+    </block>
+  </block>
+</view>

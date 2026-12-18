@@ -1,0 +1,145 @@
+{
+  "users": [
+    {
+      "id": "admin",
+      "name": "陈屿",
+      "role": "ADMIN"
+    },
+    {
+      "id": "sales",
+      "name": "林晓",
+      "role": "SALES"
+    },
+    {
+      "id": "buyer",
+      "name": "苏晴",
+      "role": "BUYER"
+    }
+  ],
+  "bindings": {
+    "buyer": "daylight"
+  },
+  "customers": [
+    {
+      "id": "daylight",
+      "type": "COMPANY",
+      "name": "白昼咖啡（杭州）有限公司",
+      "creditCode": "91330106MA0YU0001L",
+      "licenseRef": "demo-daylight",
+      "salesId": "sales",
+      "contact": "苏晴",
+      "phone": "13800006721",
+      "address": "浙江省杭州市西湖区文三路 128 号 1 层"
+    },
+    {
+      "id": "south",
+      "type": "SOLE_TRADER",
+      "name": "南窗咖啡",
+      "operatorName": "程远",
+      "creditCode": "92330113MA0YU0008B",
+      "licenseRef": "demo-south",
+      "salesId": "admin",
+      "contact": "程远",
+      "phone": "13800007610",
+      "address": "浙江省杭州市临平区迎宾路 36 号"
+    },
+    {
+      "id": "elm",
+      "type": "SOLE_TRADER",
+      "name": "榆里烘焙",
+      "operatorName": "林川",
+      "creditCode": "92330105MA0YU00026",
+      "licenseRef": "demo-elm",
+      "salesId": "sales",
+      "contact": "林川",
+      "phone": "13800007513",
+      "address": "浙江省杭州市拱墅区和睦路 118 号"
+    }
+  ],
+  "products": [
+    {
+      "id": "huakui",
+      "name": "埃塞俄比亚 · 花魁",
+      "origin": "埃塞俄比亚",
+      "roast": "中浅烘焙",
+      "flavor": "草莓、茉莉、蜂蜜",
+      "weightGrams": 1000,
+      "priceFen": 16800,
+      "available": 84,
+      "category": "单品 SOE",
+      "process": "日晒",
+      "artworkKey": "sun",
+      "featured": true
+    },
+    {
+      "id": "bourbon",
+      "name": "巴西 · 黄波旁",
+      "origin": "巴西",
+      "roast": "中深烘焙",
+      "flavor": "榛果、焦糖、牛奶巧克力",
+      "weightGrams": 1000,
+      "priceFen": 12800,
+      "available": 62,
+      "category": "单品 SOE",
+      "process": "蜜处理",
+      "artworkKey": "gold",
+      "featured": false
+    },
+    {
+      "id": "gesha",
+      "name": "巴拿马 · 瑰夏",
+      "origin": "巴拿马",
+      "roast": "浅烘焙",
+      "flavor": "橙花、白桃、佛手柑",
+      "weightGrams": 250,
+      "priceFen": 26800,
+      "available": 16,
+      "category": "手冲",
+      "process": "水洗",
+      "artworkKey": "mist",
+      "featured": false
+    },
+    {
+      "id": "island",
+      "name": "姜姜好 · 经典拼配",
+      "origin": "云南、巴西",
+      "roast": "中烘焙",
+      "flavor": "黑巧、烤杏仁、红糖",
+      "weightGrams": 1000,
+      "priceFen": 13800,
+      "available": 120,
+      "category": "意式拼配",
+      "process": "拼配",
+      "artworkKey": "pine",
+      "featured": false
+    }
+  ],
+  "history": [
+    {
+      "id": "YR000085",
+      "customerId": "south",
+      "skuId": "bourbon",
+      "quantity": 6,
+      "status": "SHIPPED",
+      "carrier": "顺丰速运",
+      "trackingNo": "SF0000000085",
+      "hoursAgo": 28
+    },
+    {
+      "id": "YR000086",
+      "customerId": "daylight",
+      "skuId": "huakui",
+      "quantity": 10,
+      "status": "TO_SHIP",
+      "hoursAgo": 3
+    },
+    {
+      "id": "YR000087",
+      "customerId": "south",
+      "skuId": "island",
+      "quantity": 4,
+      "status": "TO_SHIP",
+      "hoursAgo": 1
+    }
+  ]
+}

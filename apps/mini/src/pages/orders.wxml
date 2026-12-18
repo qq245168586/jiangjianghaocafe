@@ -1,0 +1,23 @@
+<view class="screen">
+  <view class="row filters order-filters">
+    <button wx:for="{{filters}}" wx:key="key" class="{{chosen===item.key?'chosen':''}}" data-status="{{item.key}}" bindtap="choose">{{item.label}}</button>
+  </view>
+  <feedback busy="{{busy}}" error="{{error}}" bind:retry="reload"/>
+  <block wx:if="{{!busy && !error}}">
+    <button wx:if="{{pending}}" class="secondary toolbar" bindtap="retryOrder">{{t.recover}}</button>
+    <view wx:if="{{!shown.length}}" class="empty">
+      <text>{{t.noOrders}}</text><button class="action" bindtap="shop">{{t.discover}}</button>
+    </view>
+    <view wx:for="{{shown}}" wx:key="id" class="paper" data-id="{{item.id}}" bindtap="detail">
+      <view class="spread">
+        <text class="muted grow number">{{item.id}}</text>
+        <text class="tag {{item.unpaid?'warm':''}}">{{item.statusLabel}}</text>
+      </view>
+      <order-items items="{{item.items}}"/>
+      <view class="spread line">
+        <text class="muted">{{t.owner}} · {{item.salesName}}</text>
+        <view class="row bold">{{item.amount}}<image class="icon" src="{{chevron}}"/></view>
+      </view>
+    </view>
+  </block>
+</view>

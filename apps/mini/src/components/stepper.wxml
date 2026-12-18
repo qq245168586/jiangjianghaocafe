@@ -1,0 +1,5 @@
+<view class="row stepper">
+  <button disabled="{{quantity <= 1}}" bindtap="decrease"><image class="icon" src="{{minus}}"/></button>
+  <text>{{quantity}}</text>
+  <button disabled="{{quantity >= max}}" bindtap="increase"><image class="icon" src="{{plus}}"/></button>
+</view>

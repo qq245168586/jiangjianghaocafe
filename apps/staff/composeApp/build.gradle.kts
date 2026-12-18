@@ -1,0 +1,78 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.kmp)
+    alias(libs.plugins.android)
+    alias(libs.plugins.compose)
+    alias(libs.plugins.compiler)
+    alias(libs.plugins.serialization)
+}
+
+apply(from = rootProject.file("gradle/staff-env.gradle.kts"))
+val generateConfig = tasks.named("generateConfig")
+
+kotlin {
+    androidTarget { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
+    jvm()
+    val apple = listOf(iosArm64(), iosSimulatorArm64())
+    apple.forEach { target ->
+        target.binaries.framework { baseName = "CafeStaff"; isStatic = true }
+    }
+    sourceSets {
+        commonMain {
+            kotlin.srcDir(generateConfig)
+            dependencies {
+                implementation(compose.runtime)
+                implementation(compose.foundation)
+                implementation(compose.material3)
+                implementation(compose.ui)
+                implementation(libs.coroutines)
+                implementation(libs.json)
+                implementation(libs.ktor.core)
+            }
+        }
+        commonTest.dependencies { implementation(kotlin("test")) }
+        androidMain.dependencies {
+            implementation(libs.activity)
+            implementation(libs.ktor.cio)
+        }
+        val jvmTest by getting {
+            dependencies {
+                implementation(compose.desktop.currentOs)
+                implementation("org.jetbrains.compose.ui:ui-test:${libs.versions.compose.get()}")
+            }
+        }
+        val jvmMain by getting { dependencies { implementation(libs.ktor.cio) } }
+        val appleMain = maybeCreate("iosMain").apply {
+            dependsOn(commonMain.get())
+            dependencies { implementation(libs.ktor.darwin) }
+        }
+        apple.forEach { getByName(it.name + "Main").dependsOn(appleMain) }
+    }
+}
+android {
+    namespace = "cn.yuroast.staff"
+    compileSdk = 35
+    defaultConfig {
+        applicationId = "cn.yuroast.staff"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+}
+
+// JVM verification reads contracts and host entry files outside the JVM classpath.
+tasks.withType<Test>().matching { it.name == "jvmTest" }.configureEach {
+    inputs.files(rootProject.file("contracts.json"), rootProject.file("iosApp/Source/CafeStaffHost.swift"),
+        rootProject.file("harmonyApp/entry/src/main/ets/pages/Index.ets"))
+    inputs.files(file("src/androidMain/res/values/strings.xml"),
+        rootProject.file("iosApp/Config/Info-Debug.plist"), rootProject.file("iosApp/Config/Info-Release.plist"),
+        rootProject.file("harmonyApp/AppScope/resources/base/element/string.json"))
+    inputs.files(fileTree("src") { include("**/*.kt") })
+}

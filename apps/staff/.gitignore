@@ -1,0 +1,11 @@
+.gradle/
+.kotlin/
+**/build/
+**/local.properties
+**/.hvigor/
+**/oh_modules/
+**/xcuserdata/
+**/DerivedData/
+.idea/
+harmonyApp/entry/libs/
+harmonyApp/entry/src/main/cpp/include/

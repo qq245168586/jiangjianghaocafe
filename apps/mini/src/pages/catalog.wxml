@@ -1,0 +1,48 @@
+<view class="screen catalog">
+  <view class="row brand" style="padding-top: {{inset}}px">
+    <image class="mark" src="{{image.brand}}"/>
+    <view class="signature">{{t.brand}}<view class="caption">{{t.mark}}</view></view>
+  </view>
+  <view class="row search">
+    <image class="icon" src="{{searchIcon}}"/>
+    <input class="grow" type="text" confirm-type="search" value="{{term}}" placeholder-class="hint" placeholder="{{t.search}}" bindinput="search"/>
+    <image wx:if="{{term}}" class="icon" src="{{closeIcon}}" bindtap="reset"/>
+  </view>
+  <feedback busy="{{busy}}" error="{{error}}" bind:retry="reload"/>
+  <block wx:if="{{!error && !busy}}">
+    <view wx:if="{{feature && !term && !filter}}" class="hero" bindtap="detail" data-id="{{feature.id}}">
+      <image class="hills" src="{{image.ridge}}" mode="scaleToFill"/>
+      <view class="story">
+        <view class="headline">{{t.slogan}}<text class="seal" aria-hidden="true">{{t.seal}}</text></view>
+        <view class="pick">{{feature.name}}</view>
+        <view class="subtitle">{{feature.description}}</view>
+        <view class="row discover">{{t.explore}}<image class="icon" src="{{exploreIcon}}"/></view>
+      </view>
+      <image class="featured" src="{{feature.art.src}}" mode="aspectFit"/>
+    </view>
+    <view class="spread heading">
+      <text class="title">{{t.shop}}</text><text class="muted">{{shown.length}}{{t.countSuffix}}　·　{{t.priceHint}}</text>
+    </view>
+    <view class="row filters">
+      <button wx:for="{{filters}}" wx:key="*this" class="{{filter===item?'chosen':''}}" data-name="{{item}}" bindtap="choose">{{item || t.all}}</button>
+    </view>
+    <view wx:if="{{!shown.length}}" class="empty">
+      <text>{{t.noMatch}}</text><button class="action" bindtap="reset">{{t.reset}}</button>
+    </view>
+    <view class="grid">
+      <view wx:for="{{shown}}" wx:key="id" class="tile" data-id="{{item.id}}" bindtap="detail">
+        <view class="pack {{item.art.tone}}"><image src="{{item.art.src}}" mode="aspectFit"/></view>
+        <view class="tile-info">
+          <view class="bold">{{item.name}}</view>
+          <view class="muted">{{item.description}}</view>
+          <view class="spread price">
+            <view class="amount">{{item.price}}<view class="unit">{{t.spec}} {{item.weightLabel}}</view></view>
+            <button class="circle" aria-label="{{t.add}}" disabled="{{!item.available}}" data-id="{{item.id}}" catchtap="addItem">
+              <image wx:if="{{item.available}}" class="icon" src="{{plusIcon}}"/><text wx:else>{{t.sold}}</text>
+            </button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

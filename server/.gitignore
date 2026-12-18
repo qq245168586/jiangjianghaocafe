@@ -1,0 +1,5 @@
+/cafe
+/.local/
+.env
+*.test
+*.out

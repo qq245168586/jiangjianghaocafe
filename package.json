@@ -1,0 +1,37 @@
+{
+  "name": "yuroast-review",
+  "private": true,
+  "version": "1.3.0",
+  "description": "姜姜好咖啡 · 咖啡豆销售系统设计评审",
+  "scripts": {
+    "build": "node src/build.cjs",
+    "test": "npm run test:contracts && npm run standards && npm run test:rules && npm run test:design",
+    "dev": "node tools/local.cjs",
+    "spec": "node tools/spec/build.cjs",
+    "review": "npm run spec && node tools/review/build.cjs",
+    "standards": "node tools/check-standards.cjs",
+    "test:api": "node tools/check-contract.cjs",
+    "test:core": "npm run standards && npm run spec && npm run test:api && npm --prefix apps/web run build && npm --prefix apps/web run test:ui && npm --prefix apps/mini test",
+    "setup": "npm --prefix apps/web ci && npm --prefix apps/mini ci",
+    "test:rules": "node --test tools/tests/*.test.cjs",
+    "test:matrix": "node tools/tests/http-matrix.cjs",
+    "test:go": "node tools/run-go.cjs",
+    "test:kmp": "bash -c \"source apps/staff/env.sh && node tools/check-kmp.cjs\"",
+    "test:contracts": "npm run spec && node tools/freeze.cjs",
+    "test:all": "node tools/verify.cjs",
+    "acceptance": "node tools/acceptance/build.cjs && node tools/acceptance/check.cjs",
+    "test:design": "node src/check.cjs && node src/review-test.cjs"
+  },
+  "dependencies": {
+    "lucide": "1.8.0",
+    "marked": "17.0.5",
+    "pdf-lib": "1.17.1",
+    "playwright": "1.62.1",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@apidevtools/swagger-parser": "^12.1.0",
+    "typescript": "^5.9.3",
+    "ajv": "8.20.0"
+  }
+}

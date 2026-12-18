@@ -1,0 +1,576 @@
+[
+  {
+    "id": "WEB.App",
+    "name": "管理工作台入口",
+    "version": 1,
+    "source": "src/App.tsx",
+    "inputs": [
+      "服务地址配置",
+      "当前管理会话",
+      "导航、刷新、筛选、退出事件"
+    ],
+    "outputs": [
+      "未登录只显示登录页",
+      "登录后按角色展示总览、订单、客户和消息",
+      "离线只读，401 和页面离开清空凭据",
+      "主动退出请求撤销服务端会话",
+      "撤销失败时显示本机退出提示，迟到的回包不能改变新会话"
+    ],
+    "cases": [
+      "WEB-UI02",
+      "WEB-UI11",
+      "WEB-UI13",
+      "WEB-UI14",
+      "WEB-UI15",
+      "WEB-UI16",
+      "WEB-S03",
+      "WEB-S10",
+      "WEB-S11",
+      "WEB-S14",
+      "WEB-S16",
+      "WEB-S17",
+      "WEB-S18",
+      "WEB-S20",
+      "WEB-S21",
+      "WEB-S22",
+      "WEB-UI19",
+      "WEB-UI20"
+    ],
+    "props": {},
+    "returns": "Element",
+    "models": {
+      "Role": {
+        "Admin": "ADMIN",
+        "Buyer": "BUYER",
+        "Sales": "SALES"
+      },
+      "OrderStatus": {
+        "Closed": "CLOSED",
+        "Completed": "COMPLETED",
+        "Shipped": "SHIPPED",
+        "ToShip": "TO_SHIP",
+        "Unpaid": "UNPAID"
+      },
+      "CustomerType": {
+        "Company": "COMPANY",
+        "SoleTrader": "SOLE_TRADER"
+      },
+      "User": {
+        "id": "string",
+        "name": "string",
+        "role": "Role"
+      },
+      "Customer": {
+        "address": "string",
+        "contact": "string",
+        "id": "string",
+        "name": "string",
+        "phone": "string",
+        "salesId": "string",
+        "salesName": "string",
+        "version": "number"
+      },
+      "CreateCustomer": {
+        "address": "string",
+        "contact": "string",
+        "creditCode": "string",
+        "licenseRef": "string",
+        "name": "string",
+        "operatorName?": "string | undefined",
+        "phone": "string",
+        "salesId?": "string | undefined",
+        "type": "CustomerType"
+      },
+      "OrderLine": {
+        "artworkKey?": "string | undefined",
+        "name": "string",
+        "priceFen": "number",
+        "quantity": "number",
+        "skuId": "string",
+        "weightGrams": "number"
+      },
+      "Order": {
+        "carrier?": "string | undefined",
+        "createdAt": "string",
+        "customerId": "string",
+        "customerName": "string",
+        "id": "string",
+        "items": "OrderLine[]",
+        "salesId": "string",
+        "salesName": "string",
+        "status": "OrderStatus",
+        "totalFen": "number",
+        "trackingNo?": "string | undefined"
+      },
+      "Message": {
+        "createdAt": "string",
+        "customerName": "string",
+        "id": "string",
+        "orderId": "string",
+        "totalFen": "number"
+      },
+      "Tab": {
+        "Customers": 2,
+        "Home": 0,
+        "Messages": 3,
+        "Orders": 1
+      },
+      "Panel": {
+        "Create": 2,
+        "Customer": 1,
+        "Order": 0
+      }
+    }
+  },
+  {
+    "id": "WEB.Brand",
+    "name": "品牌标识",
+    "version": 1,
+    "source": "src/components/Brand.tsx",
+    "inputs": [
+      "无需外部参数，读取品牌资源"
+    ],
+    "outputs": [
+      "图标、中文名和英文标识，不触发业务事件"
+    ],
+    "cases": [
+      "WEB-UI02"
+    ],
+    "props": {},
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.CustomerDetail",
+    "name": "客户资料",
+    "version": 1,
+    "source": "src/components/CustomerDetail.tsx",
+    "inputs": [
+      "授权客户快照及版本",
+      "可选销售和当前归属",
+      "所选新销售、登录角色、请求状态"
+    ],
+    "outputs": [
+      "联系人与电话脱敏、地址隐藏",
+      "客户订单跳转仅保留客户 id 和名称",
+      "仅老板可转交至不同销售",
+      "客户版本变化则关闭过期详情"
+    ],
+    "cases": [
+      "WEB-UI06",
+      "WEB-UI07",
+      "WEB-UI09",
+      "WEB-UI10",
+      "WEB-S04",
+      "WEB-S05",
+      "WEB-S06",
+      "WEB-S08",
+      "WEB-S15",
+      "WEB-UI17"
+    ],
+    "props": {
+      "vm": {
+        "admin": "boolean",
+        "assignedTo": "string",
+        "busy": "boolean",
+        "customer?": "Customer | undefined",
+        "navigate": "(tab: Tab, status?: OrderStatus | undefined, linked?: Customer | undefined) => void",
+        "offline": "boolean",
+        "sales": "User[]",
+        "transfer": "() => Promise<void> | undefined",
+        "updateOwner": "(value: string) => void"
+      }
+    },
+    "returns": "Element | null"
+  },
+  {
+    "id": "WEB.CustomerForm",
+    "name": "公司与个体户建档",
+    "version": 1,
+    "source": "src/components/CustomerForm.tsx",
+    "inputs": [
+      "主体类型、名称、信用代码、执照档案号、联系人、电话和地址",
+      "个体户经营者姓名",
+      "归属销售、授权范围及联网状态"
+    ],
+    "outputs": [
+      "必填项不足或断网拒绝写入",
+      "销售自动归本人，老板可选择归属",
+      "切回公司立即清除经营者字段",
+      "重码保留输入，成功后清空并刷新客户"
+    ],
+    "cases": [
+      "WEB-UI05",
+      "WEB-UI09",
+      "WEB-UI11",
+      "WEB-S07",
+      "WEB-S08",
+      "WEB-S13",
+      "WEB-S16",
+      "WEB-UI17"
+    ],
+    "props": {
+      "vm": {
+        "admin": "boolean",
+        "busy": "boolean",
+        "create": "() => Promise<void> | undefined",
+        "draft": "CreateCustomer",
+        "fields": "readonly (\"name\" | \"contact\" | \"phone\" | \"address\" | \"creditCode\" | \"operatorName\" | \"licenseRef\")[]",
+        "offline": "boolean",
+        "sales": "User[]",
+        "setDraft": "<K extends keyof CreateCustomer>(key: K, value: CreateCustomer[K]) => void"
+      }
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.CustomerTable",
+    "name": "客户表",
+    "version": 1,
+    "source": "src/components/Directories.tsx",
+    "inputs": [
+      "当前可见客户列表"
+    ],
+    "outputs": [
+      "仅展示客户、归属销售和脱敏联系方式",
+      "点击行或键盘激活名称后打开资料",
+      "无结果显示空态"
+    ],
+    "cases": [
+      "WEB-UI06",
+      "WEB-UI09",
+      "WEB-UI10",
+      "WEB-S04",
+      "WEB-S15",
+      "WEB-UI17"
+    ],
+    "props": {
+      "vm": {
+        "openCustomer": "(customer?: Customer | undefined) => void",
+        "visibleCustomers": "Customer[]"
+      }
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.Dashboard",
+    "name": "经营总览",
+    "version": 1,
+    "source": "src/components/Dashboard.tsx",
+    "inputs": [
+      "销售范围、已授权订单、订单及客户指标、最近订单"
+    ],
+    "outputs": [
+      "点击指标跳转对应状态或客户列表",
+      "最近订单跳转详情，全部跳转订单列表"
+    ],
+    "cases": [
+      "WEB-UI02",
+      "WEB-UI03",
+      "WEB-UI04",
+      "WEB-UI18"
+    ],
+    "props": {
+      "vm": {
+        "admin": "boolean",
+        "filter": "string",
+        "metrics": "({ title: string; count: number; tab: 1; status: \"UNPAID\" | \"TO_SHIP\"; } | { title: string; count: number; tab: 1; status: undefined; } | { title: string; count: number; tab: 2; status: undefined; })[]",
+        "navigate": "(tab: Tab, status?: OrderStatus | undefined, linked?: Customer | undefined) => void",
+        "openOrder": "(id: string) => Promise<void> | undefined",
+        "recent": "Order[]",
+        "visibleOrders": "Order[]"
+      }
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.DetailDrawer",
+    "name": "详情抽屉",
+    "version": 1,
+    "source": "src/components/DetailDrawer.tsx",
+    "inputs": [
+      "当前面板、标题及子视图",
+      "网络和请求状态、错误信息",
+      "关闭按钮、背景或 Esc"
+    ],
+    "outputs": [
+      "当前面板绑定的模态对话框",
+      "空面板不渲染",
+      "请求中拒绝关闭，提交完成或取消后清理输入"
+    ],
+    "cases": [
+      "WEB-UI04",
+      "WEB-UI05",
+      "WEB-UI06",
+      "WEB-UI08",
+      "WEB-UI09",
+      "WEB-UI11",
+      "WEB-S09",
+      "WEB-S11"
+    ],
+    "props": {
+      "children": "ReactElement<unknown, string | JSXElementConstructor<any>>",
+      "vm": {
+        "busy": "boolean",
+        "close": "() => void",
+        "error": "string",
+        "offline": "boolean",
+        "panel?": "Panel | undefined",
+        "title": "string"
+      }
+    },
+    "returns": "Element | null"
+  },
+  {
+    "id": "WEB.Directory",
+    "name": "订单和客户目录",
+    "version": 1,
+    "source": "src/components/Directories.tsx",
+    "inputs": [
+      "当前标签、关键字、订单状态、关联客户",
+      "经过服务端授权的客户和订单"
+    ],
+    "outputs": [
+      "查询、状态与客户条件同时生效",
+      "清除后恢复可见记录",
+      "无结果显示空态，转交后清空已无权限的关联名称"
+    ],
+    "cases": [
+      "WEB-UI04",
+      "WEB-UI06",
+      "WEB-UI10",
+      "WEB-S05"
+    ],
+    "props": {
+      "vm": {
+        "clear": "() => void",
+        "linked?": "Pick<Customer, \"id\" | \"name\"> | undefined",
+        "openCustomer": "(customer?: Customer | undefined) => void",
+        "openOrder": "(id: string) => Promise<void> | undefined",
+        "query": "string",
+        "status": "OrderStatus | undefined",
+        "tab": "Tab",
+        "updateQuery": "(value: string) => void",
+        "updateStatus": "(value: OrderStatus | undefined) => void",
+        "visibleCustomers": "Customer[]",
+        "visibleOrders": "Order[]"
+      }
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.Inbox",
+    "name": "订单消息",
+    "version": 1,
+    "source": "src/components/Directories.tsx",
+    "inputs": [
+      "当前账号的消息序列",
+      "点击消息中的订单号"
+    ],
+    "outputs": [
+      "打开对应订单并验证操作权限",
+      "无消息显示空态",
+      "老板与销售按账号接收，禁止在消息中修改付款状态"
+    ],
+    "cases": [
+      "WEB-UI06",
+      "WEB-UI07",
+      "WEB-UI12",
+      "WEB-UI18"
+    ],
+    "props": {
+      "vm": {
+        "messages": "Message[]",
+        "openOrder": "(id: string) => Promise<void> | undefined"
+      }
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.OrderDetail",
+    "name": "订单与发货",
+    "version": 1,
+    "source": "src/components/OrderDetail.tsx",
+    "inputs": [
+      "订单快照、商品行、金额、物流",
+      "角色、状态、网络、提交中标记",
+      "物流公司及运单号"
+    ],
+    "outputs": [
+      "显示归属销售、商品小计、应付总额、订单状态",
+      "仅老板在线且待发货时可提交非空物流信息",
+      "重复触发只提交一次，成功后显示配送结果"
+    ],
+    "cases": [
+      "WEB-UI06",
+      "WEB-UI07",
+      "WEB-UI08",
+      "WEB-UI12",
+      "WEB-S08",
+      "WEB-S09",
+      "WEB-S19"
+    ],
+    "props": {
+      "vm": {
+        "busy": "boolean",
+        "canShip": "boolean",
+        "carrier": "string",
+        "offline": "boolean",
+        "order?": "Order | undefined",
+        "ship": "() => Promise<void> | undefined",
+        "trackingNo": "string",
+        "updateCarrier": "(value: string) => void",
+        "updateTracking": "(value: string) => void"
+      }
+    },
+    "returns": "Element | null"
+  },
+  {
+    "id": "WEB.OrderTable",
+    "name": "订单表",
+    "version": 1,
+    "source": "src/components/OrderTable.tsx",
+    "inputs": [
+      "有权浏览的订单行",
+      "点击或键盘激活订单号"
+    ],
+    "outputs": [
+      "显示客户、销售、金额、状态和北京时间",
+      "按订单 id 调用打开事件",
+      "没有记录显示空态"
+    ],
+    "cases": [
+      "WEB-UI04",
+      "WEB-UI06",
+      "WEB-UI12",
+      "WEB-S12",
+      "WEB-UI18"
+    ],
+    "props": {
+      "onOpen": "(id: string) => void",
+      "rows": "Order[]"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.PaidOverview",
+    "name": "已付款统计",
+    "version": 1,
+    "source": "src/components/Dashboard.tsx",
+    "inputs": [
+      "当前销售范围、管理员标志和可见订单"
+    ],
+    "outputs": [
+      "仅汇总待发货、已发货、已完成订单",
+      "老板看全团队时按销售汇总，个人视图按客户汇总",
+      "没有已付款订单显示空态"
+    ],
+    "cases": [
+      "WEB-UI02",
+      "WEB-UI03",
+      "WEB-S12",
+      "WEB-UI18"
+    ],
+    "props": {
+      "vm": {
+        "admin": "boolean",
+        "filter": "string",
+        "visibleOrders": "Order[]"
+      }
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.SalesPicker",
+    "name": "销售选择",
+    "version": 1,
+    "source": "src/components/SalesPicker.tsx",
+    "inputs": [
+      "允许的销售选项",
+      "当前值、本人 id 和禁用状态"
+    ],
+    "outputs": [
+      "选择后输出销售 id，团队范围输出空值",
+      "销售建档锁定本人",
+      "客户转交仅供老板选择"
+    ],
+    "cases": [
+      "WEB-UI03",
+      "WEB-UI05",
+      "WEB-UI06",
+      "WEB-UI09",
+      "WEB-UI10",
+      "WEB-UI17"
+    ],
+    "props": {
+      "currentUserId?": "string | undefined",
+      "disabled?": "boolean | undefined",
+      "onPick": "(id: string) => void",
+      "sales": "User[]",
+      "value?": "string | undefined"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.SessionForm",
+    "name": "员工账号登录",
+    "version": 1,
+    "source": "src/components/SessionForm.tsx",
+    "inputs": [
+      "账号、密码、请求中标记和错误信息",
+      "提交表单"
+    ],
+    "outputs": [
+      "发起登录时立即清空密码",
+      "失败显示通用安全错误",
+      "仅老板和销售允许进入工作台，登录过期返回此页"
+    ],
+    "cases": [
+      "WEB-UI01",
+      "WEB-UI02",
+      "WEB-UI14",
+      "WEB-UI15",
+      "WEB-UI16",
+      "WEB-S01",
+      "WEB-S02",
+      "WEB-S03",
+      "WEB-S14",
+      "WEB-S18",
+      "WEB-S21",
+      "WEB-S22",
+      "WEB-UI19"
+    ],
+    "props": {
+      "vm": {
+        "account": "string",
+        "busy": "boolean",
+        "error": "string",
+        "login": "() => Promise<void> | undefined",
+        "password": "string",
+        "updateAccount": "(value: string) => void",
+        "updatePassword": "(value: string) => void"
+      }
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.StatusBadge",
+    "name": "订单状态",
+    "version": 1,
+    "source": "src/components/OrderTable.tsx",
+    "inputs": [
+      "OrderStatus 枚举值"
+    ],
+    "outputs": [
+      "只读状态文案和色彩标识，无收款事件"
+    ],
+    "cases": [
+      "WEB-UI04",
+      "WEB-UI08",
+      "WEB-UI12"
+    ],
+    "props": {
+      "status": "OrderStatus"
+    },
+    "returns": "Element"
+  }
+]

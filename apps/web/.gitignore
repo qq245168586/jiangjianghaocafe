@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env*
+!.env.example
+unpackage/
+*.local
+.DS_Store
+.e2e/

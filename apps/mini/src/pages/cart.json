@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "$navigation.cart",
+  "usingComponents": {
+    "feedback": "../components/feedback",
+    "stepper": "../components/stepper"
+  }
+}

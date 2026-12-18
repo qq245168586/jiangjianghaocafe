@@ -1,0 +1,5 @@
+<view wx:for="{{items}}" wx:key="skuId" class="row line">
+  <view class="pack small {{item.art.tone}}"><image src="{{item.art.src}}" mode="aspectFit"/></view>
+  <view class="grow"><view class="bold">{{item.name}}</view><view class="muted">{{item.weightLabel}} {{t.times}}{{item.quantity}}</view></view>
+  <text>{{item.amount}}</text>
+</view>

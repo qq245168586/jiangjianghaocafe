@@ -1,0 +1,20 @@
+{
+  "name": "@yuroast/mini",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "build": "npm run typecheck && node scripts/build.cjs",
+    "build:dev": "npm run typecheck && node scripts/build.cjs --dev",
+    "test": "npm run build && npm run test:contracts && node tests/flow.cjs",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write 'src/**/*.ts' tests scripts",
+    "format:check": "prettier --check 'src/**/*.ts' tests scripts",
+    "test:contracts": "node tests/contracts.cjs"
+  },
+  "devDependencies": {
+    "miniprogram-api-typings": "5.3.2",
+    "prettier": "3.9.8",
+    "typescript": "5.6.3",
+    "miniprogram-compiler": "0.2.3"
+  }
+}

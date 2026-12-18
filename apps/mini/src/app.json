@@ -1,0 +1,51 @@
+{
+  "pages": [
+    "pages/catalog",
+    "pages/cart",
+    "pages/orders",
+    "pages/profile",
+    "pages/product",
+    "pages/checkout",
+    "pages/receipt"
+  ],
+  "tabBar": {
+    "color": "#786A61",
+    "selectedColor": "#39251F",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/catalog",
+        "text": "$tabs.catalog",
+        "iconPath": "static/Store-muted.png",
+        "selectedIconPath": "static/Store-primary.png"
+      },
+      {
+        "pagePath": "pages/cart",
+        "text": "$tabs.cart",
+        "iconPath": "static/ShoppingBag-muted.png",
+        "selectedIconPath": "static/ShoppingBag-primary.png"
+      },
+      {
+        "pagePath": "pages/orders",
+        "text": "$tabs.orders",
+        "iconPath": "static/ClipboardList-muted.png",
+        "selectedIconPath": "static/ClipboardList-primary.png"
+      },
+      {
+        "pagePath": "pages/profile",
+        "text": "$tabs.profile",
+        "iconPath": "static/UserRound-muted.png",
+        "selectedIconPath": "static/UserRound-primary.png"
+      }
+    ]
+  },
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#FAF7F0",
+    "backgroundColor": "#FAF7F0",
+    "navigationBarTitleText": "$t.brand"
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents"
+}

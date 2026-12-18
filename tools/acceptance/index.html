@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>姜姜好咖啡 · 交互与测试验收</title><style>%%CSS%%</style></head>
+<body>
+<header><div class="wrap">
+  <div class="sky" aria-hidden="true">%%RIDGE%%</div>
+  <div class="brand">%%BRAND%% <strong>姜姜好咖啡</strong></div>
+  <h1>交互与测试验收</h1><div id="time"></div>
+</div></header>
+<main class="wrap">
+  <nav id="tabs" aria-label="验收范围"></nav>
+  <div id="explain"></div>
+  <div class="split">
+    <section id="rail" aria-label="项目导航">
+      <div class="tools">
+        <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <input id="query" type="search" autocomplete="off" aria-label="搜索范围内的项目"></label>
+        <div id="filters" role="group" aria-label="分类筛选"></div>
+        <div class="count" id="summary" aria-live="polite"></div>
+      </div>
+      <div id="rows"></div>
+    </section>
+    <article id="detail" tabindex="-1" aria-label="验收详情"></article>
+  </div>
+  <footer><span>姜姜好咖啡 · 咖啡豆销售系统 · 本地开发版</span>
+   <a href="姜姜好咖啡-研发与设计评审.html" target="_blank" rel="noopener">打开完整设计评审 ↗</a></footer>
+</main>
+<script id="source" type="application/json">%%DATA%%</script><script>%%SCRIPT%%</script>
+</body></html>

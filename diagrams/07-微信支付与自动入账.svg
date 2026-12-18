@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050" role="img">
+<title>姜姜好咖啡 · 微信支付与自动入账</title><desc>白昼咖啡的订单 0086 应付 ¥1,680。服务器核实同一订单全额到账后自动转待发货，客户和管理人员同步看到更新。</desc>
+<rect x="0" y="0" width="1600" height="1050" rx="0" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<g transform="translate(60 30) scale(.54)" fill="#39251f">
+  <path d="M24.8 24.6C12.1 27.7 4.8 14 9.9 6.4C10.8 18 23.5 16 24.8 24.6ZM13 4.4C22.7 1.8 31.8 11.2 27.1 21.2C24.8 13.5 14.1 15.6 13 4.4ZM33.1 24.1C27.4 12.3 39.7 1.3 50.5 4.9C46.8 14.5 36.6 10.6 33.1 24.1ZM36.2 25.1C38.4 15.3 49.8 18.6 52.5 7.7C55.9 16.7 47.4 27.1 36.2 25.1Z"/>
+  <path fill-rule="evenodd" d="M4 29H52C67 29 65.1 50 48.1 50H47C42.8 56.3 36.1 60 27.6 60C14.2 60 4 50.1 4 35V29ZM51.3 42.7C57.5 42.1 58.5 35.2 52.2 35.2H51.7C51.7 37.8 51.6 40.3 50.9 42.7ZM15 39C16.5 46.2 21.5 50.4 28.1 50.4C35 50.4 40.1 45.9 41.2 39C33.9 46 22.5 46 15 39Z"/>
+</g>
+<text x="105" y="54" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="20" font-weight="700" fill="#39251f">姜姜好咖啡</text>
+<polyline points="280,36 280,58" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#c6b09b" stroke-width="1.7"/>
+<text x="300" y="54" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="500" fill="#796960">咖啡豆销售系统   /   交互时序图    V1.3</text>
+<rect x="1167" y="44" width="23" height="5" rx="2.5" fill="#39251f" stroke="none" stroke-width="1.3"/>
+<rect x="1196" y="44" width="23" height="5" rx="2.5" fill="#39251f" stroke="none" stroke-width="1.3"/>
+<rect x="1225" y="44" width="23" height="5" rx="2.5" fill="#39251f" stroke="none" stroke-width="1.3"/>
+<rect x="1254" y="44" width="23" height="5" rx="2.5" fill="#39251f" stroke="none" stroke-width="1.3"/>
+<rect x="1283" y="44" width="23" height="5" rx="2.5" fill="#39251f" stroke="none" stroke-width="1.3"/>
+<rect x="1312" y="44" width="23" height="5" rx="2.5" fill="#39251f" stroke="none" stroke-width="1.3"/>
+<rect x="1341" y="44" width="23" height="5" rx="2.5" fill="#c44124" stroke="none" stroke-width="1.3"/>
+<rect x="1370" y="44" width="23" height="5" rx="2.5" fill="#c6b09b" stroke="none" stroke-width="1.3"/>
+<rect x="1399" y="44" width="23" height="5" rx="2.5" fill="#c6b09b" stroke="none" stroke-width="1.3"/>
+<text x="1540" y="55" text-anchor="end" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="21" font-weight="600" fill="#39251f">07   /   09</text>
+<text x="60" y="114" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="40" font-weight="650" fill="#39251f">微信支付与自动入账</text>
+<text x="61" y="155" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="21" font-weight="400" fill="#796960">白昼咖啡的订单 0086 应付 ¥1,680。服务器核实同一订单全额到账后自动转待发货，客户和管理人员同步看到更新。</text>
+<rect x="60" y="937" width="1480" height="71" rx="13" fill="#f0dfcb" stroke="none" stroke-width="1.3"/>
+<rect x="83" y="962" width="5" height="22" rx="2" fill="#28795e" stroke="none" stroke-width="1.3"/>
+<text x="106" y="980" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="20" font-weight="600" fill="#39251f">异常款项</text>
+<text x="223" y="980" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="20" font-weight="400" fill="#39251f">不匹配的回调不得改写订单。实际到账金额不符或关单后迟到的款项记入异常，按微信原路退款，不发货、不计业绩。</text>
+<polyline points="1154,105 1214,105" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(1214 105) rotate(0.0)"/>
+<text x="1227" y="111" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="17" font-weight="500" fill="#796960">操作</text>
+<polyline points="1287,105 1347,105" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1" stroke-dasharray="5 5"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(1347 105) rotate(0.0)"/>
+<text x="1360" y="111" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="17" font-weight="500" fill="#796960">结果</text>
+<polyline points="1420,105 1480,105" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#a54a21" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#a54a21" transform="translate(1480 105) rotate(0.0)"/>
+<text x="1493" y="111" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="17" font-weight="500" fill="#a54a21">异常</text>
+<rect x="98" y="186" width="226" height="56" rx="12" fill="#ffffff" stroke="#c6b09b" stroke-width="1.3"/>
+<text x="211" y="222" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="22" font-weight="600" fill="#39251f">小程序客户</text>
+<polyline points="211,244 211,912" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#b5c8bf" stroke-width="1.7" stroke-dasharray="5 7"/>
+<rect x="402" y="186" width="226" height="56" rx="12" fill="#39251f" stroke="none" stroke-width="1.3"/>
+<text x="515" y="222" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="22" font-weight="600" fill="#ffffff">订单服务</text>
+<polyline points="515,244 515,912" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#b5c8bf" stroke-width="1.7" stroke-dasharray="5 7"/>
+<rect x="706" y="186" width="226" height="56" rx="12" fill="#ffffff" stroke="#c6b09b" stroke-width="1.3"/>
+<text x="819" y="222" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="22" font-weight="600" fill="#39251f">微信支付</text>
+<polyline points="819,244 819,912" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#b5c8bf" stroke-width="1.7" stroke-dasharray="5 7"/>
+<rect x="1010" y="186" width="226" height="56" rx="12" fill="#39251f" stroke="none" stroke-width="1.3"/>
+<text x="1123" y="222" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="22" font-weight="600" fill="#ffffff">库存与账务</text>
+<polyline points="1123,244 1123,912" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#b5c8bf" stroke-width="1.7" stroke-dasharray="5 7"/>
+<rect x="1314" y="186" width="226" height="56" rx="12" fill="#ffffff" stroke="#c6b09b" stroke-width="1.3"/>
+<text x="1427" y="222" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="22" font-weight="600" fill="#39251f">销售与老板</text>
+<polyline points="1427,244 1427,912" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#b5c8bf" stroke-width="1.7" stroke-dasharray="5 7"/>
+<rect x="60" y="259" width="1480" height="34" rx="8" fill="#f0dfcb" stroke="none" stroke-width="1.3"/>
+<text x="80" y="283" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="600" fill="#39251f">未付款</text>
+<text x="265" y="283" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18.5" font-weight="450" fill="#39251f">客户提交订单后锁货 30 分钟。仅支持微信支付。未付款禁止发货，结果未知时也暂停重复支付和关单。管理端只读。</text>
+<text x="78" y="330" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="16" font-weight="500" fill="#796960">01</text>
+<circle cx="211" cy="331" r="4.1" fill="#39251f"/>
+<polyline points="213,331 512,331" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(512 331) rotate(0.0)"/>
+<rect x="261.0" y="302" width="204" height="26" rx="5" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<text x="363.0" y="321" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="500" fill="#39251f">为原订单发起微信支付</text>
+<text x="78" y="374" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="16" font-weight="500" fill="#796960">02</text>
+<circle cx="515" cy="375" r="4.1" fill="#39251f"/>
+<polyline points="517,375 816,375" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(816 375) rotate(0.0)"/>
+<rect x="536.5" y="346" width="261" height="26" rx="5" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<text x="667.0" y="365" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="500" fill="#39251f">关联商户、订单号和应付金额</text>
+<text x="78" y="417" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="16" font-weight="500" fill="#796960">03</text>
+<circle cx="819" cy="418" r="4.1" fill="#39251f"/>
+<polyline points="817,418 518,418" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1" stroke-dasharray="6 5"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(518 418) rotate(180.0)"/>
+<rect x="565.0" y="389" width="204" height="26" rx="5" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<text x="667.0" y="408" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="500" fill="#39251f">发送微信支付结果通知</text>
+<rect x="60" y="434" width="1480" height="34" rx="8" fill="#f0dfcb" stroke="none" stroke-width="1.3"/>
+<text x="80" y="458" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="600" fill="#39251f">服务器校验</text>
+<text x="265" y="458" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18.5" font-weight="450" fill="#39251f">验证通知来源，逐项核对商户、订单号、交易号、币种及含运费的应付总额。支付成功且金额完全一致才入账。</text>
+<text x="78" y="505" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="16" font-weight="500" fill="#a54a21">04</text>
+<circle cx="515" cy="506" r="4.1" fill="#a54a21"/>
+<polyline points="517,506 816,506" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#a54a21" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#a54a21" transform="translate(816 506) rotate(0.0)"/>
+<rect x="555.5" y="477" width="223" height="26" rx="5" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<text x="667.0" y="496" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="500" fill="#a54a21">结果未知，自动查询原单</text>
+<text x="78" y="549" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="16" font-weight="500" fill="#a54a21">05</text>
+<circle cx="819" cy="550" r="4.1" fill="#a54a21"/>
+<polyline points="817,550 518,550" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#a54a21" stroke-width="2.1" stroke-dasharray="6 5"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#a54a21" transform="translate(518 550) rotate(180.0)"/>
+<rect x="565.0" y="521" width="204" height="26" rx="5" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<text x="667.0" y="540" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="500" fill="#a54a21">结果未知仍显示未付款</text>
+<rect x="60" y="565" width="1480" height="34" rx="8" fill="#f0dfcb" stroke="none" stroke-width="1.3"/>
+<text x="80" y="589" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="600" fill="#39251f">待发货</text>
+<text x="265" y="589" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18.5" font-weight="450" fill="#39251f">首次核实 ¥1,680 全额到账，订单从“未付款”直接转“待发货”。付款详情显示“已收款”、实收金额和到账时间。</text>
+<text x="78" y="636" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="16" font-weight="500" fill="#796960">06</text>
+<circle cx="515" cy="637" r="4.1" fill="#39251f"/>
+<polyline points="517,637 1120,637" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(1120 637) rotate(0.0)"/>
+<rect x="584.0" y="608" width="470" height="26" rx="5" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<text x="819.0" y="627" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="500" fill="#39251f">同一事务记录收款、扣减账面库存和锁定量、更新业绩</text>
+<text x="78" y="680" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="16" font-weight="500" fill="#796960">07</text>
+<circle cx="515" cy="681" r="4.1" fill="#39251f"/>
+<polyline points="513,681 214,681" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1" stroke-dasharray="6 5"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(214 681) rotate(180.0)"/>
+<rect x="251.5" y="652" width="223" height="26" rx="5" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<text x="363.0" y="671" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="500" fill="#39251f">同步待发货及已收款详情</text>
+<text x="78" y="724" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="16" font-weight="500" fill="#796960">08</text>
+<circle cx="515" cy="725" r="4.1" fill="#39251f"/>
+<polyline points="517,725 1424,725" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(1424 725) rotate(0.0)"/>
+<rect x="764.5" y="696" width="413" height="26" rx="5" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<text x="971.0" y="715" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="500" fill="#39251f">同步原订单，老板可登记发货，销售可跟进履约</text>
+<text x="78" y="768" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="16" font-weight="500" fill="#796960">09</text>
+<circle cx="515" cy="769" r="4.1" fill="#39251f"/>
+<polyline points="517,769 816,769" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1" stroke-dasharray="6 5"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(816 769) rotate(0.0)"/>
+<rect x="546.0" y="740" width="242" height="26" rx="5" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<text x="667.0" y="759" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="500" fill="#39251f">重复回调只返回原处理结果</text>
+<rect x="60" y="784" width="1480" height="34" rx="8" fill="#fbe9df" stroke="none" stroke-width="1.3"/>
+<text x="80" y="808" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="600" fill="#a54a21">取消或超时</text>
+<text x="265" y="808" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18.5" font-weight="450" fill="#a54a21">先查支付结果。已全额到账则按成功路径处理。仍未知则保持“未付款”并续查。下方仅适用于确认未支付的订单。</text>
+<text x="78" y="855" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="16" font-weight="500" fill="#796960">10</text>
+<circle cx="515" cy="856" r="4.1" fill="#39251f"/>
+<polyline points="517,856 816,856" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(816 856) rotate(0.0)"/>
+<rect x="546.0" y="827" width="242" height="26" rx="5" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<text x="667.0" y="846" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="500" fill="#39251f">确认未支付后关闭微信订单</text>
+<text x="78" y="899" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="16" font-weight="500" fill="#796960">11</text>
+<circle cx="515" cy="900" r="4.1" fill="#39251f"/>
+<polyline points="517,900 1120,900" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(1120 900) rotate(0.0)"/>
+<rect x="622.0" y="871" width="394" height="26" rx="5" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<text x="819.0" y="890" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="500" fill="#39251f">渠道关闭成功后，关闭原订单并释放锁定库存</text>
+</svg>

@@ -1,0 +1,28 @@
+<view class="screen">
+  <feedback busy="{{busy}}" error="{{error}}" bind:retry="reload"/>
+  <block wx:if="{{order && !busy && !error}}">
+    <view class="spread">
+      <text class="title">{{order.statusLabel}}</text>
+      <button class="plain row" bindtap="reload"><image class="icon" src="{{refreshIcon}}"/>{{t.refresh}}</button>
+    </view>
+    <view class="muted">{{order.hint}}</view>
+    <view class="paper">
+      <view class="bold">{{order.customerName}}</view>
+      <order-items items="{{order.items}}"/>
+      <view class="spread line"><text>{{t.total}}</text><text class="title">{{order.amount}}</text></view>
+    </view>
+    <view class="paper">
+      <view class="spread line"><text>{{t.owner}}</text><text>{{order.salesName}}</text></view>
+      <view class="spread line"><text>{{t.id}}</text><text class="number grow detail-number" user-select>{{order.id}}</text></view>
+      <view class="spread line"><text>{{t.created}}</text><text>{{order.time}}</text></view>
+      <view wx:if="{{order.trackingNo}}" class="spread line">
+        <text>{{t.shippingOrder}}</text><text user-select>{{order.carrier}} {{order.trackingNo}}</text>
+      </view>
+    </view>
+    <view class="row toolbar">
+      <button class="secondary grow" bindtap="orders">{{t.orders}}</button>
+      <button wx:if="{{!order.unpaid}}" class="action grow" disabled="{{adding}}" bindtap="again">{{t.reorder}}</button>
+      <button wx:else class="action grow" bindtap="shop">{{t.discover}}</button>
+    </view>
+  </block>
+</view>

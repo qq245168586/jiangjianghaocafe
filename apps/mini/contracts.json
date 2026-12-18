@@ -1,0 +1,398 @@
+[
+  {
+    "id": "mini.catalog",
+    "source": "src/pages/catalog.ts",
+    "permission": "public",
+    "inputs": [
+      "onLoad 读取系统状态栏高度",
+      "onShow 或重试读取在售商品列表",
+      "输入框 detail.value 为搜索文本",
+      "data-name 为在售分类，data-id 为可见规格 ID"
+    ],
+    "outputs": [
+      "输出推荐、分类、筛选结果与空状态",
+      "点商品进入详情，点加号只加一袋，不跳转",
+      "售罄、未知规格不修改购物袋，网络失败可重试"
+    ],
+    "bindings": [
+      "bind:retry=reload",
+      "bindinput=search",
+      "bindtap=reset",
+      "bindtap=detail",
+      "bindtap=choose",
+      "catchtap=addItem"
+    ],
+    "state": [
+      "busy",
+      "error",
+      "t",
+      "term",
+      "filter",
+      "shown",
+      "filters",
+      "feature",
+      "products",
+      "image",
+      "searchIcon",
+      "closeIcon",
+      "exploreIcon",
+      "plusIcon",
+      "inset"
+    ],
+    "cases": [
+      "mini.catalog.public",
+      "mini.catalog.search",
+      "mini.catalog.select",
+      "mini.catalog.sold",
+      "mini.catalog.offline",
+      "mini.catalog.privacy",
+      "mini.catalog.labels"
+    ]
+  },
+  {
+    "id": "mini.product",
+    "source": "src/pages/product.ts",
+    "permission": "public",
+    "inputs": [
+      "路由 id 为在售规格 ID",
+      "步进事件 detail.value 为 1 至可售量的整数"
+    ],
+    "outputs": [
+      "显示单袋价格、重量与小计",
+      "加袋写入规格数量，立即购买携带 id 和 quantity 前往确认页",
+      "未知或下架规格不可操作"
+    ],
+    "bindings": [
+      "bind:retry=reload",
+      "bind:change=change",
+      "bindtap=cart",
+      "bindtap=addItem",
+      "bindtap=buy"
+    ],
+    "state": [
+      "busy",
+      "error",
+      "t",
+      "id",
+      "item",
+      "quantity",
+      "amount",
+      "bagIcon"
+    ],
+    "cases": [
+      "mini.product.detail",
+      "mini.product.quantity",
+      "mini.product.direct",
+      "mini.product.missing",
+      "mini.product.stale"
+    ]
+  },
+  {
+    "id": "mini.cart",
+    "source": "src/pages/cart.ts",
+    "permission": "public",
+    "inputs": [
+      "购物袋只接收规格 ID 与正整数袋数",
+      "重读在售商品，调整事件带 data-id 和 detail.value"
+    ],
+    "outputs": [
+      "输出袋数、总重、金额和结算可用状态",
+      "缺货只能减量或移除，未知规格与非法袋数不写入",
+      "有效购物袋才能跳转确认页，空袋可去选豆"
+    ],
+    "bindings": [
+      "bind:retry=reload",
+      "bindtap=shop",
+      "bindtap=remove",
+      "bind:change=adjust",
+      "bindtap=checkout"
+    ],
+    "state": [
+      "busy",
+      "error",
+      "t",
+      "items",
+      "count",
+      "amount",
+      "weight",
+      "valid",
+      "products",
+      "bag"
+    ],
+    "cases": [
+      "mini.cart.empty",
+      "mini.cart.adjust",
+      "mini.cart.bounds",
+      "mini.cart.storage",
+      "mini.cart.shortage",
+      "mini.cart.disk"
+    ]
+  },
+  {
+    "id": "mini.checkout",
+    "source": "src/pages/checkout.ts",
+    "permission": "buyer",
+    "inputs": [
+      "采购人会话、客户版本、归属销售和默认收货资料",
+      "购物袋或路由 id 与 quantity，二者不可混用",
+      "本账号未确认请求只允许按原键和原正文重试"
+    ],
+    "outputs": [
+      "仅发送 customerVersion 及 items 中的 skuId、quantity、expectedPriceFen",
+      "成功跳转原单详情，未付款由服务端返回",
+      "储存失败不提交，超时及身份过期不得换新键",
+      "拒绝无效路由、非采购权限、跨账号重放和损坏的重试记录"
+    ],
+    "bindings": [
+      "bind:retry=reload",
+      "bindtap=place",
+      "bindtap=orders",
+      "bindtap=cart"
+    ],
+    "state": [
+      "busy",
+      "error",
+      "t",
+      "items",
+      "count",
+      "amount",
+      "weight",
+      "valid",
+      "customer",
+      "pending",
+      "submitting",
+      "problem"
+    ],
+    "cases": [
+      "mini.checkout.payload",
+      "mini.checkout.direct",
+      "mini.checkout.invalid",
+      "mini.checkout.recovery",
+      "mini.checkout.storage",
+      "mini.checkout.corrupt",
+      "mini.checkout.conflict",
+      "mini.checkout.expired",
+      "mini.checkout.identity",
+      "mini.checkout.denied",
+      "mini.checkout.hide",
+      "mini.checkout.route",
+      "mini.checkout.random",
+      "mini.checkout.randomFail",
+      "mini.checkout.parallel",
+      "mini.checkout.lockChanged",
+      "mini.checkout.cleanup"
+    ]
+  },
+  {
+    "id": "mini.orders",
+    "source": "src/pages/orders.ts",
+    "permission": "buyer",
+    "inputs": [
+      "采购人会话与服务端列表",
+      "data-status 为共享状态枚举或全部",
+      "data-id 为当前显示的订单号"
+    ],
+    "outputs": [
+      "输出本企业订单、筛选结果、待核对原单入口",
+      "只允许查看可见订单，未授权不保留旧列表",
+      "空列表可去选豆"
+    ],
+    "bindings": [
+      "bind:retry=reload",
+      "bindtap=retryOrder",
+      "bindtap=choose",
+      "bindtap=shop",
+      "bindtap=detail"
+    ],
+    "state": [
+      "busy",
+      "error",
+      "t",
+      "chosen",
+      "filters",
+      "pending",
+      "shown",
+      "chevron"
+    ],
+    "cases": [
+      "mini.orders.filter",
+      "mini.orders.detail",
+      "mini.orders.empty",
+      "mini.orders.retry",
+      "mini.orders.unauthorized",
+      "mini.orders.late",
+      "mini.orders.malformed"
+    ]
+  },
+  {
+    "id": "mini.receipt",
+    "source": "src/pages/receipt.ts",
+    "permission": "buyer",
+    "inputs": [
+      "采购人会话与路由 id 为当前企业的订单号",
+      "刷新读取服务端状态，复购读取可售商品"
+    ],
+    "outputs": [
+      "只显示服务端返回的当前订单、状态、金额和可选物流",
+      "未付款不显示复购，无手动确认收款或支付成功入口",
+      "可复购仅将仍在售的规格写回购物袋，不提交订单",
+      "失效、订单号不符或越权时不保留旧详情"
+    ],
+    "bindings": [
+      "bind:retry=reload",
+      "bindtap=reload",
+      "bindtap=orders",
+      "bindtap=again",
+      "bindtap=shop"
+    ],
+    "state": [
+      "busy",
+      "error",
+      "t",
+      "id",
+      "order",
+      "adding",
+      "refreshIcon"
+    ],
+    "cases": [
+      "mini.receipt.unpaid",
+      "mini.receipt.refresh",
+      "mini.receipt.reorder",
+      "mini.receipt.mismatch",
+      "mini.receipt.forbidden"
+    ]
+  },
+  {
+    "id": "mini.profile",
+    "source": "src/pages/profile.ts",
+    "permission": "buyer",
+    "inputs": [
+      "采购人会话与本企业的默认收货资料"
+    ],
+    "outputs": [
+      "只显示必要的联系人、掩码电话、默认地址、归属销售",
+      "点我的订单切换订单列表，失效或隐藏清空收货资料"
+    ],
+    "bindings": [
+      "bind:retry=reload",
+      "bindtap=orders"
+    ],
+    "state": [
+      "busy",
+      "error",
+      "t",
+      "image",
+      "chevron",
+      "customer"
+    ],
+    "cases": [
+      "mini.profile.customer",
+      "mini.profile.unauthorized",
+      "mini.profile.hidden",
+      "mini.profile.role",
+      "mini.profile.blockedLogin"
+    ]
+  },
+  {
+    "id": "mini.address",
+    "source": "src/components/address.ts",
+    "permission": "parent",
+    "inputs": [
+      "customer 为 null 或包含 name、contact、已掩码 phone、address、salesName 的对象"
+    ],
+    "outputs": [
+      "只展示名称、联系人、掩码电话、地址和销售姓名",
+      "无数据不显示，无自定义事件"
+    ],
+    "props": {
+      "customer": "Object"
+    },
+    "bindings": [],
+    "state": [
+      "t",
+      "pin"
+    ],
+    "cases": [
+      "mini.address.display",
+      "mini.address.empty"
+    ]
+  },
+  {
+    "id": "mini.feedback",
+    "source": "src/components/feedback.ts",
+    "permission": "parent",
+    "inputs": [
+      "busy 为布尔值，error 为可展示的错误文案"
+    ],
+    "outputs": [
+      "加载时只显示加载提示，失败时允许触发一次 retry，成功时隐藏"
+    ],
+    "props": {
+      "busy": "Boolean",
+      "error": "String"
+    },
+    "bindings": [
+      "bindtap=retry"
+    ],
+    "state": [
+      "t",
+      "coffee"
+    ],
+    "cases": [
+      "mini.feedback.retry",
+      "mini.feedback.busy",
+      "mini.feedback.idle"
+    ]
+  },
+  {
+    "id": "mini.order-items",
+    "source": "src/components/order-items.ts",
+    "permission": "parent",
+    "inputs": [
+      "items 为明细数组，每行提供 skuId、name、art、weightLabel、quantity、amount"
+    ],
+    "outputs": [
+      "按原顺序显示数量、重量和金额，无数据不显示，无自定义事件"
+    ],
+    "props": {
+      "items": "Array"
+    },
+    "bindings": [],
+    "state": [
+      "t"
+    ],
+    "cases": [
+      "mini.order-items.display",
+      "mini.order-items.empty"
+    ]
+  },
+  {
+    "id": "mini.stepper",
+    "source": "src/components/stepper.ts",
+    "permission": "parent",
+    "inputs": [
+      "quantity 为正整数，max 为非负整数可售量"
+    ],
+    "outputs": [
+      "触发 change，detail 仅含 value 整数",
+      "最低一袋，缺货时只允许向下调整，非法值不触发"
+    ],
+    "props": {
+      "quantity": "Number",
+      "max": "Number"
+    },
+    "bindings": [
+      "bindtap=decrease",
+      "bindtap=increase"
+    ],
+    "state": [
+      "plus",
+      "minus"
+    ],
+    "cases": [
+      "mini.stepper.emit",
+      "mini.stepper.bounds",
+      "mini.stepper.invalid"
+    ]
+  }
+]

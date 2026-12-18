@@ -1,0 +1,32 @@
+<view class="screen">
+  <feedback busy="{{busy}}" error="{{error}}" bind:retry="reload"/>
+  <view wx:if="{{!busy && !error && !count}}" class="empty">
+    <image class="large-icon" src="{{bag}}"/>{{t.empty}}
+    <button class="action" bindtap="shop">{{t.discover}}</button>
+  </view>
+  <block wx:if="{{!busy && !error && count}}">
+    <view class="spread"><text class="title">{{t.items}}</text><text>{{count}}{{t.bags}} {{t.format}} {{weight}}</text></view>
+    <view class="paper">
+      <view wx:for="{{items}}" wx:key="skuId" class="row line">
+        <view class="pack small {{item.art.tone}}"><image mode="aspectFit" src="{{item.art.src}}"/></view>
+        <view class="grow">
+          <view class="spread">
+            <text class="bold">{{item.name}}</text>
+            <button class="plain" data-id="{{item.skuId}}" bindtap="remove">{{t.remove}}</button>
+          </view>
+          <view class="muted">{{item.weightLabel}} {{t.format}} {{item.price}}</view>
+          <view class="spread price">
+            <text class="bold">{{item.amount}}</text>
+            <stepper quantity="{{item.quantity}}" max="{{item.available}}" data-id="{{item.skuId}}" bind:change="adjust"/>
+          </view>
+          <view wx:if="{{item.quantity>item.available}}" class="warning">{{t.noStock}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="muted">{{t.refreshCart}}</view>
+    <view class="spread toolbar">
+      <view><view class="muted">{{t.subtotal}}</view><text class="title">{{amount}}</text></view>
+      <button class="action" disabled="{{!valid}}" bindtap="checkout">{{t.next}}</button>
+    </view>
+  </block>
+</view>

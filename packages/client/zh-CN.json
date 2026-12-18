@@ -1,0 +1,25 @@
+{
+  "statuses": {
+    "UNPAID": "未付款",
+    "TO_SHIP": "待发货",
+    "SHIPPED": "已发货",
+    "COMPLETED": "已完成",
+    "CLOSED": "已关闭"
+  },
+  "errors": {
+    "INVALID_INPUT": "请核对填写的内容",
+    "UNAUTHORIZED": "登录信息无效，请重新登录",
+    "FORBIDDEN": "当前账号无权执行此操作",
+    "NOT_FOUND": "记录不存在或已无法访问",
+    "DUPLICATE_CUSTOMER": "此营业执照已有客户档案，请联系原销售",
+    "CUSTOMER_CHANGED": "客户信息已更新，请刷新并核对销售和收货信息",
+    "PRICE_CHANGED": "售价已更新，请刷新商品后重新核对",
+    "INSUFFICIENT_STOCK": "可售数量不足，请刷新商品并调整袋数",
+    "IDEMPOTENCY_CONFLICT": "提交内容已变化，请核实原订单后重新结算",
+    "INVALID_STATUS": "状态已变化，请刷新后重试",
+    "INTERNAL_ERROR": "服务暂时不可用，请稍后再试",
+    "NETWORK": "网络连接失败，请检查网络后重试"
+  },
+  "unknownStatus": "状态待更新",
+  "currency": "¥"
+}

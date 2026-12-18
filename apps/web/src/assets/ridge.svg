@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 250" width="1200" height="500" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sunset" x2="0" y2="1">
+      <stop stop-color="#FFCB79"/>
+      <stop offset="1" stop-color="#EC833D"/>
+    </linearGradient>
+    <linearGradient id="hills" x2="0" y2="1">
+      <stop stop-color="#9F4E2F"/>
+      <stop offset="1" stop-color="#5E3326"/>
+    </linearGradient>
+    <pattern id="groves" width="7" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+      <path d="M0 28 Q5 14 0 0" fill="none" stroke="#DC8D4B" stroke-width=".6" opacity=".6"/>
+    </pattern>
+    <path id="slope" d="M174 254C241 196 318 147 409 159C466 166 499 153 545 121L600 103V254Z"/>
+  </defs>
+  <circle fill="url(#sunset)" cx="411" cy="87" r="57"/>
+  <g stroke="#E3A059" stroke-width=".7" opacity=".64" fill="none">
+    <path d="M246 80H350M226 87H373M302 91H336M376 97H450M284 102H354M350 110H416"/>
+    <path d="M493 55H557M447 59H519M482 63H542M87 69H180M52 76H236"/>
+  </g>
+  <path fill="#AF6238" d="M0 89L37 78L91 79L148 99L173 93L222 102L246 96L284 106L318 100L334 105L356 97L366 99L399 87L429 84L469 71L495 70L516 57L535 60L560 51L600 54V250H0Z"/>
+  <path fill="#C77D47" d="M600 54L564 61L494 105L492 86L453 109L460 91L401 113L427 85L469 71L495 70L516 57L535 60L560 51Z"/>
+  <path fill="url(#hills)" d="M0 152L26 134L75 139L120 116L149 109L160 103L191 108L227 99L258 109L283 109L304 116L347 111L367 116L384 110L403 110L427 104L457 101L483 105L536 84L565 92L600 75V250H0Z"/>
+  <path fill="#623729" d="M0 62Q48 73 75 96T143 120Q167 115 196 128Q245 145 303 129Q360 126 409 152Q455 169 504 149T600 149V250H0Z"/>
+  <path fill="#472821" d="M0 117C69 114 148 146 188 145S255 138 309 156S394 181 460 178L600 188V250H0Z"/>
+  <use href="#slope" fill="#72381E"/>
+  <use href="#slope" fill="url(#groves)"/>
+  <path fill="#4E2B20" d="M288 251Q305 222 363 198C457 156 551 167 600 120V250Z"/>
+  <g fill="none" stroke="#965332" stroke-width="1.2">
+    <path d="M420 250C459 174 536 197 603 148M441 250C479 182 551 202 607 156M461 250C499 191 567 207 610 163M481 250C511 194 578 213 612 170M500 250C534 202 583 220 612 179M517 250C546 211 590 227 614 186M534 250C559 220 599 230 616 194"/>
+  </g>
+  <path fill="#301C17" d="M0 156Q66 177 155 180C255 180 280 226 394 195C454 178 524 212 600 199V250H0Z"/>
+  <path fill="#251610" d="M0 206Q134 181 251 226Q290 247 341 248Q440 264 541 233L600 229V251H0Z"/>
+</svg>

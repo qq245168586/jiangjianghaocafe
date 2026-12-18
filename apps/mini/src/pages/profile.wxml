@@ -1,0 +1,12 @@
+<view class="screen">
+  <feedback busy="{{busy}}" error="{{error}}" bind:retry="reload"/>
+  <block wx:if="{{customer && !busy && !error}}">
+    <view class="row account">
+      <image class="account-icon" src="{{image.icon}}"/>
+      <view class="grow"><text class="title">{{customer.contact}}</text><view class="muted">{{t.brand}}　·　{{t.account}}</view></view>
+    </view>
+    <address customer="{{customer}}"/>
+    <view class="paper spread" bindtap="orders">{{t.orders}}<image class="icon" src="{{chevron}}"/></view>
+  </block>
+  <view class="operator"><text>{{t.operator}}</text>{{t.company}}</view>
+</view>

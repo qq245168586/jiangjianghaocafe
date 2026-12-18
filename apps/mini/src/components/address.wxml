@@ -1,0 +1,6 @@
+<view class="paper" wx:if="{{customer}}">
+  <view class="row"><image class="icon" src="{{pin}}"/><text class="bold">{{customer.name}}</text></view>
+  <view class="line">{{customer.contact}}　{{customer.phone}}</view>
+  <view class="muted">{{customer.address}}</view>
+  <view class="spread line"><text>{{t.owner}}</text><text class="tag">{{customer.salesName}}</text></view>
+</view>

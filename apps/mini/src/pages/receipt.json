@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "$navigation.receipt",
+  "usingComponents": {
+    "feedback": "../components/feedback",
+    "order-items": "../components/order-items"
+  }
+}

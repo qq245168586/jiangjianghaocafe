@@ -1,0 +1,168 @@
+erDiagram
+  Customer ||--o{ OwnershipLog : "记录转交"
+  Staff ||--o{ Customer : "当前负责，可为老板"
+  Product ||--o{ SKU : "销售规格"
+  Customer ||--o{ Address : "维护"
+  Customer ||--o{ Buyer : "授权采购"
+  Customer ||--o{ SalesOrder : "所属客户"
+  Staff ||--o{ SalesOrder : "业绩归属"
+  SKU ||--o{ OrderItem : "出现在"
+  Buyer ||--o{ SalesOrder : "在小程序下单"
+  SalesOrder ||--|{ OrderItem : "包含"
+  Buyer ||--o{ CartItem : "选择"
+  SalesOrder ||--o{ Payment : "发起微信支付"
+  SalesOrder ||--o| Shipment : "发货"
+  SalesOrder ||--o{ AfterSale : "发起"
+  SalesOrder ||--o{ Notice : "触发"
+  AfterSale ||--o{ Refund : "退款尝试"
+  OwnershipLog {
+    string change_id PK
+    string customer_id FK
+    string old_sales_id FK
+    string new_sales_id FK
+    string operator_id FK
+    datetime changed_at
+  }
+  Customer {
+    string customer_id PK
+    string uscc_normalized UK
+    string uscc_raw
+    string customer_type
+    string registered_name
+    string operator_name
+    string license_file_id FK
+    string current_sales_id FK
+    int ownership_version
+    datetime archived_at
+  }
+  Staff {
+    string employee_id PK
+    string role
+    string name
+    string sales_code UK
+    string status
+  }
+  SKU {
+    string sku_id PK
+    string product_id FK
+    int grams
+    int price_fen
+    int stock
+    int locked_qty
+  }
+  Product {
+    string product_id PK
+    string name
+    string origin
+    string roast
+    string images
+  }
+  Address {
+    string address_id PK
+    string customer_id FK
+    string contact
+    string phone
+    string address
+  }
+  Buyer {
+    string buyer_id PK
+    string customer_id FK
+    string phone
+    string wx_openid UK
+    string status
+  }
+  SalesOrder {
+    string order_id PK
+    string customer_id FK
+    string store_id FK
+    string buyer_id FK
+    string sales_id FK
+    string request_id UK
+    int ownership_version
+    int freight_fen
+    int total_fen
+    string status
+    string address_snapshot
+  }
+  OrderItem {
+    string item_id PK
+    string order_id FK
+    string sku_id FK
+    int price_snapshot_fen
+    int qty
+  }
+  Notice {
+    string notice_id PK
+    string order_id FK
+    string event_id
+    string recipient_id FK
+    string channel
+    string status
+    int retries
+  }
+  CartItem {
+    string cart_item_id PK
+    string buyer_id FK
+    string sku_id FK
+    int qty
+    datetime updated_at
+  }
+  Payment {
+    string payment_id PK
+    string order_id FK
+    string transaction_id UK
+    string merchant_id
+    string currency
+    int amount_fen
+    string status
+    datetime paid_at
+  }
+  Shipment {
+    string shipment_id PK
+    string order_id FK
+    string carrier
+    string tracking_no
+    datetime shipped_at
+  }
+  AfterSale {
+    string after_sale_id PK
+    string order_id FK
+    string line_quantities
+    string type
+    string status
+  }
+  Refund {
+    string refund_id PK
+    string after_sale_id FK
+    string payment_id FK
+    int amount_fen
+    string status
+  }
+  Staff ||--o{ OwnershipLog : "执行转交"
+  Staff ||--o{ Notice : "事件、收件账号与渠道联合唯一"
+  SKU ||--o{ CartItem : "加入购物袋"
+  Customer ||--o{ Store : "经营场所"
+  Store ||--o{ Permit : "按场所录入许可或备案"
+  Store |o--o{ SalesOrder : "订单所属门店"
+  Customer ||--|{ LicenseFile : "留存执照及历史版本"
+  Store {
+    string store_id PK
+    string customer_id FK
+    string display_name
+    string premises
+  }
+  Permit {
+    string permit_id PK
+    string store_id FK
+    string kind
+    string permit_number
+    string scope
+    string attachment_id FK
+    datetime expires_at
+  }
+  LicenseFile {
+    string license_file_id PK
+    string customer_id FK
+    string file_id
+    int version
+  }

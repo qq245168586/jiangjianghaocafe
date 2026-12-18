@@ -1,0 +1,197 @@
+package commerce
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"slices"
+	"strings"
+	"time"
+)
+
+const (
+	maxSubmissionKey = 128
+	maxOrderLines    = 100
+	maxCarrier       = 64
+	maxTrackingNo    = 100
+)
+
+func (s *Service) Products() []Product {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return slices.Clone(s.data.Products)
+}
+func (st *state) product(id string) (*Product, bool) {
+	for i := range st.Products {
+		if st.Products[i].ID == id {
+			return &st.Products[i], true
+		}
+	}
+	return nil, false
+}
+func (p Product) line(quantity int) Line {
+	return Line{ArtworkKey: p.ArtworkKey, SKUID: p.ID, Name: p.Name, Quantity: quantity, PriceFen: p.PriceFen, WeightGrams: p.WeightGrams}
+}
+
+func (s *Service) visible(actor User, o Order) bool {
+	switch actor.Role {
+	case Admin:
+		return true
+	case Sales:
+		return o.SalesID == actor.ID
+	case Buyer:
+		return o.CustomerID == s.bindings[actor.ID] && o.CustomerID != ""
+	default:
+		return false
+	}
+}
+
+func (o Order) copy() Order {
+	o.Items = slices.Clone(o.Items)
+	return o
+}
+
+func (s *Service) Orders(actor User) []Order {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	result := make([]Order, 0)
+	for _, row := range s.data.Orders {
+		if s.visible(actor, row.Order) {
+			result = append(result, row.Order.copy())
+		}
+	}
+	slices.SortFunc(result, func(a, b Order) int { return b.CreatedAt.Compare(a.CreatedAt) })
+	return result
+}
+
+func (s *Service) Order(actor User, id string) (Order, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	row, ok := s.data.Orders[id]
+	if !ok || !s.visible(actor, row.Order) {
+		return Order{}, NotFound
+	}
+	return row.Order.copy(), nil
+}
+
+func (s *Service) Messages(actor User) ([]Message, error) {
+	if !actor.Role.IsStaff() {
+		return nil, Forbidden
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return append([]Message{}, s.data.Inboxes[actor.ID]...), nil
+}
+
+// notify iterates the account set once, even when an administrator owns the order.
+func (s *Service) notify(st *state, o Order) {
+	for _, u := range s.users {
+		if u.Role != Admin && u.ID != o.SalesID {
+			continue
+		}
+		message := Message{ID: newID(), OrderID: o.ID, CustomerName: o.CustomerName, TotalFen: o.TotalFen, CreatedAt: o.CreatedAt}
+		st.Inboxes[u.ID] = append([]Message{message}, st.Inboxes[u.ID]...)
+	}
+}
+
+func buildOrder(id string, c Customer, t time.Time, items []Line) Order {
+	o := Order{ID: id, CustomerID: c.ID, CustomerName: c.Name, SalesID: c.SalesID, SalesName: c.SalesName,
+		CreatedAt: t, Status: Unpaid, Items: items}
+	for _, line := range items {
+		o.TotalFen += line.PriceFen * int64(line.Quantity)
+	}
+	return o
+}
+
+// reserve mutates only the private transaction. Available excludes reserved bags.
+// Duplicate lines are merged after each line passes the same price and stock checks.
+func (st *state) reserve(requests []LineRequest) ([]Line, error) {
+	positions := make(map[string]int)
+	items := make([]Line, 0, len(requests))
+	for _, line := range requests {
+		p, ok := st.product(line.SKUID)
+		if !ok || line.Quantity <= 0 || line.ExpectedPriceFen <= 0 {
+			return nil, InvalidInput
+		}
+		if p.PriceFen != line.ExpectedPriceFen {
+			return nil, PriceChanged
+		}
+		if line.Quantity > p.Available {
+			return nil, InsufficientStock
+		}
+		p.Available -= line.Quantity
+		if i, ok := positions[p.ID]; ok {
+			items[i].Quantity += line.Quantity
+			continue
+		}
+		positions[p.ID] = len(items)
+		items = append(items, p.line(line.Quantity))
+	}
+	return items, nil
+}
+
+func (s *Service) Submit(actor User, key string, input OrderRequest) (Order, error) {
+	cid := s.bindings[actor.ID]
+	if actor.Role != Buyer || cid == "" {
+		return Order{}, Forbidden
+	}
+	key = strings.TrimSpace(key)
+	if !textWithin(key, 1, maxSubmissionKey) || len(input.Items) == 0 ||
+		len(input.Items) > maxOrderLines || input.CustomerVersion < initialVersion {
+		return Order{}, InvalidInput
+	}
+	payload, err := json.Marshal(input)
+	if err != nil {
+		return Order{}, InvalidInput
+	}
+	digest := sha256.Sum256(payload)
+	scope := actor.ID + "/" + key
+	return commit(s, func(st *state) (Order, error) {
+		if previous, ok := st.Submissions[scope]; ok {
+			if previous.Digest != digest {
+				return Order{}, IdempotencyConflict
+			}
+			return st.Orders[previous.OrderID].Order.copy(), nil
+		}
+		customer, ok := st.Customers[cid]
+		if !ok {
+			return Order{}, Forbidden
+		}
+		if customer.Version != input.CustomerVersion {
+			return Order{}, CustomerChanged
+		}
+		items, err := st.reserve(input.Items)
+		if err != nil {
+			return Order{}, err
+		}
+		o := buildOrder(newID(), customer, s.now(), items)
+		st.Orders[o.ID] = orderRecord{Order: o, ShipTo: customer}
+		st.Submissions[scope] = submission{OrderID: o.ID, Digest: digest}
+		s.notify(st, o)
+		return o.copy(), nil
+	})
+}
+
+func (s *Service) Ship(actor User, id string, in Shipment) (Order, error) {
+	if actor.Role != Admin {
+		return Order{}, Forbidden
+	}
+	in.Carrier, in.TrackingNo = strings.TrimSpace(in.Carrier), strings.TrimSpace(in.TrackingNo)
+	if !textWithin(in.Carrier, 1, maxCarrier) || !textWithin(in.TrackingNo, 1, maxTrackingNo) {
+		return Order{}, InvalidInput
+	}
+	return commit(s, func(st *state) (Order, error) {
+		row, ok := st.Orders[id]
+		if !ok {
+			return Order{}, NotFound
+		}
+		if row.Order.Status == Shipped && row.Order.Shipment == in {
+			return row.Order.copy(), nil
+		}
+		if row.Order.Status != ToShip || row.PaidAt.IsZero() {
+			return Order{}, InvalidStatus
+		}
+		row.Order.Shipment, row.Order.Status, row.ShippedAt = in, Shipped, s.now()
+		st.Orders[id] = row
+		return row.Order.copy(), nil
+	})
+}

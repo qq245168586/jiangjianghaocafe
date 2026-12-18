@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "$navigation.profile",
+  "usingComponents": {
+    "feedback": "../components/feedback",
+    "address": "../components/address"
+  }
+}

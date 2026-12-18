@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "cn.yuroast.staff",
+    "vendor": "深圳市姜姜好咖啡有限公司",
+    "versionCode": 1,
+    "versionName": "0.1.0",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name"
+  }
+}

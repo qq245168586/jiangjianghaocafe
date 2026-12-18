@@ -1,0 +1,16 @@
+{
+  "public":"未登录浏览","search":"分类和关键词筛选","select":"选择商品、快捷加购","sold":"售罄保护","offline":"断线提示与恢复","privacy":"敏感数据裁剪","labels":"标签显示与联动",
+  "detail":"打开指定详情","quantity":"数量与小计联动","direct":"直接购买","missing":"缺失规格","stale":"商品下架或失效","empty":"空状态","adjust":"增减或移除","bounds":"库存上限和最小数量",
+  "storage":"本地记录校验","shortage":"库存不足","disk":"存储写入失败","payload":"核对请求字段","invalid":"非法输入","recovery":"找回原订单","corrupt":"损坏的记录","conflict":"价格或提交冲突",
+  "expired":"登录失效","identity":"切换身份","denied":"访问被拒绝","hide":"隐藏后的迟到响应","route":"路由参数校验","random":"提交标识随机源","randomFail":"随机源不可用","parallel":"并行结算去重","lockChanged":"提交锁变更","cleanup":"临时状态清理",
+  "filter":"按订单状态筛选","retry":"失败后重试","unauthorized":"失效会话清理","late":"迟到响应","malformed":"损坏记录处理","unpaid":"未付款限制","refresh":"刷新付款及物流状态","reorder":"复购与重复触发",
+  "mismatch":"返回订单不一致","forbidden":"权限撤销","customer":"当前企业资料","hidden":"页面隐藏后清理","role":"限制采购身份","blockedLogin":"无效登录阻断","display":"展示允许的字段","busy":"请求中禁用重复操作","idle":"空闲状态","emit":"仅向父级回传约定字段",
+  "platformHostsExposeOnlySharedScreen":"三个平台入口只接入共享页面","declaredInputsAndCallbacksMatchComponentSignatures":"输入及回调签名一致","everyInteractionMapsToRealTestMethods":"用例与测试方法一一对应","messagesComeOnlyFromResources":"文字来自资源",
+  "transportRejectsRemotePlaintextAndCredentials":"拒绝远端明文和带凭据的地址","expiredSnapshotCannotOverwriteNewData":"失效快照不覆盖新数据","loginFailureClearsThePasswordAndRetriesWithAccount":"登录失败清空密码并保留账号","emptyOriginNeverSendsCredentials":"缺少地址时不发送凭据",
+  "clickThroughBothRolesOnGo":"连接 Go 操作两种角色","revokedScopeDoesNotDisplayCachedData":"撤销权限后清除缓存显示","unauthorizedPollPurgesWorkspace":"轮询失效清空工作台","signOutDiscardsDelayedLogin":"退出后丢弃迟到登录","unauthenticatedAndInvalidRequestsDoNotDispatch":"未授权或非法操作不发请求","hideSecretsInDiagnosticStrings":"诊断信息隐藏敏感内容",
+  "ownerFilterAppliesToOrdersAndCustomersButNotInbox":"归属筛选只影响订单和客户","sellerOnlySeesOwnScopeAndNoTransfer":"销售看本人范围，不能转交","revokeTokenOnceEvenIfRemoteFails":"退出仅尝试撤销一次","signOutDiscardsDelayedDetail":"退出后丢弃迟到详情","entitlement":"角色操作权限","ownershipFollowsTheSnapshot":"历史订单保留原归属",
+  "emptyListsShowNoDataAndKeepNavigation":"空列表仍能切换导航","cardShowsAmountAndEmitsOnlyItsOwnId":"卡片显示金额且只返回自身编号","registrationErrorRetainsDraftThenOpensNewCustomer":"建档失败保留输入，成功后打开客户","shipmentRequiresBothFieldsAndDisablesRepeatedSubmit":"物流双字段必填、防重复发货",
+  "sellerCannotShipPaidOrder":"销售不能发货","noDoubleShipment":"不重复发货","bothManagementRoles":"双角色接口联调","profileHidesRawPhoneAndOnlyOffersValidTransfer":"隐藏原手机号，限制转交范围","prohibitSalesOverrideAndUnknownOwners":"拒绝越权和无效归属","companyCanAssignSellerAndDropsOperatorOnTypeChange":"公司建档可选销售，切换主体清除经营者",
+  "soleTraderValidationRetainsDraftAndEmitsOnlyPermittedFields":"个体户校验保留草稿，仅提交允许字段","sensitiveDraftNeverGoesToSavedState":"敏感草稿不持久化","integerMoney":"以整数分表达金额","workspaceDiagnosticNeverContainsCustomerAndTrackingDetails":"诊断输出不含客户和物流详情","delayedHttpLoginCannotRestoreOrOverwriteActiveToken":"迟到登录无法覆盖会话",
+  "wrong-app":"应用标识不一致","wrong-merchant":"商户不一致","wrong-amount":"金额不一致","wrong-currency":"币种不一致","wrong-order":"订单不一致","wrong-event":"回调事件不一致","not-paid":"支付未完成","missing-id":"缺失交易号","another-channel":"支付渠道不符","damaged-ciphertext":"密文损坏","bad-nonce":"随机串非法","missing-resource":"缺少资源","forged-signature":"签名无效","modified-body":"消息体被修改","staleTime":"通知过期","wrong-key-id":"公钥编号不符","double-signature":"签名重复","plaintext-transport":"明文传输","oversize":"请求体过大","wrong-http-verb":"请求方法不符"
+}

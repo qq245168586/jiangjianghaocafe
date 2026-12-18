@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 340">
+  <defs>
+    <g id="coffee-leaf">
+      <path d="M0 0C4-12 5-24 24-34C33-40 42-46 57-46C79-55 96-43 111-44C129-40 132-32 145-33C159-31 170-25 186-26C164-16 158-10 152-4C144 6 134 13 121 14C111 22 100 23 92 22Q72 33 49 26C30 28 14 12 0 0Z" fill="currentColor" stroke="#ECA957" stroke-width="1.1"/>
+      <path d="M0 0C49-35 116-10 185-26C155-12 151 0 143 4Q135 13 122 13Q107 24 91 21Q73 32 50 25C32 26 14 12 0 0" fill="#281812" opacity=".4"/>
+      <path fill="#ECA957" d="M0 0C48-39 123-8 185-26C123-4 50-34 0 3Z"/>
+      <g fill="none" stroke="#ECA957" opacity=".84" stroke-width="1.05" stroke-linecap="round">
+        <path d="M13-5Q21-26 43-38M31-11Q42-32 66-42M50-15Q66-36 92-42M73-15Q87-30 115-39M96-15Q110-28 133-32M123-17Q139-26 150-29M143-19L162-23"/>
+        <path d="M18-5Q24 10 47 21M32-11Q46 12 65 23M51-14Q67 7 84 21M73-15Q90 5 105 17M96-15Q113 3 124 9M119-15Q133-5 139 0M143-18Q150-15 155-13"/>
+      </g>
+    </g>
+    <g id="berry">
+      <ellipse rx="17" ry="20" fill="#852F1A" stroke="#351C16" stroke-width="1.6"/>
+      <path d="M-16 2C-18-9-10-19-1-19C8-19 14-12 14-7C15 10-8 21-16 2Z" fill="currentColor"/>
+      <path d="M-11-5Q-8-16 2-15Q-8-10-7-5Q-11-1-11-5" fill="#FDDD9D"/>
+      <path d="M-3 13L0 10L2 13L6 12L5 16L2 16L0 18Z" fill="#4B2014"/>
+    </g>
+    <g id="blossom" fill="#FFEDBE">
+      <path d="M0 0Q-13-24-31-13Q-27 1-6 3Q-31 3-22 23Q-9 29 2 7Q-1 36 17 29Q23 18 8 4Q27 17 33 0Q27-11 7-5Q19-24 6-30Q-7-29 0 0"/>
+      <circle r="6" fill="#F7AC47"/>
+      <path d="M-2 0L-10-10M0 0L6-11M4 0L15 1M0 4L10 15M-3 5L-10 12" stroke="#EFA244" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path fill="#4B271D" stroke="#E7A358" stroke-width="2" d="M-18 320Q98 257 138 187Q216 112 299 72Q215 120 146 194Q83 278-6 346Z"/>
+  <g color="#633721">
+    <use href="#coffee-leaf" transform="translate(70 261) rotate(-111) scale(1.29 1.29)"/>
+    <use href="#coffee-leaf" transform="translate(158 175) rotate(-85) scale(.89 -.91)"/>
+    <use href="#coffee-leaf" transform="translate(218 119) rotate(58) scale(1.14 -1)"/>
+    <use href="#coffee-leaf" transform="translate(266 90) rotate(-19) scale(.74)"/>
+    <use href="#coffee-leaf" transform="translate(266 90) rotate(-101) scale(.46 .48)"/>
+  </g>
+  <g color="#2D1B14">
+    <use href="#coffee-leaf" transform="translate(78 261) rotate(36) scale(1.42 1.3)"/>
+    <use href="#coffee-leaf" transform="translate(166 168) rotate(-145) scale(1.07 -.99)"/>
+    <use href="#coffee-leaf" transform="translate(165 177) rotate(18) scale(1.14 1.16)"/>
+    <use href="#coffee-leaf" transform="translate(261 95) rotate(12) scale(.76 -.61)"/>
+    <use href="#coffee-leaf" transform="translate(232 119) rotate(-120) scale(.63)"/>
+  </g>
+  <g color="#DB4B26">
+    <use href="#berry" transform="translate(159 191) rotate(-5) scale(.98)"/>
+    <use href="#berry" transform="translate(97 232) rotate(-1) scale(1.36)"/>
+    <use href="#berry" transform="translate(122 244) rotate(18) scale(1.12)"/>
+    <use href="#berry" transform="translate(160 233) rotate(-12) scale(1.28)"/>
+    <use href="#berry" transform="translate(199 218) rotate(-24) scale(1.22)"/>
+    <use href="#berry" transform="translate(175 166) rotate(-68) scale(.96)"/>
+    <use href="#berry" transform="translate(199 181) rotate(-74) scale(1.1)"/>
+    <use href="#berry" transform="translate(130 209) rotate(18) scale(1.25)" color="#FF8F3A"/>
+    <use href="#berry" transform="translate(165 197) rotate(-20) scale(1.13)" color="#F56531"/>
+    <use href="#berry" transform="translate(96 268) rotate(-18) scale(1.36)" color="#F56531"/>
+    <use href="#berry" transform="translate(238 126) rotate(-47) scale(.79)"/>
+    <use href="#berry" transform="translate(249 100) rotate(-24) scale(.73)" color="#F68330"/>
+    <use href="#berry" transform="translate(268 115) rotate(-26) scale(.76)"/>
+  </g>
+  <use href="#coffee-leaf" transform="translate(58 286) rotate(-117) scale(.84 -.78)" color="#66361F"/>
+  <use href="#coffee-leaf" transform="translate(48 289) rotate(3) scale(1.15 .92)" color="#49291D"/>
+  <use href="#blossom" transform="translate(214 115) rotate(55) scale(.61)"/>
+  <use href="#blossom" transform="translate(72 232) scale(.76)"/>
+  <use href="#blossom" transform="translate(80 270) rotate(-39) scale(.47)"/>
+</svg>

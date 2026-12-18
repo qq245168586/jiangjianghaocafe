@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "$navigation.checkout",
+  "usingComponents": {
+    "feedback": "../components/feedback",
+    "order-items": "../components/order-items",
+    "address": "../components/address"
+  }
+}

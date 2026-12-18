@@ -1,0 +1,141 @@
+.phone{width:390px;height:844px;display:flex;flex-direction:column;position:relative;isolation:isolate;background:#faf7f0;overflow:hidden;--ink:#39251f;--m:#796960;--line:#ece4db;--hot:#c44124;--pale:#e7f0ea;color:#39251f;font:14px/1.45 Arial,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.05px}
+.phone.mini{background:#faf7f0;--line:#ece4db}
+.phone *{box-sizing:border-box}
+.phone b,.phone strong{font-weight:600}
+.phone .a,.phone .row,.phone .end,.phone .blk,.word,.phone .tag,.phone .but{display:flex;align-items:center}
+.word{gap:7px;color:inherit;font-weight:700;white-space:nowrap;letter-spacing:1px}.word b{letter-spacing:1.4px;font-weight:750}
+.phone .a{gap:9px}.phone .row{justify-content:space-between;gap:7px}.phone .grow{flex:1;min-width:0}.phone .end{justify-content:flex-end;gap:8px}
+.phone .stat{padding:0 27px 0 31px;height:48px;flex:none;font-weight:650;font-size:16px;letter-spacing:.15px;color:#13211b;position:relative}
+.phone .island{width:110px;height:31px;position:absolute;left:140px;top:10px;border-radius:19px;background:#0c100f}
+.phone .nav{height:48px;flex:none;padding:0 17px;position:relative}
+.phone .nvtitle{font-size:17px;font-weight:630;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.phone .capsule{border:1px solid #39251f28;border-radius:30px;gap:11px;background:#ffffff99;padding:5px 9px;color:#101815}
+.phone .main{padding:10px 16px 12px;flex:1;min-height:0;position:relative}
+.phone .homebar{height:29px;flex:none;display:grid;place-items:center;padding-top:5px}
+.phone .homebar:after{content:"";width:125px;background:#101512;height:5px;border-radius:8px}
+.phone .dock{padding:10px 16px 0;flex:none;background:white;border-top:1px solid var(--line)}
+.phone .tabs{justify-content:space-around;gap:0;padding:10px 0 1px}
+.phone .tabs>div,.phone .itemcenter{display:flex;align-items:center;flex-direction:column;gap:5px;color:#796960;position:relative;font-size:11px;flex:1}
+.phone .tabs>div.sel{color:#784229;font-weight:bold}
+.phone .tabs>div.sel:after{content:"";position:absolute;left:calc(50% - 11px);top:-10px;background:#784229;height:3px;width:22px;border-radius:0 0 3px 3px}
+.phone .badge{min-width:16px;height:16px;text-align:center;line-height:16px;padding:0 4px;border-radius:16px;background:#c44124;color:white;font-size:10px;position:absolute;top:-4px;left:53%}
+.phone .box,.phone .tile{background:#fff;padding:16px;border-radius:16px;margin-bottom:12px;position:relative}
+.phone .box>:first-child{margin-top:0}.phone .box>:last-child{margin-bottom:0;border-bottom:0;padding-bottom:0}
+.phone .line{border-bottom:1px solid var(--line);padding:13px 0;min-height:44px}
+.phone .mut,.phone small,.phone .sub{color:var(--m)}
+.phone .sub,.phone small{font-size:12px;line-height:1.6}
+.phone .sub{margin-top:4px}
+.phone .em{font-weight:620;color:var(--ink)}.phone .hot{color:var(--hot)}.phone .gr{color:#167255}
+.phone .big{font-size:23px;line-height:1.3;font-weight:650;letter-spacing:-.4px}
+.phone .mid{font-weight:630;font-size:16px}
+.phone .sect{margin:17px 1px 11px;font-size:17px;font-weight:640;letter-spacing:.2px}
+.phone .sect small{font-weight:400;display:flex;align-items:center;gap:3px}
+.phone .bar{display:flex;gap:8px;align-items:center}
+.phone .but{font-size:15px;line-height:1.3;justify-content:center;gap:6px;flex:1;background:var(--ink);color:#fff;min-height:46px;font-weight:570;border-radius:12px;padding:0 13px;white-space:nowrap}
+.phone.mini .but{border-radius:28px}.phone .but.s{flex:initial;font-size:13px;min-height:34px;border-radius:20px}.phone .but.ghost{color:var(--ink);background:#fff;border:1px solid #ece4db}.phone .but.fade{background:var(--pale);color:var(--ink)}.phone .but.wait{color:#89918b;background:#e9ece8}
+.phone .but.orange{background:#c44124}
+.phone .tag{display:inline-flex;gap:3px;font-size:11.5px;background:var(--pale);color:#19604a;border-radius:6px;padding:4px 7px;line-height:1.2;white-space:nowrap;font-weight:540}
+.phone .tag.o,.phone .spot.o{background:#fcecdf;color:#b44b1b}.phone .tag.g,.phone .spot.g{background:#f5eee5;color:#796960}
+.phone .spot{display:grid;place-items:center;background:var(--pale);color:#a54a21;border-radius:13px;height:40px;width:40px;flex:none}
+.phone .spot.round{border-radius:50%}
+.phone .chips{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px auto 13px}
+.phone .chip{display:flex;gap:4px;align-items:center;font-size:13px;background:#fff;padding:8px 13px;border-radius:30px;white-space:nowrap}
+.phone .chip.sel{color:white;background:var(--ink)}
+.phone .search{padding:11px 13px;background:#fff;color:#796960;border-radius:13px;height:42px;font-size:13px}
+.phone .info{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.65;padding:11px 13px;background:#f5eee5;color:#a54a21;border-radius:11px;margin:10px 0 13px}
+.phone .info.warn{background:#faecdf;color:#99441c}.phone .info svg{margin-top:2px}
+.phone .switch{width:39px;height:23px;border-radius:22px;background:#a54a21;position:relative}.phone .switch:after{content:"";position:absolute;top:3px;right:3px;background:white;width:17px;height:17px;border-radius:50%}
+.phone .switch.off{background:#ccd0ca}.phone .switch.off:after{left:3px}
+.phone .thumb,.phone .packshot{display:grid;place-items:center;background:#f4ede3;border-radius:11px;flex:none;position:relative;overflow:hidden}
+.phone .thumb svg,.phone .packshot svg,.phone .pouch svg{filter:drop-shadow(3px 5px 4px #3216052c)}
+.phone .thumb svg{height:88%;width:90%}
+.phone .tone1{background:#f6f0dc}.phone .tone2{background:#e6eee8}.phone .tone3{background:#edece4}
+.phone .step{display:flex;align-items:center;gap:13px;font-weight:600}.phone .step svg{padding:5px;border-radius:50%;background:#eef1eb}
+.phone .note{background:#faf7f0;border-radius:10px;padding:12px;margin:11px 0;font-size:13px;line-height:1.6}
+.phone .figure{font-size:31px;line-height:1.25;letter-spacing:-.7px;font-weight:630}
+.phone .hero{overflow:hidden;position:relative;border-radius:18px;background:#39251f;color:white;padding:19px;margin-bottom:14px}
+.phone .hero .sub,.phone .hero small{color:#f0dfcb}
+.phone .hero .art{position:absolute;right:0;bottom:0;display:flex;z-index:0}
+.phone .hero .front{position:relative;z-index:1}
+.phone .hero .pouch{position:absolute;width:121px;height:154px;right:13px;top:14px;transform:rotate(7deg);z-index:2}
+.phone .eyebrow{font-size:10px;letter-spacing:2px;font-weight:670}
+.phone .sheet{background:#fff;padding:22px 20px 0;border-radius:24px 24px 0 0;position:absolute;bottom:0;left:0;right:0;z-index:7;box-shadow:0 -500px 0 500px #0a211e66}
+.phone .sheet:before{content:"";position:absolute;top:8px;left:calc(50% - 20px);width:40px;height:4px;background:#d4d9d3;border-radius:5px}
+.phone .track{display:flex;gap:15px;padding:0 0 20px;position:relative}
+.phone .track:before{content:"";width:1px;top:19px;bottom:0;left:8px;position:absolute;background:#d3dcd7}
+.phone .track:last-child:before{display:none}
+.phone .track svg{background:white;z-index:1;margin-top:2px}
+.phone .formrow{padding:12px 0;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:7px}
+.phone .formrow .lab{min-width:88px;color:#796960}
+.phone .formrow .val{flex:1;font-weight:510;line-height:1.55}
+.phone .status{padding:22px 0 18px;text-align:center}
+.phone .status .spot{margin:0 auto 15px;width:60px;height:60px;border-radius:50%}
+.phone .status .sub{margin:7px 0 0;font-size:13px}
+.phone .strip{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#796960;margin:5px 0 15px}
+.phone .strip b{color:var(--ink);position:relative}
+.phone .strip b:after{content:"";position:absolute;bottom:-7px;left:20%;width:60%;height:3px;border-radius:3px;background:#784229}
+.phone .two{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.phone .btnplus{height:28px;width:28px;border-radius:50%;background:var(--ink);color:white;display:grid;place-items:center}
+.phone .block{display:block}
+.phone .eyeline{letter-spacing:2px;font-size:10px;font-weight:650}
+.phone .full{margin:0 -16px;padding:16px}
+.phone .center{text-align:center}
+.phone .tile{padding:0 0 12px;overflow:hidden;margin-bottom:0}
+.phone .packshot{height:149px;border-radius:0}.phone .packshot>svg{position:absolute;height:85%;width:85%;left:7.5%;top:6%}
+.phone .slight{font-size:13px}
+.phone .gridnav{display:flex;justify-content:space-around;margin:17px 0}
+.phone .gridnav .itemcenter{font-size:12px;color:#39251f;gap:8px}
+.phone .slim{height:1px;background:var(--line);margin:15px 0}
+.phone .salestag{background:#edf0eb;border-radius:40px;padding:6px 11px;color:#456053;font-size:12px}
+.phone .capture{padding:26px 0;border:1px dashed #c8d3c8;border-radius:10px;display:grid;text-align:center;place-items:center;gap:5px;margin:11px 0;color:#586f64;background:#fafbf8}
+.phone .briefrow{padding:9px 0}
+.phone .box>.line:first-child{padding-top:0}
+.phone.screenA01 .briefrow .sub,.phone.screenB01 .briefrow .sub{display:none}
+.phone.screenA04 .line,.phone.screenB10 .line,.phone.screenA13 .line,.phone.screenA32 .line{padding-top:8px;padding-bottom:8px}
+.phone.screenA04 .box,.phone.screenB10 .box{padding:13px 15px;margin-bottom:10px}
+.phone.screenA04 .info,.phone.screenB10 .info{margin:6px 0}
+.phone .box>.line:last-child{padding-bottom:0}
+.phone .box>.line:first-child:last-child{padding:0}
+.phone .itemcenter .ico{flex:none}
+.phone .bizform .box{padding:12px 15px;margin-bottom:10px}
+.phone .bizform .formrow{padding:9px 0}
+.phone .bizform .formrow:last-child{padding-bottom:0}
+.phone .bizform .line:first-child{padding-top:0}
+.phone .filepic{display:grid;place-items:center;width:52px;height:40px;background:#ebe2cd;color:#91662d;border:3px double #d9c69d;border-radius:5px}
+.phone .bizpick{display:flex;padding:3px;background:#eff1ed;border-radius:9px;margin:11px 0 2px}
+.phone .bizpick div{padding:7px 0;flex:1;text-align:center;font-size:13px;color:#63726a;border-radius:7px}
+.phone .bizpick .now{background:white;color:#183e34;font-weight:600;box-shadow:0 1px 3px #273e3120}
+.phone .codeblock{border-bottom:1px solid var(--line);padding:7px 0 9px;line-height:1.5}
+.phone .codeblock .mid{letter-spacing:.65px}
+.phone .bizform .codeblock .tag{padding:4px 7px}
+.phone .sheet .bizform{padding:3px 0}
+.phone .sheet .bizform .box{border:1px solid #eef0ea;padding:9px 14px;margin-bottom:4px}
+
+/* The store carries the campaign. Transaction screens retain solid status colours. */
+.phone .word {gap:8px;letter-spacing:.6px;color:var(--ink)}
+.phone .word>span{font-weight:720;-webkit-text-stroke:.22px}
+.phone .spot{background:#f8ecdb;color:#7e401f}
+.phone .hero.retail{background:#39251f;color:#fff6e8}
+.phone .retail .word,.phone .retail .sub{color:#fff3df}
+.phone .retail .art{opacity:.85;mask-image:linear-gradient(105deg,transparent 14%,#0003 45%,#000 86%)}
+.phone .retail .pouch{right:9px;top:10px;width:128px;height:161px;transform:rotate(7deg)}
+.phone .retail .eyebrow{color:#fac276;letter-spacing:1.6px}
+.phone .retail .shout,.phone .retail .big{font:900 26px/1.3 'Songti SC','STSong','PingFang SC',serif;letter-spacing:-1px;-webkit-text-stroke:.6px;transform:skew(-5deg);width:fit-content}
+.phone .retail .slight{color:#fff4da;font-size:12px}
+.phone .retail .but{background:#f4aa4e;color:#39251f;font-weight:640;flex:none}
+.phone .metrics{background:linear-gradient(100deg,#37221b,#5e3222)}
+.phone .metrics .art{opacity:.46;mask-image:linear-gradient(80deg,transparent 7%,#000 95%)}
+.phone .metrics .figure{font-size:32px;color:#ffbf68;font-weight:650}
+.phone .metrics .front .row:first-child small{color:#ffe2c1}
+.phone .packshot.tone0{background:linear-gradient(135deg,#fae4d0,#efb588)}
+.phone .packshot.tone1{background:linear-gradient(135deg,#fcf1d7,#eaca85)}
+.phone .packshot.tone3{background:#dfc8b6}
+.phone .tile .mid{color:#a54a21}
+.phone .box,.phone .tile{box-shadow:0 3px 9px #39251f05}
+.phone.screenA02 .hero .pouch{height:138px;top:7px}
+.phone.screenA02 .main{padding:20px 22px}
+.phone.screenA02 .hero.retail{margin-bottom:2px}
+.phone.screenA02 .hero .big{margin-top:6px}
+.phone.screenA02 .em{margin-top:18px}
+.phone.screenA02 .center.sub{margin-top:30px}
+.phone.screenM01 .shout .seal{display:inline-block;text-align:center;vertical-align:middle;margin:-3px 0 0 8px;width:21px;height:22px;border-radius:4px;color:#fff8e6;background:#c44124;font-size:14px;line-height:22px;-webkit-text-stroke:.4px;transform:rotate(-9deg)}

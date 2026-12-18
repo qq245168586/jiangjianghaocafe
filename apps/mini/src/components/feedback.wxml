@@ -1,0 +1,5 @@
+<view wx:if="{{busy || error}}" class="empty">
+  <image class="large-icon" src="{{coffee}}"/>
+  <view>{{busy ? t.loading : error}}</view>
+  <button wx:if="{{error && !busy}}" class="action" bindtap="retry">{{t.retry}}</button>
+</view>

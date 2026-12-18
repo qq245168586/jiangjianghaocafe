@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050" role="img">
+<title>姜姜好咖啡 · 订单与售后状态</title><desc>客户提交后订单显示“未付款”。服务器核实该订单微信支付全额到账，自动转为“待发货”，付款详情显示“已收款”、实收金额及到账时间。</desc>
+<rect x="0" y="0" width="1600" height="1050" rx="0" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<g transform="translate(60 30) scale(.54)" fill="#39251f">
+  <path d="M24.8 24.6C12.1 27.7 4.8 14 9.9 6.4C10.8 18 23.5 16 24.8 24.6ZM13 4.4C22.7 1.8 31.8 11.2 27.1 21.2C24.8 13.5 14.1 15.6 13 4.4ZM33.1 24.1C27.4 12.3 39.7 1.3 50.5 4.9C46.8 14.5 36.6 10.6 33.1 24.1ZM36.2 25.1C38.4 15.3 49.8 18.6 52.5 7.7C55.9 16.7 47.4 27.1 36.2 25.1Z"/>
+  <path fill-rule="evenodd" d="M4 29H52C67 29 65.1 50 48.1 50H47C42.8 56.3 36.1 60 27.6 60C14.2 60 4 50.1 4 35V29ZM51.3 42.7C57.5 42.1 58.5 35.2 52.2 35.2H51.7C51.7 37.8 51.6 40.3 50.9 42.7ZM15 39C16.5 46.2 21.5 50.4 28.1 50.4C35 50.4 40.1 45.9 41.2 39C33.9 46 22.5 46 15 39Z"/>
+</g>
+<text x="105" y="54" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="20" font-weight="700" fill="#39251f">姜姜好咖啡</text>
+<polyline points="280,36 280,58" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#c6b09b" stroke-width="1.7"/>
+<text x="300" y="54" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="500" fill="#796960">咖啡豆销售系统   /   业务状态图    V1.3</text>
+<rect x="1167" y="44" width="23" height="5" rx="2.5" fill="#39251f" stroke="none" stroke-width="1.3"/>
+<rect x="1196" y="44" width="23" height="5" rx="2.5" fill="#39251f" stroke="none" stroke-width="1.3"/>
+<rect x="1225" y="44" width="23" height="5" rx="2.5" fill="#c44124" stroke="none" stroke-width="1.3"/>
+<rect x="1254" y="44" width="23" height="5" rx="2.5" fill="#c6b09b" stroke="none" stroke-width="1.3"/>
+<rect x="1283" y="44" width="23" height="5" rx="2.5" fill="#c6b09b" stroke="none" stroke-width="1.3"/>
+<rect x="1312" y="44" width="23" height="5" rx="2.5" fill="#c6b09b" stroke="none" stroke-width="1.3"/>
+<rect x="1341" y="44" width="23" height="5" rx="2.5" fill="#c6b09b" stroke="none" stroke-width="1.3"/>
+<rect x="1370" y="44" width="23" height="5" rx="2.5" fill="#c6b09b" stroke="none" stroke-width="1.3"/>
+<rect x="1399" y="44" width="23" height="5" rx="2.5" fill="#c6b09b" stroke="none" stroke-width="1.3"/>
+<text x="1540" y="55" text-anchor="end" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="21" font-weight="600" fill="#39251f">03   /   09</text>
+<text x="60" y="114" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="40" font-weight="650" fill="#39251f">订单与售后状态</text>
+<text x="61" y="155" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="21" font-weight="400" fill="#796960">客户提交后订单显示“未付款”。服务器核实该订单微信支付全额到账，自动转为“待发货”，付款详情显示“已收款”、实收金额及到账时间。</text>
+<rect x="60" y="937" width="1480" height="71" rx="13" fill="#f0dfcb" stroke="none" stroke-width="1.3"/>
+<rect x="83" y="962" width="5" height="22" rx="2" fill="#28795e" stroke="none" stroke-width="1.3"/>
+<text x="106" y="980" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="20" font-weight="600" fill="#39251f">金额校验</text>
+<text x="223" y="980" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="20" font-weight="400" fill="#39251f">单笔订单只允许一次有效收款。退款中的金额先冻结，累计已退款与冻结金额不得超过实收。退款成功后再扣减业绩。</text>
+<text x="60" y="209" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="21" font-weight="600" fill="#39251f">01   正式订单</text>
+<text x="1539" y="209" text-anchor="end" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="400" fill="#796960">购物袋不占库存，客户在小程序提交成功后才开始锁货</text>
+<rect x="62.0" y="250.5" width="232" height="103" rx="14" fill="#39251f" stroke="none" stroke-width="1.3"/>
+<text x="178" y="299" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="25" font-weight="600" fill="#ffffff">未付款</text>
+<text x="178" y="331" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="400" fill="#f0dfcb">锁定库存 30 分钟</text>
+<rect x="476.0" y="250.5" width="232" height="103" rx="14" fill="#ffffff" stroke="#c6b09b" stroke-width="1.3"/>
+<text x="592" y="299" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="25" font-weight="600" fill="#39251f">待发货</text>
+<text x="592" y="331" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="400" fill="#796960">付款详情显示已收款</text>
+<rect x="891.0" y="250.5" width="232" height="103" rx="14" fill="#ffffff" stroke="#c6b09b" stroke-width="1.3"/>
+<text x="1007" y="299" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="25" font-weight="600" fill="#39251f">已发货</text>
+<text x="1007" y="331" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="400" fill="#796960">查看运单及物流</text>
+<rect x="1306.0" y="250.5" width="232" height="103" rx="14" fill="#f0dfcb" stroke="none" stroke-width="1.3"/>
+<text x="1422" y="299" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="25" font-weight="600" fill="#39251f">已完成</text>
+<text x="1422" y="331" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="400" fill="#796960">售后窗口 7 天</text>
+<polyline points="296,302 474,302" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(474 302) rotate(0.0)"/>
+<text x="384" y="286" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="500" fill="#39251f">核实全额到账</text>
+<polyline points="710,302 888,302" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(888 302) rotate(0.0)"/>
+<text x="798" y="286" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="500" fill="#39251f">老板登记发货</text>
+<polyline points="1125,302 1303,302" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(1303 302) rotate(0.0)"/>
+<text x="1213" y="286" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="500" fill="#39251f">确认或自动收货</text>
+<rect x="62.0" y="512.5" width="232" height="103" rx="14" fill="#fbe9df" stroke="none" stroke-width="1.3"/>
+<text x="178" y="561" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="25" font-weight="600" fill="#a54a21">已关闭</text>
+<text x="178" y="593" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="400" fill="#a54a21">显示关闭原因，禁止发货</text>
+<polyline points="178,356 178,510" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#a54a21" stroke-width="2.1" stroke-dasharray="6 5"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#a54a21" transform="translate(178 510) rotate(90.0)"/>
+<rect x="128.5" y="390" width="99" height="24" rx="5" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<text x="178" y="407" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="17" font-weight="600" fill="#a54a21">取消或超时</text>
+<rect x="111.5" y="431" width="133" height="24" rx="5" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<text x="178" y="448" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="17" font-weight="600" fill="#a54a21">查单后关闭支付</text>
+<polyline points="592,356 592,564 298,564" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#a54a21" stroke-width="2.1" stroke-dasharray="6 5"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#a54a21" transform="translate(298 564) rotate(180.0)"/>
+<rect x="361.5" y="553" width="167" height="24" rx="5" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<text x="445" y="570" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="17" font-weight="600" fill="#a54a21">发货前全额退款成功</text>
+<rect x="724" y="390" width="815" height="225" rx="13" fill="#ffffff" stroke="#c6b09b" stroke-width="1.3"/>
+<text x="750" y="432" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="21" font-weight="600" fill="#39251f">收款与发货限制</text>
+<text x="750" y="476" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="400" fill="#796960">结果未知时自动查单，仍显示未付款，禁止发货、重复支付或关单。</text>
+<text x="750" y="513" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="400" fill="#796960">取消或超时先查单，确认未支付且微信订单已关闭后，再释放锁定库存。</text>
+<text x="750" y="550" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="400" fill="#796960">发货前全额退款成功，关闭原单并恢复已扣库存。</text>
+<text x="750" y="587" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="19" font-weight="400" fill="#796960">发货满 10 天自动收货。售后中暂停，全额退款后停止自动收货。</text>
+<polyline points="60,648 1540,648" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#c6b09b" stroke-width="1.3"/>
+<text x="60" y="691" text-anchor="start" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="21" font-weight="600" fill="#39251f">02   售后单</text>
+<text x="1539" y="691" text-anchor="end" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="400" fill="#796960">全额到账至收货完成 7 天内可申请。商家直接处理，无法受理时说明原因</text>
+<rect x="62.0" y="736.5" width="232" height="103" rx="14" fill="#39251f" stroke="none" stroke-width="1.3"/>
+<text x="178" y="785" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="25" font-weight="600" fill="#ffffff">待处理</text>
+<text x="178" y="817" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="400" fill="#f0dfcb">选择明细和数量</text>
+<rect x="476.0" y="736.5" width="232" height="103" rx="14" fill="#ffffff" stroke="#c6b09b" stroke-width="1.3"/>
+<text x="592" y="785" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="25" font-weight="600" fill="#39251f">待寄回</text>
+<text x="592" y="817" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="400" fill="#796960">7 天内寄回</text>
+<rect x="891.0" y="736.5" width="232" height="103" rx="14" fill="#ffffff" stroke="#c6b09b" stroke-width="1.3"/>
+<text x="1007" y="785" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="25" font-weight="600" fill="#39251f">待验收</text>
+<text x="1007" y="817" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="400" fill="#796960">核实数量与可售性</text>
+<rect x="1306.0" y="736.5" width="232" height="103" rx="14" fill="#f0dfcb" stroke="none" stroke-width="1.3"/>
+<text x="1422" y="785" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="25" font-weight="600" fill="#39251f">退款中</text>
+<text x="1422" y="817" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="400" fill="#796960">到账后标记已退款</text>
+<polyline points="296,788 474,788" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(474 788) rotate(0.0)"/>
+<text x="384" y="772" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="500" fill="#39251f">通知寄回</text>
+<polyline points="710,788 888,788" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(888 788) rotate(0.0)"/>
+<text x="798" y="772" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="500" fill="#39251f">填写退货运单</text>
+<polyline points="1125,788 1303,788" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(1303 788) rotate(0.0)"/>
+<text x="1213" y="772" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="500" fill="#39251f">登记验收</text>
+<polyline points="178,842 178,887 1422,887 1422,842" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#39251f" stroke-width="2.1"/>
+<path d="M 1 0 L -12 -6 L -12 6 Z" fill="#39251f" transform="translate(1422 842) rotate(-90.0)"/>
+<rect x="658.0" y="875" width="284" height="25" rx="5" fill="#faf7f0" stroke="none" stroke-width="1.3"/>
+<text x="800" y="893" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial Unicode MS, sans-serif" font-size="18" font-weight="600" fill="#39251f">仅退款时直接办理，无需寄回商品</text>
+</svg>

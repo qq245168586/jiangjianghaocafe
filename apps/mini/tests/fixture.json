@@ -1,0 +1,11 @@
+{
+  "custom": {
+    "id": "unseen-id",
+    "name": "联调商品",
+    "category": "新分类",
+    "process": "新处理法",
+    "artworkKey": "other",
+    "featured": true
+  },
+  "expected": { "seller": "林晓", "amount": "¥336.00", "unpaid": "未付款" }
+}
