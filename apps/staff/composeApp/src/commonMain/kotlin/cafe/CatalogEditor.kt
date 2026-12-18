@@ -81,7 +81,7 @@ private class CatalogTask(private val state: WorkspaceController, private val sc
 @Composable internal fun NewBeanAction(state: WorkspaceController, onCreated: (String) -> Unit) {
     if (state.user?.role != Role.ADMIN || state.management == null) return
     var creating by remember { mutableStateOf(false) }
-    Button({ creating = true }, Modifier.fillMaxWidth(), shape = Style.control, enabled = !state.busy) {
+    Button({ creating = true }, shape = Style.control, enabled = !state.busy) {
         Text(Copy.newBean)
     }
     if (creating) BeanEditor(state, null, { creating = false }) {

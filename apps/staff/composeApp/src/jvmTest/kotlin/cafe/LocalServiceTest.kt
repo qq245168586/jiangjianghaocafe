@@ -90,6 +90,14 @@ class LocalServiceTest {
                     onNodeWithText(Copy.back).performClick()
                     onNodeWithText(Copy.title(Section.Customers)).performClick()
                     onNodeWithText(Copy.register).assertExists()
+                    onNodeWithText(Copy.title(Section.Catalog)).performClick()
+                    if (role == Role.ADMIN) {
+                        val title = onNodeWithText(Copy.manageBeans).fetchSemanticsNode().boundsInRoot
+                        val create = onNodeWithText(Copy.newBean).fetchSemanticsNode().boundsInRoot
+                        assertTrue(title.width > 0 && create.left >= title.right, "Catalog header needs space for both controls")
+                    } else {
+                        onNodeWithText(Copy.newBean).assertDoesNotExist()
+                    }
                     onNodeWithText(Copy.title(Section.Messages)).performClick()
                     onNodeWithText(Copy.logout).performClick()
                     onNodeWithText(Copy.signIn).assertIsNotEnabled()

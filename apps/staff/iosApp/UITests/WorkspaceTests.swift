@@ -76,6 +76,14 @@ final class WorkspaceTests: XCTestCase {
             _ = awaitEnabled("staff-logout")
             XCTAssertFalse(item("dispatch-desk").exists)
             capture(account + "-overview")
+            if account == "admin" {
+                // Repeated navigation also exercises a refresh while lists are being replaced.
+                for _ in 0..<6 {
+                    item("nav-Orders").tap()
+                    item("nav-Overview").tap()
+                    XCTAssertTrue(item("overview-sales").exists)
+                }
+            }
             for section in ["Orders", "Customers", "Catalog", "Messages"] {
                 awaitItem("nav-" + section).tap()
                 if section == "Messages" {

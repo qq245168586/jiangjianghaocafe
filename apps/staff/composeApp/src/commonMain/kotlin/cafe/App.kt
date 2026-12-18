@@ -145,6 +145,9 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
     Section.Customers to Glyph.Store, Section.Catalog to Glyph.Bean, Section.Messages to Glyph.Bell)
 
 @Composable private fun Dashboard(state: WorkspaceController, user: User) {
+    // A retiring lazy list must keep the same section and item keys until it is disposed.
+    val section = state.section
+    val registering = state.registering
     val detail = state.detail
     val profile = state.profile
     var beanId by remember { mutableStateOf<String?>(null) }
@@ -163,7 +166,7 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
         }
     }
     val focus = LocalFocusManager.current
-    val rootPage = detail == null && profile == null && !state.registering && bean == null && !ranking && !team
+    val rootPage = detail == null && profile == null && !registering && bean == null && !ranking && !team
     val records = state.data.forSales(state.owner)
     fun go(destination: Section, filter: OrderStatus? = null) {
         focus.clearFocus()
@@ -176,16 +179,16 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
         state.section = destination
     }
     val title = when {
-        state.registering -> Copy.register
+        registering -> Copy.register
         detail != null -> Copy.orderDetail
         profile != null -> Copy.clientDetail
         bean != null -> Copy.catalogDetail
         team -> Copy.teamManage
         ranking -> Copy.reportsTitle
-        state.section == Section.Overview -> if (user.role == Role.ADMIN) Copy.team else Copy.own
-        state.section == Section.Catalog -> if (user.role == Role.ADMIN) Copy.manageBeans else Copy.catalogSales
-        state.section == Section.Orders -> if (user.role == Role.ADMIN) Copy.teamOrder else Copy.ownOrder
-        state.section == Section.Customers -> Copy.quickCustomers
+        section == Section.Overview -> if (user.role == Role.ADMIN) Copy.team else Copy.own
+        section == Section.Catalog -> if (user.role == Role.ADMIN) Copy.manageBeans else Copy.catalogSales
+        section == Section.Orders -> if (user.role == Role.ADMIN) Copy.teamOrder else Copy.ownOrder
+        section == Section.Customers -> Copy.quickCustomers
         else -> Copy.allUnread + Copy.separator + records.messages.count { !it.read }
     }
     Column(Modifier.widthIn(max = 800.dp).fillMaxSize()) {
@@ -215,14 +218,18 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         }
         state.error?.let { Text(it, Modifier.padding(horizontal = Style.gutter), color = MaterialTheme.colorScheme.error) }
-        key(state.section, state.registering, detail?.id, profile?.id, beanId, ranking, team, state.owner) {
+        key(section, registering, detail?.id, profile?.id, beanId, ranking, team, state.owner) {
             val listState = rememberLazyListState()
-            LaunchedEffect(status, query, unread) { listState.scrollToItem(0) }
+            // A fresh list already starts at the top. Only reset it on a filter edit.
+            fun search(value: String) {
+                query = value
+                listState.requestScrollToItem(0)
+            }
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState,
                 contentPadding = PaddingValues(horizontal = Style.gutter, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(Style.gap)) {
                 when {
-                    state.registering -> item { Registration(state.data.staff, user, state.busy, state::register) }
+                    registering -> item { Registration(state.data.staff, user, state.busy, state::register) }
                     detail != null -> item { Detail(state, user, detail) }
                     profile != null -> {
                         item { Profile(state, user, profile) }
@@ -245,17 +252,20 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
                         item {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                if (state.section == Section.Customers) Button(onClick = { state.registering = true },
+                                if (section == Section.Customers) Button(onClick = { state.registering = true },
                                     shape = Style.control, enabled = !state.busy) { Text(Copy.register) }
-                                if (state.section == Section.Catalog && user.role == Role.ADMIN)
+                                if (section == Section.Catalog && user.role == Role.ADMIN)
                                     NewBeanAction(state) { beanId = it; query = "" }
-                                if (state.section == Section.Messages) FilterChip(unread, { unread = !unread }, { Text(Copy.readFilter) })
-                                if (state.section == Section.Overview) Caption(if (user.role == Role.ADMIN) Copy.userAdmin else Copy.userSales)
+                                if (section == Section.Messages) FilterChip(unread, {
+                                    unread = !unread
+                                    listState.requestScrollToItem(0)
+                                }, { Text(Copy.readFilter) })
+                                if (section == Section.Overview) Caption(if (user.role == Role.ADMIN) Copy.userAdmin else Copy.userSales)
                             }
                         }
-                        if (user.role == Role.ADMIN && state.section in setOf(Section.Overview,Section.Orders,Section.Customers))
+                        if (user.role == Role.ADMIN && section in setOf(Section.Overview,Section.Orders,Section.Customers))
                             item { ScopeFilter(state) }
-                        when (state.section) {
+                        when (section) {
                             Section.Overview -> {
                                 item { Overview(user, records) }
                                 item {
@@ -288,8 +298,8 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
                                 if (api != null) item { OrderTrend(records.orders) { go(Section.Orders, it) } }
                             }
                             Section.Orders -> {
-                                item { Lookup(Copy.orderQuery, query) { query = it } }
-                                item { OrderFilters(status) { status = it } }
+                                item { Lookup(Copy.orderQuery, query, ::search) }
+                                item { OrderFilters(status) { status = it; listState.requestScrollToItem(0) } }
                                 val rows = records.orders.filter { row ->
                                     (status == null || row.status == status) && matches(query,
                                         row.id, row.customerName, row.salesName, row.carrier.orEmpty(), row.trackingNo.orEmpty(), row.items.joinToString { it.name })
@@ -298,7 +308,7 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
                                 items(rows, key = { it.id }) { OrderCard(it, state::openOrder) }
                             }
                             Section.Customers -> {
-                                item { Lookup(Copy.customerQuery, query) { query = it } }
+                                item { Lookup(Copy.customerQuery, query, ::search) }
                                 val rows = records.customers.filter { matches(query, it.name, it.salesName, it.contact) }
                                 if (rows.isEmpty()) item { Caption(Copy.empty) }
                                 items(rows, key = { it.id }) { row ->
@@ -309,7 +319,7 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
                                 }
                             }
                             Section.Catalog -> {
-                                item { Lookup(Copy.productQuery, query) { query = it } }
+                                item { Lookup(Copy.productQuery, query, ::search) }
                                 val rows = state.data.catalog.filter {
                                     matches(query, it.bean.name, it.bean.origin, it.bean.flavor, it.bean.category, it.bean.roast)
                                 }
@@ -338,7 +348,7 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
         }
         if (rootPage) Row(Modifier.fillMaxWidth().background(Color.White)) {
             menu.forEach { (item, icon) ->
-                val active = item == state.section
+                val active = item == section
                 val ink = if (active) Brand.caramel else Style.muted
                 Column(Modifier.weight(1f).testTag(A11y.tab(item)).clickable(enabled = !state.busy) { go(item) }
                     .padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
