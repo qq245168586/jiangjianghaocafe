@@ -1,8 +1,44 @@
-# 姜姜好咖啡 · 接口联调
+# 姜姜好咖啡 · 测试机部署与本机接口联调
 
-## 直接试深圳测试机
+所有命令都在本机项目根目录执行。两套环境可以同时使用，数据、账号凭据与会话各自独立。请只使用虚构资料。
 
-在已配置 SSH 别名 `cafe` 的电脑上，从项目根目录运行 `npm run tunnel` 并保留该终端。已有隧道时直接打开 [Swagger UI](http://127.0.0.1:8000/docs)、[远端验收报告](http://127.0.0.1:8000/checks) 或 [OpenAPI](http://127.0.0.1:8000/openapi.json)。页面顶端会显示 Git 提交号。本机启动的服务显示 local，两者都使用本机 8000 端口，同一时间只能选一个。
+| 用途 | 启动方式 | 入口 |
+|---|---|---|
+| 深圳预发布环境，管理网页与 iOS 共用数据 | `npm run tunnel` | [管理网页](http://127.0.0.1:8000/admin/) · [健康检查](http://127.0.0.1:8000/healthz) |
+| 本机隔离调试，模拟采购、履约和支付流程 | `npm run swagger` | [Swagger UI](http://127.0.0.1:18000/docs) · [OpenAPI](http://127.0.0.1:18000/openapi.json) |
+
+## 连接深圳预发布环境
+
+1. 在已配置 SSH 别名 `cafe` 的 Mac 上运行 `npm run tunnel`，保持该终端开启。已有连接可直接复用。
+2. 另开交互终端运行 `npm run accounts`，通过 SSH 查看老板 `admin` 和销售 `sales` 的测试口令。请勿转发、截图或写进代码。
+3. 打开[管理网页](http://127.0.0.1:8000/admin/)或在 [iOS 模拟器](../../apps/staff/iosApp/README.md) 中启动 Debug 版本。模拟器默认连接 `http://localhost:8000`。两端管理同一批客户、库存和订单，操作会影响其他使用者。
+
+Go 以 `staging` 模式运行，仅在 `127.0.0.1:8000` 提供 `/admin/`、业务接口和 `/healthz`。网页请求使用同一源站。此环境使用样例业务数据，未接入真实收退款。服务器不提供 Swagger、模拟验证码、身份切换或验收报告。无需向公网开放管理端口。
+
+## 在本机准备构建和测试环境
+
+准备 Node.js 22 或更新版本、Go 1.24 或更新版本、Python 3.11 或 3.12。浏览器验收还需本机 Chrome。以下依赖只安装在本机。脚本优先使用项目内的 Go 和 Python 虚拟环境，也支持用 `CAFE_PYTHON` 指向自备 Python。
+
+```sh
+npm ci
+npm run setup
+python3 -m venv .local/swagger/venv
+.local/swagger/venv/bin/python -m pip install -r tools/swagger/requirements.txt
+```
+
+## 发布已提交的版本
+
+提交计划发布的改动并确认 `git status --porcelain` 无输出。部署使用已配置的深圳测试机，需要有权管理该 systemd 服务的 SSH 账号。如需使用其他已配置的 SSH 别名，请为部署、隧道、口令查询和验收终端统一设置 `CAFE_TEST_HOST`。
+
+1. 在本机执行 `npm run deploy:test`。脚本检查契约和发布包规则，在本机隔离环境回归全部接口，再从当前 Git `HEAD` 构建 Linux amd64 版 Go 程序和 Vite 网页。网页使用 `tunnel` 模式与 `/admin/` 基路径。
+2. 脚本经 SSH 流式传输发布包并执行部署命令。包内只含 `cafe`、`REVISION`、`jiangjianghao-test.service` 和 `admin/` 构建后的静态资源。远端校验 SHA-256。服务器不保留项目 Git 仓库、源码、部署脚本、Python 虚拟环境或验收报告。
+3. 保持 SSH 隧道连接，打开[健康检查](http://127.0.0.1:8000/healthz)，确认返回 `{"status":"ok"}`。在本机执行 `npm run test:management`，通过 Chrome 分别登录老板和销售，核对管理页面、订单归属和角色权限，并检查调试入口未开放。截图保存在本机 `.local/launch/web/`。旧版远端验收报告仅供历史追溯。
+
+systemd 以 `cafe-test` 用户运行 `jiangjianghao-test.service`。当前版本目录为 `/opt/jiangjianghao-test/current`。加密业务快照 `/var/lib/cafe-test/test.enc` 和受限环境配置独立于发布包。重启后原会话失效，已有订单和账号口令保留。
+
+## 在本机使用 Swagger
+
+运行 `npm run swagger`，打开 [Swagger UI](http://127.0.0.1:18000/docs)。FastAPI 提供离线文档和模拟身份入口，将请求转发给本机 18443 端口的 TLS Go 服务。Go 处理业务、鉴权和测试支付验签。下表按初始样例数据演示。
 
 | 试用步骤 | 可以看到什么 |
 |---|---|
@@ -15,39 +51,10 @@
 
 切换身份后，旧接口的响应仍是上一次查询结果，请重新点 Execute。页面刷新会清除当前登录，并更新自动生成的幂等键。相同幂等键和请求内容会返回原单。动态字段使用先前响应中的编号、版本号和一次性凭证。点击「查看模拟验证码」只会显示测试进程生成的验证码。真实商户、手机号、客户证件和真实支付数据均不可用于这里。
 
-Go 处理业务、鉴权和支付验签。FastAPI 托管离线 Swagger 资源，按冻结契约转发原始请求。四个身份按钮只属于联调工具。测试机只在回环地址监听，入口通过 SSH 隧道访问。测试状态在服务器以加密快照保留，重启后登录失效，已有测试订单保留。8 笔示例只在首次建库时写入。
-
-## 管理网页与 iOS
-
-隧道建立后访问 [管理网页](http://127.0.0.1:8000/admin/)，或从 iPhone 模拟器打开姜姜好咖啡。在项目根目录使用交互终端运行 `npm run accounts` 查看两套测试登录信息。仅显示测试老板和销售的凭据。请勿转发密码或将其写入前端配置。服务重启后密码保持不变，会话令牌失效。
-
-远端网页由已提交源码以 Vite tunnel 模式构建，挂载在 /admin/ 下，API 使用同一回环源站。正式构建仍要求 HTTPS。无须把测试机的管理端口对公网开放。
-
-## 本机复跑
-
-需 Python 3.11 或 3.12、Go 1.24 及以上。优先使用项目内的 Go 和虚拟环境，也支持用 `CAFE_PYTHON` 指向自备 Python。
-
-```sh
-python3 -m venv .local/swagger/venv
-.local/swagger/venv/bin/python -m pip install -r tools/swagger/requirements.txt
-npm run test:swagger
-npm run swagger
-```
+## 在本机自动回归
 
 `npm run test:swagger` 启动独立的 FastAPI 和 Go 实例（18480、18481），生成临时 TLS 证书、模拟商户密钥和身份。程序从 /openapi.json 读取路由，验证请求和响应结构、状态码、角色范围、库存、幂等和签名回调。测试结束后关闭临时进程。结果写入 `.local/tdd/swagger-results.json`，不记录口令、原始请求体或令牌。支付/退款验收使用生成的测试密钥签名，包含错误签名、金额不符及重复通知。可交互页面没有收款按钮。模拟预支付不会扣款。
 
-`npm run swagger` 启动本机交互服务（8000、18443）。另开一个终端运行 `node tools/swagger/browser-check.cjs` 可用 Chrome 实际点选身份和查询数据。这个检查要求保留示例账号和客户归属。综合回归使用 `npm run test:all`。
-
-## 部署已提交的版本
-
-`npm run deploy:test` 针对已配置的深圳测试机。可用 `CAFE_TEST_HOST` 指定另一个配置相同的 SSH 别名。脚本从当前 Git HEAD 提取代码，有未提交的服务端改动会终止。它从已提交的代码构建 React 网页和 Linux amd64 二进制包，上传并校验 SHA-256，然后以受限用户在服务器上用临时数据运行完整接口验收。通过后切换版本，重启并检查健康状态、页面版本和验收报告。启动检查失败且之前有可用版本时恢复原服务链接。不会自动回退数据结构。验收结果复制到本机 output 目录。
-
-- 服务名为 `jiangjianghao-test.service`，使用系统用户 `cafe-test`。当前版本在 `/opt/jiangjianghao-test/current`，数据文件为 `/var/lib/cafe-test/test.enc`。密钥在受限的系统环境文件中独立保存。
-- 远端需预置 `/opt/jiangjianghao-test/venv` 及同目录的 requirements.txt，与本目录锁定版本一致。依赖变更时先准备匹配的环境。部署需要有权管理该 systemd 服务的 SSH 账号。
-- 无需切换版本即可复跑远端验收。以下命令在隔离端口和临时数据上执行，不会覆盖部署报告或试用数据。
-
-```sh
-ssh cafe 'cd /opt/jiangjianghao-test/current && runuser -u cafe-test -- /opt/jiangjianghao-test/venv/bin/python -B tools/swagger/main.py verify --binary ./cafe --report /var/lib/cafe-test/check.json'
-```
+启动 `npm run swagger` 后，另开终端运行 `node tools/swagger/browser-check.cjs 18000`，可用 Chrome 验证身份切换和查询。该检查依赖初始示例账号与客户归属。综合回归使用 `npm run test:all`。
 
 正式上线还需要真实登录与短信、商户与退款查单、物流、发票和推送通道，以及生产数据库。详细边界见 [Go 服务说明](../../server/README.md)。

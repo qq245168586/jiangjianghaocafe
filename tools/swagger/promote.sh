@@ -1,81 +1,98 @@
 #!/usr/bin/env bash
-# Executed on the test machine via SSH by deploy.sh.
+# Ephemeral SSH command for an already provisioned private host. Never install tooling here.
 set -euo pipefail
 rev=$1
 digest=$2
 [[ "$rev" =~ ^[0-9a-f]{40}$ && "$digest" =~ ^[0-9a-f]{64}$ ]]
 base=/opt/jiangjianghao-test
-state=/var/lib/cafe-test
+state=/var/lib/cafe-test/test.enc
 envfile=/etc/jiangjianghao-test.env
 unit=jiangjianghao-test.service
-run_as=cafe-test
+config=/etc/systemd/system/$unit
+url=http://127.0.0.1:8000
 cd "$base"
 exec 9>"$base/deploy.lock"
 flock -n 9
-archive="$rev-$digest.tar.gz"
-printf '%s  %s\n' "$digest" "$archive" | sha256sum --check -
+previous=$(readlink -e "$base/current")
 release="$base/releases/$rev"
-if [[ ! -d "$release" ]]; then
-  incoming=$(mktemp -d "$base/releases/incoming.XXXXXXXX")
-  tar --no-same-owner --no-same-permissions -xzf "$archive" -C "$incoming"
-  [[ "$(cat "$incoming/REVISION")" == "$rev" ]]
-  chmod 755 "$incoming"
-  printf '%s\n' "$digest" > "$incoming/SHA256"
-  mv "$incoming" "$release"
-fi
-cd "$release"
-[[ "$(cat REVISION)" == "$rev" ]]
-# Never silently replace an existing release with a different executable.
-test "$(tar -xOzf "$base/$archive" cafe | sha256sum)" = "$(sha256sum < cafe)"
-python="$base/venv/bin/python"
-cmp "$base/requirements.txt" tools/swagger/requirements.txt
-"$python" -m pip check
-test -x cafe
-report="$state/verification-$rev.json"
-runuser -u "$run_as" -- "$python" -B tools/swagger/main.py verify --binary ./cafe --report "$report"
-install -m 644 "$report" report.json
-"$python" -B tools/swagger/report.py report.json report.html
-if [[ ! -e "$envfile" ]]; then
-  (umask 077; printf 'CAFE_SNAPSHOT_KEY=%s\n' "$(openssl rand -base64 32)" > "$envfile")
-fi
-chmod 600 "$envfile"
-for key in CAFE_ADMIN_PASSWORD CAFE_SALES_PASSWORD; do
-  if ! grep -q "^$key=" "$envfile"; then
-    secret=$(openssl rand -hex 10)
-    printf '%s=%s\n' "$key" "$secret" >> "$envfile"
-    unset secret
-  fi
+[[ "$previous" == "$base/releases/"* && -x "$previous/cafe" && -s "$config" ]]
+[[ -s "$envfile" && ! -L "$envfile" && "$(stat -c %a:%U "$envfile")" == 600:root ]]
+[[ -s "$state" && ! -L "$state" && "$(stat -c %a:%U "$state")" == 600:cafe-test ]]
+for key in CAFE_SNAPSHOT_KEY CAFE_ADMIN_PASSWORD CAFE_SALES_PASSWORD; do
+  grep -q "^$key=." "$envfile"
 done
-previous=$(readlink -f "$base/current" || true)
-switch_to() {
-  ln -s "$1" "$base/current-$$"
-  mv -Tf "$base/current-$$" "$base/current"
-  install -m 644 "$1/tools/swagger/$unit" "/etc/systemd/system/$unit"
-  systemctl daemon-reload
-  systemctl enable "$unit"
-  systemctl restart "$unit"
+if grep -Evq '^CAFE_(SNAPSHOT_KEY|ADMIN_PASSWORD|SALES_PASSWORD|BUYER_CODE)=.+$' "$envfile"; then
+  echo 'Unexpected runtime settings' >&2
+  exit 1
+fi
+# Use RAM for transport and the previous unit. Never persist a deployment archive.
+[[ "$(stat -f -c %T /run)" == tmpfs ]]
+work=$(mktemp -d /run/cafe-release.XXXXXXXX)
+incoming=''
+cleanup() {
+  rm -rf -- "$work"
+  if [[ "$incoming" == "$base/releases/incoming."* ]]; then rm -rf -- "$incoming"; fi
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+archive=$work/runtime.tar.gz
+cat > "$archive"
+printf '%s  %s\n' "$digest" "$archive" | sha256sum --check --status
+allowed='^(cafe|REVISION|jiangjianghao-test\.service|admin/index\.html|admin/assets/[A-Za-z0-9_][A-Za-z0-9_-]*-[A-Za-z0-9_-]{8,}\.(js|css|svg))$'
+tar -tzf "$archive" > "$work/files"
+tar -tvzf "$archive" > "$work/details"
+if grep -Evq "$allowed" "$work/files" || grep -qv '^-' "$work/details"; then
+  echo 'Unexpected archive entries' >&2
+  exit 1
+fi
+incoming=$(mktemp -d "$base/releases/incoming.XXXXXXXX")
+umask 022
+tar --no-same-owner --no-same-permissions -xzf "$archive" -C "$incoming"
+[[ "$(cat "$incoming/REVISION")" == "$rev" && -x "$incoming/cafe" && -s "$incoming/$unit" ]]
+grep -Fq '/admin/assets/' "$incoming/admin/index.html"
+if [[ -e "$release" ]]; then
+  [[ ! -L "$release" ]]
+  diff -qr "$release" "$incoming" > /dev/null
+else
+  chmod 755 "$incoming"
+  mv -T "$incoming" "$release"
+  incoming=''
+fi
+if ! grep -q '^CAFE_BUYER_CODE=' "$envfile"; then
+  code=$(openssl rand -hex 24)
+  printf 'CAFE_BUYER_CODE=%s\n' "$code" >> "$envfile"
+  unset code
+fi
+cp "$config" "$work/previous.service"
+activate() {
+  ln -s "$1" "$base/current-$$" &&
+    mv -Tf "$base/current-$$" "$base/current" &&
+    install -m 644 "$2" "$config" &&
+    systemctl daemon-reload &&
+    systemctl restart "$unit"
+}
+ready() {
+  curl --max-time 3 -fs "$url/healthz" | grep -F '"status":"ok"' >/dev/null || return 1
+  curl --max-time 3 -fs "$url/admin/" | grep -F '/admin/assets/' >/dev/null || return 1
+  for route in /docs /checks /openapi.json /_lab/otp /.git/config /tools/swagger/main.py /admin/assets/main.js.map; do
+    [[ "$(curl --max-time 3 -so /dev/null -w '%{http_code}' "$url$route")" == 404 ]] || return 1
+  done
+  systemctl is-active --quiet "$unit"
 }
 rollback() {
-  trap - ERR
-  if [[ "$previous" != "$release" && -f "$previous/REVISION" ]]; then
-    echo "Returning to previous release" >&2
-    switch_to "$previous"
-  fi
+  trap - HUP INT TERM
+  echo 'Promotion failed. Restoring previous release.' >&2
+  activate "$previous" "$work/previous.service"
   exit 1
 }
-trap rollback ERR
-switch_to "$release"
-url=http://127.0.0.1:8000
-for attempt in {1..35}; do
-  if curl -fs "$url/healthz" | grep -F '"status":"ok"' >/dev/null && \
-     curl -fs "$url/admin/" | grep -F '/admin/assets/' >/dev/null && \
-     curl -fs "$url/docs" | grep -F "${rev:0:10}" >/dev/null && \
-     curl -fs "$url/checks" | grep -F "${rev:0:12}" >/dev/null; then
-    systemctl is-active "$unit"
+trap rollback HUP INT TERM
+activate "$release" "$release/$unit" || rollback
+for attempt in {1..12}; do
+  if ready; then
+    trap - HUP INT TERM
     printf 'Serving %s on loopback\n' "$rev"
     exit 0
   fi
   sleep 1
 done
-echo 'Service readiness check failed' >&2
 rollback

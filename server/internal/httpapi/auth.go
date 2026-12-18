@@ -68,10 +68,13 @@ func newSessions(c Credentials) (*sessions, error) {
 			commerce.BuyerID: sha256.Sum256([]byte(c.BuyerCode)),
 		},
 	}
-	if code := os.Getenv("CAFE_GUEST_CODE"); code != "" && code != c.BuyerCode {
-		out.credentials[commerce.GuestID] = sha256.Sum256([]byte(code))
-	}
 	return out, nil
+}
+
+func (s *sessions) enableDevelopmentGuest(c Credentials) {
+	if code := os.Getenv("CAFE_GUEST_CODE"); code != "" && code != c.BuyerCode {
+		s.credentials[commerce.GuestID] = sha256.Sum256([]byte(code))
+	}
 }
 
 func (api *api) login(account, secret string, allowed audience) (session, error) {

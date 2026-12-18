@@ -18,6 +18,10 @@ function credentials(){
 }
 
 async function verify(){
+  for(const resource of ['/docs','/checks','/openapi.json','/_lab/otp','/.git/config','/tools/swagger/main.py','/admin/assets/index.js.map']){
+    const response=await fetch(base+resource,{redirect:'manual'})
+    assert.equal(response.status,404,resource)
+  }
   const login=credentials()
   fs.mkdirSync(target,{recursive:true,mode:0o700})
   const browser=await chromium.launch({channel:'chrome'})

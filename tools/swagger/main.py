@@ -24,7 +24,7 @@ def main():
     verify = opt.command == "verify"
     if verify and opt.state:
         parser.error("verification requires fresh test data")
-    public_port = opt.port or (18480 if verify else 8000)
+    public_port = opt.port or (18480 if verify else 18000)
     port = opt.backend_port or (18481 if verify else 18443)
     binary = opt.binary.resolve() if opt.binary else build()
     with backend(binary, port, public_port, opt.state) as env:

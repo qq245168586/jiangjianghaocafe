@@ -110,7 +110,7 @@ func reportQueryAllowed(r *http.Request) bool {
 		r.Header.Get(requestedMethod) == http.MethodGet)
 }
 
-func localOnly(next http.Handler) http.Handler {
+func localOnly(next http.Handler, stagingPort string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -119,6 +119,14 @@ func localOnly(next http.Handler) http.Handler {
 			len(r.Header.Values(originHeader)) > 1 ||
 			((r.Method == http.MethodGet || r.Method == http.MethodDelete) && (r.ContentLength != 0 || len(r.TransferEncoding) > 0)) {
 			reply(w, nil, commerce.InvalidInput)
+			return
+		}
+		if stagingPort != "" {
+			if !stagingOrigin(r, stagingPort) {
+				reply(w, nil, commerce.Forbidden)
+				return
+			}
+			next.ServeHTTP(w, r)
 			return
 		}
 		host, _, err := net.SplitHostPort(r.Host)

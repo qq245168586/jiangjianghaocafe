@@ -1,19 +1,29 @@
 [Unit]
-Description=Jiangjianghao Coffee test API and Swagger
+Description=Jiangjianghao Coffee private staging
 After=network.target
+ConditionPathExists=/var/lib/cafe-test/test.enc
 
 [Service]
 User=cafe-test
 Group=cafe-test
 WorkingDirectory=/opt/jiangjianghao-test/current
 EnvironmentFile=/etc/jiangjianghao-test.env
-ExecStart=/opt/jiangjianghao-test/venv/bin/python -B tools/swagger/main.py serve --binary ./cafe --state /var/lib/cafe-test
+Environment=CAFE_RUNTIME=staging
+Environment=CAFE_PORT=8000
+Environment=CAFE_STATE=/var/lib/cafe-test/test.enc
+Environment=CAFE_MOCK_BASE=http://127.0.0.1:8000
+Environment=CAFE_MOCK_SCENARIOS=1
+ExecStart=/opt/jiangjianghao-test/current/cafe
 Restart=on-failure
 RestartSec=3
+LimitCORE=0
 NoNewPrivileges=yes
+PrivateDevices=yes
 PrivateTmp=yes
 ProtectSystem=strict
 ProtectHome=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
 ReadWritePaths=/var/lib/cafe-test
 UMask=0077
 

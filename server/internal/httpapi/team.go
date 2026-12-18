@@ -37,7 +37,7 @@ type passwordChange struct {
 }
 
 func (a *api) localURL(r *http.Request, path string) string {
-	if base := os.Getenv("CAFE_MOCK_BASE"); base != "" {
+	if base := os.Getenv("CAFE_MOCK_BASE"); !a.sameOrigin && base != "" {
 		u, err := url.Parse(base)
 		if err == nil && localHost(u.Hostname()) && (u.Scheme == "http" || u.Scheme == "https") && u.User == nil && u.Path == "" && u.RawQuery == "" && u.Fragment == "" {
 			return base + path

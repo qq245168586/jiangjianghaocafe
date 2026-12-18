@@ -1,16 +1,18 @@
 # 姜姜好咖啡 Go 服务 · 本机与测试机联调
 
-Go 服务只监听回环地址。隔离测试环境已实现 [84 项 OpenAPI 操作](../contracts/openapi.local.json)，含客户与门店、商品库存、采购与履约、售后退款、报表导出、员工权限和审计。FastAPI 提供 Swagger UI 并转发请求，业务规则由 Go 执行。请只使用虚构数据。
+Go 服务只监听回环地址。隔离测试环境已实现 [84 项 OpenAPI 操作](../contracts/openapi.local.json)，含客户与门店、商品库存、采购与履约、售后退款、报表导出、员工权限和审计。本机 FastAPI 提供 Swagger UI 并转发请求，业务规则由 Go 执行。请只使用虚构数据。
 
-## 在 Swagger 中测试全部接口
+## 在本机 Swagger 中测试全部接口
 
-按 [Swagger 指南](../tools/swagger/README.md) 准备 Python 等依赖。在项目根目录运行 `npm run swagger`，打开 [Swagger UI](http://127.0.0.1:8000/docs)。如需访问服务器上的测试实例，先停止本机 Swagger，再运行 `npm run tunnel` 通过 SSH 别名 `cafe` 建立本地隧道，使用同一地址。
+按 [Swagger 指南](../tools/swagger/README.md) 准备 Python 等依赖。在项目根目录运行 `npm run swagger`，打开 [Swagger UI](http://127.0.0.1:18000/docs)。该服务使用独立数据，可以和 SSH 隧道同时运行。
 
 运行 `npm run test:swagger` 会单独启动 FastAPI 和临时 TLS Go 服务，按 84 项契约发送 HTTP 请求，核验成功响应和预期拒绝。启动器注入模拟身份、验证码与临时验签材料，不连接微信商户。这个流程与日常网页开发各用独立数据。
 
-## 网页与 iOS 共用测试机
+## 网页与 iOS 共用深圳预发布环境
 
-运行 `npm run tunnel` 后访问[管理网页](http://127.0.0.1:8000/admin/)。另开本机交互终端执行 `npm run accounts`，通过 SSH 查看 `admin` 和 `sales` 的测试口令。iOS 模拟器 Debug 构建默认访问 `http://localhost:8000`，通过同一条隧道读写测试数据。客户端只用标准登录表单，模拟身份切换仅在 Swagger 中提供。
+在本机的干净 Git 工作区运行 `npm run deploy:test`，构建当前 `HEAD`。发布包只含 Go 可执行文件、`REVISION`、systemd 服务配置和 `admin/` 静态资源。部署命令通过 SSH 流式执行。远端 Go 以 `CAFE_RUNTIME=staging` 启动，仅在 `127.0.0.1:8000` 提供管理网页、业务接口和[健康检查](http://127.0.0.1:8000/healthz)。该环境保留样例数据，不启用模拟验证码和支付回调，未接入真实收付款。
+
+运行 `npm run tunnel` 后访问[管理网页](http://127.0.0.1:8000/admin/)。另开本机交互终端执行 `npm run accounts`，通过 SSH 查看 `admin` 和 `sales` 的测试口令。iOS 模拟器 Debug 构建默认访问 `http://localhost:8000`，通过同一条隧道读写测试数据。客户端只用标准登录表单，模拟身份切换仅在本机 Swagger 中提供。保持隧道连接，在本机运行 `npm run test:management` 验收当前版本。
 
 ## 本机启动网页与小程序联调
 
@@ -46,7 +48,7 @@ go run ./cmd/cafe
 | `CAFE_MOCK_OTP` | 可选，本进程的测试验证码。未设置时无法发起验证挑战，不发送真实短信 |
 | `CAFE_TLS_CERT`、`CAFE_TLS_KEY` | 可选，成对指定回环 HTTPS 的证书与私钥文件。Swagger 启动器自动生成 |
 | `CAFE_MOCK_BASE` | 可选，生成文件、邀请与导出链接的回环地址。Swagger 启动器指向 FastAPI |
-| `CAFE_PORT` | 可选，默认 8080。本机浏览器跨域仅允许管理网页 5173 |
+| `CAFE_PORT` | 可选，开发模式默认 8080，浏览器跨域仅允许管理网页 5173。预发布模式默认 8000，仅允许同源网页 |
 | `CAFE_STATE` | 可选，例如 `.local/state.enc`。未设置时进程退出即清空业务数据。指定后只允许单个服务进程使用该文件 |
 | `CAFE_SNAPSHOT_KEY` | 磁盘模式必填。独立随机 32 字节密钥的标准 Base64 编码，由受控环境注入。禁止与支付密钥、账号口令共用 |
 

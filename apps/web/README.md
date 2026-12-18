@@ -4,6 +4,8 @@
 
 在项目根目录运行 `npm run tunnel` 建立 SSH 隧道，在另一个交互终端运行 `npm run accounts` 查看远端账号。浏览器打开 [远端管理台](http://127.0.0.1:8000/admin/)，登录后自动识别老板或销售权限。已连接时可直接打开。远端订单、库存和档案会保留，联调只用虚构资料。
 
+发布前提交改动并保持 Git 工作区干净。在本机项目根目录执行 `npm run deploy:test`，从当前 `HEAD` 构建网页和 Go 程序。预发布网页以 Vite 的 `tunnel` 模式构建，由远端 Go 服务提供 `/admin/` 静态资源和同源业务接口。保持隧道连接，在本机运行 `npm run test:management` 验收部署。详见[部署与本机联调指南](../../tools/swagger/README.md)。
+
 ## 本机开发
 
 React、TypeScript 与 Vite。先按 [Go 服务说明](../../server/README.md) 启动本地服务，再在本目录执行以下命令。

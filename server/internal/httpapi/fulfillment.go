@@ -57,7 +57,7 @@ func fulfillOnce[T, R any](fn func(commerce.User, string, string, T) (R, error))
 	})
 }
 
-func (a *api) registerFulfillment() error {
+func (a *api) registerFulfillment() {
 	service := a.service
 	a.route(post+mini+orderPath+paySuffix, buyerOnly, fulfillNoBody(func(actor commerce.User, r *http.Request) (any, error) {
 		return service.PreparePay(actor, r.PathValue(resourceID), r.Header.Get(idempotencyHeader))
@@ -83,7 +83,6 @@ func (a *api) registerFulfillment() error {
 	a.route(post+staff+caseItemPath+closeSuffix, adminOnly, fulfillCommand(service.CloseCase))
 	a.route(put+staff+issueRoute, adminOnly, fulfillCommand(service.IssueInvoice))
 	a.route(get+printRoute, staffOnly, fulfillRead(service.PrintCopy))
-	return a.registerPaymentCallbacks()
 }
 
 const (

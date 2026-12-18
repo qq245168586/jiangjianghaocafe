@@ -3,7 +3,7 @@ const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const spec=require('../../contracts/openapi.local.json')
 const paths=Object.entries(spec.paths).flatMap(([path,items])=>Object.entries(items).map(([method,op])=>({...op,method,path})))
-const port=Number(process.argv[2]||8000)
+const port=Number(process.argv[2]||18000)
 const base='http://127.0.0.1:'+port
 async function run(){
   const browser=await chromium.launch({channel:'chrome'})

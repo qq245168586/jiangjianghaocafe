@@ -38,9 +38,10 @@ func buyerOnly(role commerce.Role) bool { return role == commerce.Buyer }
 func adminOnly(role commerce.Role) bool { return role == commerce.Admin }
 
 type api struct {
-	mux     *http.ServeMux
-	service *commerce.Service
-	auth    *sessions
+	mux        *http.ServeMux
+	service    *commerce.Service
+	auth       *sessions
+	sameOrigin bool
 }
 
 type action func(commerce.User, *http.Request) (any, error)
@@ -71,7 +72,20 @@ func withBody[T any](fn func(commerce.User, *http.Request, T) (any, error)) acti
 	}
 }
 
+// New enables developer-only test identities and optionally signed test callbacks.
 func New(service *commerce.Service, c Credentials) (http.Handler, error) {
+	a, err := newAPI(service, c)
+	if err != nil {
+		return nil, err
+	}
+	a.auth.enableDevelopmentGuest(c)
+	if err := a.registerPaymentCallbacks(); err != nil {
+		return nil, err
+	}
+	return localOnly(a.mux, ""), nil
+}
+
+func newAPI(service *commerce.Service, c Credentials) (*api, error) {
 	auth, err := newSessions(c)
 	if err != nil {
 		return nil, err
@@ -95,13 +109,11 @@ func New(service *commerce.Service, c Credentials) (http.Handler, error) {
 	a.registerTeam()
 	a.registerCatalog()
 	a.registerClients()
-	if err := a.registerFulfillment(); err != nil {
-		return nil, err
-	}
+	a.registerFulfillment()
 	a.registerMini()
 	a.registerStaff()
 	a.mux.HandleFunc(fallbackPath, func(w http.ResponseWriter, _ *http.Request) { reply(w, nil, commerce.NotFound) })
-	return localOnly(a.mux), nil
+	return a, nil
 }
 
 func (a *api) registerMini() {

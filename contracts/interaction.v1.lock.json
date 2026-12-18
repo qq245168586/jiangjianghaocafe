@@ -2,7 +2,7 @@
   "version": 1,
   "algorithm": "sha256",
   "hashes": {
-    "design.metadata": "1d36ebae90c35218aec3eeb64c971d00be7076c32ce8465488cf003b74c3ead7",
+    "design.metadata": "49afa5e4c5c35245d7e8aa679511b70fbace1d73afe47c1e93490938ac4f1019",
     "design.model.Address": "eba0b8206185e00b8dde36ba17690e350d85c04443102a6357bf28c90d86d9db",
     "design.model.AssignSales": "c8ebb05a85b539e771e01ae0ccab183756603c4ee704597ae0d0552f359f0ab7",
     "design.model.Audit": "3cfeca7668ae8b98f120bb3c4cbf4e3b4190ca7a1e494ad746988d4a71b723de",
@@ -155,7 +155,7 @@
     "design.operation.updateSettings": "a503e186c410d0cce4ab73c52a17902c614db0b88b111dcc0c77a34c7900dc0c",
     "design.operation.upload": "70a5ecc7f96a4dca13cc061a007596b2419eeaa58e5ecce8d645e1337bc3520f",
     "design.operation.verify": "3bb320c0a3856b41d2842c48a568e3a8189ef34038463d8b5013403a3d911adf",
-    "local.metadata": "1d36ebae90c35218aec3eeb64c971d00be7076c32ce8465488cf003b74c3ead7",
+    "local.metadata": "49afa5e4c5c35245d7e8aa679511b70fbace1d73afe47c1e93490938ac4f1019",
     "local.model.Address": "eba0b8206185e00b8dde36ba17690e350d85c04443102a6357bf28c90d86d9db",
     "local.model.AssignSales": "c8ebb05a85b539e771e01ae0ccab183756603c4ee704597ae0d0552f359f0ab7",
     "local.model.Audit": "3cfeca7668ae8b98f120bb3c4cbf4e3b4190ca7a1e494ad746988d4a71b723de",

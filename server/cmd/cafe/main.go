@@ -1,4 +1,4 @@
-// Command cafe starts the local integration server. It has no remote listen mode.
+// Command cafe serves either local development or a loopback-only staging site.
 package main
 
 import (
@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strconv"
 	"time"
 
@@ -18,7 +19,11 @@ const (
 	localIP            = "127.0.0.1"
 	invalidPort        = "invalid %s"
 	expiryFailure      = "reservation expiry: %v"
-	listenMessage      = "mock integration %s://%s"
+	listenMessage      = "coffee API %s://%s"
+	runtimeKey         = "CAFE_RUNTIME"
+	staging            = "staging"
+	stagingPort        = "8000"
+	adminDir           = "admin"
 	missingCredentials = "set " + adminKey + ", " + salesKey + " and " + buyerKey + " before starting"
 	defaultPort        = "8080"
 	portKey            = "CAFE_PORT"
@@ -36,6 +41,9 @@ func main() {
 	port := os.Getenv(portKey)
 	if port == "" {
 		port = defaultPort
+		if os.Getenv(runtimeKey) == staging {
+			port = stagingPort
+		}
 	}
 	n, err := strconv.ParseUint(port, 10, 16)
 	if err != nil || n == 0 {
@@ -47,6 +55,16 @@ func main() {
 }
 
 func run(address string) error {
+	runtime := os.Getenv(runtimeKey)
+	switch runtime {
+	case "":
+	case staging:
+		if os.Getenv("CAFE_MOCK_OTP") != "" {
+			return errors.New("mock OTP unavailable in staging")
+		}
+	default:
+		return errors.New("invalid " + runtimeKey)
+	}
 	credentials := httpapi.Credentials{
 		AdminPassword: os.Getenv(adminKey), SalesPassword: os.Getenv(salesKey), BuyerCode: os.Getenv(buyerKey),
 	}
@@ -57,9 +75,22 @@ func run(address string) error {
 	if err != nil {
 		return err
 	}
-	handler, err := httpapi.New(service, credentials)
+	var handler http.Handler
+	if runtime == staging {
+		exe, errPath := os.Executable()
+		if errPath != nil {
+			return errPath
+		}
+		_, port, errAddr := net.SplitHostPort(address)
+		if errAddr != nil {
+			return errAddr
+		}
+		handler, err = httpapi.NewStaging(service, credentials, port, filepath.Join(filepath.Dir(exe), adminDir))
+	} else {
+		handler, err = httpapi.New(service, credentials)
+	}
 	if err != nil {
-		return errors.New(missingCredentials)
+		return err
 	}
 	if err := service.ExpireDemo(); err != nil {
 		return err

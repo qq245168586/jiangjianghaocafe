@@ -1,5 +1,6 @@
 package cafe
 
+import androidx.compose.ui.graphics.vector.PathParser
 import kotlin.test.*
 
 class DomainTest {
@@ -17,6 +18,11 @@ class DomainTest {
         }
         assertTrue(boss.canTransfer())
         assertFalse(seller.canTransfer())
+        for (glyph in Glyph.entries) {
+            val bounds = PathParser().parsePathString(glyph.vector).toPath().getBounds()
+            assertTrue(bounds.left >= 0f && bounds.top >= 0f && bounds.right <= 24f && bounds.bottom <= 24f,
+                "${glyph.name} outside the icon viewport: $bounds")
+        }
     }
 
     @Test fun ownershipFollowsTheSnapshot() {
@@ -33,5 +39,13 @@ class DomainTest {
         assertEquals("¥0.01", money(1))
         assertEquals("-¥12.05", money(-1205))
         assertEquals("-¥0.01", money(-1))
+        assertEquals("30.5 kg", weight(30500))
+        assertEquals("1.05 kg", weight(1050))
+        assertEquals("1.001 kg", weight(1001))
+        assertEquals("-1.001 kg", weight(-1001))
+        assertEquals("1 kg", weight(1000))
+        assertEquals("250 g", weight(250))
+        assertEquals("0 kg", weight(0))
+        assertEquals("-9223372036854775.808 kg", weight(Long.MIN_VALUE))
     }
 }

@@ -11,6 +11,7 @@
     "review": "npm run spec && node tools/review/build.cjs",
     "standards": "node tools/check-standards.cjs",
     "swagger": "bash tools/swagger/run.sh serve",
+    "test:management": "node tools/swagger/management-check.cjs",
     "test:swagger": "bash tools/swagger/run.sh verify",
     "deploy:test": "bash tools/swagger/deploy.sh",
     "accounts": "bash tools/swagger/accounts.sh",

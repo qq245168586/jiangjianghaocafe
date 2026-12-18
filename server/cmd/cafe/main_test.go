@@ -28,3 +28,15 @@ func TestMissingCredentialDoesNotInitializeDisk(t *testing.T) {
 		t.Fatal("created data prior to verifying configuration")
 	}
 }
+
+func TestStagingRequiresExplicitRuntime(t *testing.T) {
+	t.Setenv("CAFE_RUNTIME", "production")
+	if err := run("127.0.0.1:0"); err == nil || err.Error() != "invalid CAFE_RUNTIME" {
+		t.Fatalf("unknown runtime must fail before opening data, got %v", err)
+	}
+	t.Setenv("CAFE_RUNTIME", "staging")
+	t.Setenv("CAFE_MOCK_OTP", "123456")
+	if err := run("127.0.0.1:0"); err == nil || err.Error() != "mock OTP unavailable in staging" {
+		t.Fatalf("staging enabled a test credential, got %v", err)
+	}
+}

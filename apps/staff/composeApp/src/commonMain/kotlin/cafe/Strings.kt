@@ -21,6 +21,7 @@ internal fun Copy.title(value: Section) = when (value) {
 private const val FenPerYuan = 100L
 private const val FractionDigits = 2
 private const val GramsPerKg = 1000L
+private const val GramDigits = 3
 private val ChinaOffset = 8.hours
 internal fun money(fen: Long): String {
     val sign = if (fen < 0) "-" else ""
@@ -32,9 +33,14 @@ internal fun compactMoney(fen: Long): String {
     val tail = if (fen % FenPerYuan == 0L) "" else money(fen).takeLast(FractionDigits + 1)
     return (if (fen < 0) "-" else "") + Copy.currency + whole + tail
 }
-internal fun weight(grams: Long): String =
-    if (grams % GramsPerKg == 0L) (grams / GramsPerKg).toString() + Copy.kg
-    else grams.toString() + Copy.grams
+internal fun weight(grams: Long): String {
+    val whole = grams / GramsPerKg
+    val remainder = (grams % GramsPerKg).absoluteValue
+    if (remainder == 0L) return whole.toString() + Copy.kg
+    if (whole == 0L) return grams.toString() + Copy.grams
+    val tail = remainder.toString().padStart(GramDigits, '0').trimEnd('0')
+    return whole.toString() + "." + tail + Copy.kg
+}
 
 @OptIn(kotlin.time.ExperimentalTime::class)
 internal fun localTime(raw: String) = runCatching {

@@ -13,6 +13,7 @@ const render = {
   polyline: a=>'M'+a.points,
   line: a=>`M${a.x1} ${a.y1}L${a.x2} ${a.y2}`
 }
-const shapes = names.map(id=> '    '+id+'("'+icons[id].map(([type,v])=>render[type](v)).join(' ')+'")')
+// Each SVG element starts at the origin, including relative moveto and its implicit lineto pairs.
+const shapes = names.map(id=> '    '+id+'("'+icons[id].map(([type,v])=>'M0 0 '+render[type](v)).join(' ')+'")')
 fs.writeFileSync(path.resolve(__dirname,'../composeApp/src/commonMain/kotlin/cafe/Glyph.kt'),
   '// Generated from Lucide via scripts/icons.cjs. See resources/LUCIDE-LICENSE.\npackage cafe\n\ninternal enum class Glyph(val vector: String) {\n'+shapes.join(',\n')+'\n}\n')
