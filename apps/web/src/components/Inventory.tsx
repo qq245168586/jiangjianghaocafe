@@ -1,3 +1,4 @@
+import { stockKey } from '../browserCrypto'
 import { useState } from 'react'
 import { ApiError, ErrorCode, UploadKind, type Bean, type BeanDetail, type Product } from '@client'
 import { zh } from '@staff/zh'
@@ -79,7 +80,7 @@ export function StockEditor({item,close,onSave}: EditorProps & {item:Product}) {
   const [batch,setBatch]=useState('')
   const [date,setDate]=useState('')
   const [done,setDone]=useState(false)
-  const [key,newKey]=useState<string>(()=>crypto.randomUUID())
+  const [key,newKey]=useState<string>(()=>stockKey())
   const delta=Number(qty)
   const available=item.available+delta
   function submit() {
@@ -94,14 +95,14 @@ export function StockEditor({item,close,onSave}: EditorProps & {item:Product}) {
         if(e instanceof ApiError && e.code===ErrorCode.InvalidStatus) {
           ledger.reload()
           onSave()
-          newKey(crypto.randomUUID())
+          newKey(stockKey())
         }
         throw e
       }
     },()=>{
       setQty(''); setReason(''); setDate(''); setBatch('')
       setDone(true)
-      newKey(crypto.randomUUID())
+      newKey(stockKey())
       ledger.reload()
       onSave()
     })
@@ -111,7 +112,7 @@ export function StockEditor({item,close,onSave}: EditorProps & {item:Product}) {
       <div className="summary"><h3>{item.name} · {item.weightGrams}{zh.weight}</h3>
         <div className="row"><span>{zh.quantityNow} {item.available} {zh.bag}</span><b>{zh.newBalance} {available} {zh.bag}</b></div>
       </div>
-      <form onChange={()=>{setDone(false);newKey(crypto.randomUUID())}}
+      <form onChange={()=>{setDone(false);newKey(stockKey())}}
         onSubmit={e=>{e.preventDefault();submit()}}>
         <label>{zh.qty}<input type="number" placeholder={zh.qtyHint} min={-item.available} max={MAX_BAGS-item.available} value={qty}
           onChange={e=>setQty(e.target.value)} required/></label>

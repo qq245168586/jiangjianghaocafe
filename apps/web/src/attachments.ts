@@ -1,3 +1,4 @@
+import { sha256 as digestFile } from './browserCrypto'
 import { ApiError, ErrorCode, type UploadKind } from '@client'
 import { TIMEOUT_MS, uploadFormats } from '@staff/config'
 import { API_BASE_URL } from './config'
@@ -6,7 +7,6 @@ import type { Operations } from './operations'
 const files = '/mock-storage/'
 const exportsPath = '/mock-exports/'
 const put = 'PUT'
-const digestAlgorithm = 'SHA-256'
 
 // Signed URLs are one-use capabilities. Never send the API token, follow a redirect,
 // persist the URL or allow it to select an unrelated origin.
@@ -27,8 +27,7 @@ async function attachment(raw: string, scope: string, file?: File) {
 
 export async function uploadImage(api: Operations, file: File, kind: UploadKind) {
   const bytes = await file.arrayBuffer()
-  const digest = new Uint8Array(await crypto.subtle.digest(digestAlgorithm, bytes))
-  const sha256 = Array.from(digest, byte => byte.toString(16).padStart(2,'0')).join('')
+  const sha256 = await digestFile(bytes)
   const ticket = await api.upload({kind, contentType:file.type, bytes:file.size, sha256})
   await attachment(ticket.uploadUrl, files, file)
   return ticket.ref

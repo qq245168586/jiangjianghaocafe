@@ -6,6 +6,17 @@
 
 发布前提交改动并保持 Git 工作区干净。在本机项目根目录执行 `npm run deploy:test`，从当前 `HEAD` 构建网页和 Go 程序。预发布网页以 Vite 的 `tunnel` 模式构建，由远端 Go 服务提供 `/admin/` 静态资源和同源业务接口。保持隧道连接，在本机运行 `npm run test:management` 验收部署。详见[部署与本机联调指南](../../tools/swagger/README.md)。
 
+## 受限 IP 内测
+
+只在隔离的模拟环境中使用独立构建。将 `TEST_IPV4` 设为已获授权的测试服务器 IPv4，在本目录运行以下命令。
+
+```sh
+node --test tests/ip-test.mjs
+VITE_API_BASE_URL="http://${TEST_IPV4}" npm run build -- --mode ip-test --base /admin/
+```
+
+这个构建只接受指定 IP 的同源 HTTP 80 请求。它不会修改服务器监听、网络访问范围或正式构建。限制来源 IP、独立账号、限时和销毁测试数据由测试环境落实。HTTP 无法验证页面或服务器公钥的来源，登录密文也无法保护后续的会话令牌和业务数据。请仅使用独立临时密码和模拟资料。
+
 ## 本机开发
 
 React、TypeScript 与 Vite。先按 [Go 服务说明](../../server/README.md) 启动本地服务，再在本目录执行以下命令。

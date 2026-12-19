@@ -23,9 +23,12 @@ function tunnelOrigin(raw: string): string {
   return origin && loopback.has(new URL(origin).hostname) ? origin : ''
 }
 
-export const API_BASE_URL = import.meta.env.MODE === 'tunnel'
-  ? tunnelOrigin(window.location.origin)
-  : resolveOrigin(import.meta.env.VITE_API_BASE_URL ?? '', import.meta.env.DEV)
+const configured = import.meta.env.VITE_API_BASE_URL ?? ''
+export const API_BASE_URL = import.meta.env.MODE === 'ip-test'
+  ? (configured === window.location.origin ? configured : '')
+  : import.meta.env.MODE === 'tunnel'
+    ? tunnelOrigin(window.location.origin)
+    : resolveOrigin(configured, import.meta.env.DEV)
 
 export function apiUrl(path: string) {
   if (!API_BASE_URL) throw new Error(zh.apiMissing)

@@ -1,0 +1,82 @@
+# Isolated, short-lived HTTP test entry. No real data, no production credentials.
+worker_processes 1;
+pid /run/jjh-ip-nginx/nginx.pid;
+error_log stderr crit;
+events { worker_connections 256; }
+http {
+    include /etc/nginx/mime.types;
+    access_log off;
+    server_tokens off;
+    client_body_temp_path /run/jjh-ip-nginx/body;
+    proxy_temp_path /run/jjh-ip-nginx/proxy;
+    fastcgi_temp_path /run/jjh-ip-nginx/fastcgi;
+    uwsgi_temp_path /run/jjh-ip-nginx/uwsgi;
+    scgi_temp_path /run/jjh-ip-nginx/scgi;
+    client_max_body_size 2m;
+    client_body_timeout 15s;
+    keepalive_timeout 20s;
+    absolute_redirect off;
+    limit_req_zone $binary_remote_addr zone=testers:1m rate=30r/s;
+    geo $admitted {
+        default 0;
+        include /run/jjh-ip-test/testers.conf;
+    }
+    map "$request_method:$http_origin" $same_origin {
+        default 0;
+        ~^(GET|HEAD):$ 1;
+        "GET:http://@IP@" 1;
+        "HEAD:http://@IP@" 1;
+        "POST:http://@IP@" 1;
+        "PUT:http://@IP@" 1;
+        "DELETE:http://@IP@" 1;
+    }
+    map "$request_method:$uri" $allowed {
+        default 0;
+        ~^(GET|HEAD):/admin(/(index\.html|assets/[\w-]+\.(js|css|svg))?)?$ 1;
+        ~^(GET|HEAD):/media/products/(sun|gold|mist|pine|kenya|huila|mandheling|harbor)\.png$ 1;
+        ~^GET:/api/v1/staff/(login-challenge|sales|customers|orders|messages|employees|catalog|reports/sales)$ 1;
+        ~^GET:/api/v1/staff/(orders/[\w.-]+(/(payment|parcel))?|skus/[\w.-]+/movements|exports/[\w.-]+)$ 1;
+        ~^POST:/api/v1/staff/(sessions|customers|customers/[\w.-]+/invitations|orders/[\w.-]+/shipment|employees|catalog|skus/[\w.-]+/movements|exports)$ 1;
+        ~^PUT:/api/v1/staff/(customers/[\w.-]+/sales|messages/[\w.-]+/read|catalog/[\w.-]+(/(visibility|skus/[\w.-]+))?)$ 1;
+        DELETE:/api/v1/common/sessions/current 1;
+        ~^POST:/api/v1/common/files(/[\w.-]+/ocr)?$ 1;
+        ~^GET:/api/v1/common/files/[\w.-]+/link$ 1;
+        ~^(GET|PUT):/mock-storage/[\w.-]+$ 1;
+        ~^GET:/mock-exports/[\w.-]+$ 1;
+    }
+    server {
+        listen 80 default_server;
+        server_name @IP@;
+        if ($admitted = 0) { return 444; }
+        if ($host != @IP@) { return 444; }
+        if ($allowed = 0) { return 404; }
+        if ($same_origin = 0) { return 403; }
+        if ($http_sec_fetch_site = cross-site) { return 403; }
+        limit_req zone=testers burst=100 nodelay;
+        root /run/jjh-ip-test;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Cache-Control no-store always;
+        add_header X-Frame-Options DENY always;
+        add_header Referrer-Policy no-referrer always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" always;
+        location = /admin { return 302 /admin/; }
+        location = /admin/ { try_files /admin/index.html =404; }
+        location /admin/ { try_files $uri =404; }
+        location / {
+            proxy_pass http://127.0.0.1:18082;
+            proxy_set_header Host $proxy_host;
+            proxy_set_header Origin http://$proxy_host;
+            proxy_set_header Accept-Encoding "";
+            proxy_hide_header Content-Security-Policy;
+            proxy_hide_header X-Frame-Options;
+            proxy_hide_header Referrer-Policy;
+            proxy_hide_header X-Content-Type-Options;
+            proxy_hide_header Cache-Control;
+            proxy_read_timeout 15s;
+            sub_filter_types application/json;
+            sub_filter_once off;
+            sub_filter 'http://127.0.0.1:18082/mock-storage/' 'http://@IP@/mock-storage/';
+            sub_filter 'http://127.0.0.1:18082/mock-exports/' 'http://@IP@/mock-exports/';
+        }
+    }
+}

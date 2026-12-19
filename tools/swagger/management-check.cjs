@@ -1,24 +1,57 @@
 // Inspect the deployed bundle and the same-origin API. Only login/logout affect server state.
 const {chromium}=require('playwright')
 const {execFileSync}=require('node:child_process')
+const {isIPv4}=require('node:net')
+const http=require('node:http')
 const path=require('node:path')
 const fs=require('node:fs')
 const assert=require('node:assert/strict')
 const copy=require('../../packages/staff/resources/zh-CN.json')
-const base='http://127.0.0.1:8000'
-const target=path.join(__dirname,'../../.local/launch/web')
-const host=process.env.CAFE_TEST_HOST || 'cafe'
+const roles=['admin','sales','orders']
+const {base,target,ipLogin}=configuration(process.argv.slice(2))
 const originalArt=['sun','gold','mist','pine']
 const productArt=[...originalArt,'kenya','huila','mandheling','harbor']
 const productURL=key=>base+'/media/products/'+key+'.png'
 const deliverySettingsLabel='配送设置'
 
+function configuration(args){
+  if(!args.length)return {base:'http://127.0.0.1:8000',target:path.join(__dirname,'../../.local/launch/web')}
+  const [flag,origin]=args
+  assert(args.length===2 && flag==='--ip-test' && origin.startsWith('http://') && isIPv4(origin.slice(7)),
+    'Expected --ip-test http://<IPv4> with no port or path')
+  const folder=path.join(__dirname,'../../.local/experience')
+  let login
+  try{
+    login=JSON.parse(fs.readFileSync(path.join(folder,'accounts.json'),'utf8'))
+  }catch{
+    throw new Error('Missing or invalid IP test accounts file')
+  }
+  // Check the origin before making any requests. This mode never uses the SSH credentials.
+  assert(login?.origin===origin && roles.every(role=>typeof login[role]==='string' && login[role].trim()),
+    'IP test origin or accounts do not match')
+  return {base:origin,target:path.join(folder,'web-check'),ipLogin:login}
+}
+
 function credentials(){
+  if(ipLogin)return ipLogin
+  const host=process.env.CAFE_TEST_HOST || 'cafe'
   assert(/^[\w][\w.-]*$/.test(host))
   const out=execFileSync('ssh',['-o','BatchMode=yes','-o','StrictHostKeyChecking=yes',host,
     "grep -E '^CAFE_(ADMIN|SALES|ORDER)_PASSWORD=' /etc/jiangjianghao-test.env"],{encoding:'utf8'})
   const settings=Object.fromEntries(out.trim().split('\n').map(line=>line.split('=')))
   return {admin:settings.CAFE_ADMIN_PASSWORD,sales:settings.CAFE_SALES_PASSWORD,orders:settings.CAFE_ORDER_PASSWORD}
+}
+
+// Inspect the reverse proxy directly, without redirects, system proxies or any credentials.
+function ipStatus(resource,method='GET',headers={}){
+  return new Promise((resolve,reject)=>{
+    const req=http.request(base+resource,{method,headers,agent:false,signal:AbortSignal.timeout(12500)},res=>{
+      res.resume()
+      resolve(res.statusCode)
+    })
+    req.once('error',reject)
+    req.end()
+  })
 }
 
 async function inspectCatalog(page){
@@ -88,22 +121,36 @@ async function inspectDispatch(page,rows,save){
 }
 
 async function verify(){
-  for(const resource of ['/docs','/checks','/openapi.json','/_lab/otp','/.git/config','/tools/swagger/main.py','/admin/assets/index.js.map']){
-    const response=await fetch(base+resource,{redirect:'manual'})
-    assert.equal(response.status,404,resource)
+  const blocked=['/docs','/checks','/openapi.json','/_lab/otp','/.git/config','/tools/swagger/main.py','/admin/assets/index.js.map']
+  if(ipLogin)blocked.push('/healthz','/api/v1/mini','/api/v1/mini/products','/api/v1/staff/settings',
+    '/api/v1/app/devices/blocked','/api/v1/web/orders/blocked/print')
+  for(const resource of blocked){
+    const status=ipLogin ? await ipStatus(resource) : (await fetch(base+resource,{redirect:'manual'})).status
+    assert.equal(status,404,resource)
+  }
+  if(ipLogin){
+    const status=await ipStatus('/api/v1/staff/sessions','POST',{Origin:'https://foreign.invalid'})
+    assert.equal(status,403,'Cross-origin login')
+    console.log('IP test blocked paths and cross-origin login PASS')
   }
   const login=credentials()
   fs.mkdirSync(target,{recursive:true,mode:0o700})
-  const browser=await chromium.launch({channel:'chrome'})
+  const browser=await chromium.launch({channel:'chrome',...(ipLogin?{args:['--no-proxy-server']}: {})})
   const totals={}
   let allIDs
   try{
-    for(const role of ['admin','sales','orders']){
+    for(const role of roles){
       const owner=role==='admin'
       const page=await browser.newPage({viewport:{width:1480,height:986},deviceScaleFactor:1})
       page.setDefaultTimeout(12500)
       const faults=[]
       let photos=0
+      if(ipLogin)await page.route('**/*',route=>{
+        const req=route.request()
+        if(req.method()==='GET' && req.url().startsWith(base+'/'))return route.continue()
+        faults.push('unexpected origin or write')
+        return route.abort()
+      })
       // A live check must never submit an invite, mark a message or ship an order.
       await page.route('**/media/products/**',async route=>{
         const req=route.request()
@@ -115,6 +162,7 @@ async function verify(){
       })
       await page.route('**/api/v1/**',async route=>{
         const req=route.request()
+        if(ipLogin && !req.url().startsWith(base+'/')){faults.push('external API');return route.abort()}
         const path=new URL(req.url()).pathname
         if(/^\/api\/v1\/web\/orders\/[^/]+\/print\/?$/.test(path)){
           faults.push('unexpected order print request')
@@ -145,6 +193,7 @@ async function verify(){
       const save=label=>page.screenshot({path:path.join(target,role+'-'+label+'.png'),animations:'disabled',fullPage:label==='catalog'})
       const tab=label=>page.locator('nav').getByRole('button',{name:label,exact:true})
       await page.goto(base+'/admin/')
+      if(ipLogin)assert.equal(page.url(),base+'/admin/')
       await page.locator('.login form').waitFor()
       if(owner)await save('login')
       await page.locator('input[autocomplete=username]').fill(role)
