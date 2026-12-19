@@ -14,6 +14,7 @@ async function compile(host, mode='ip-test') {
       load(id) {
         if(id==='entry') return `
           export {API_BASE_URL} from '/src/config.ts'
+          export {productArt} from '/src/productArt.ts'
           export {makeStaffClient} from '/src/api.ts'
           export {stockKey,sha256} from '/src/browserCrypto.ts'`
       },
@@ -34,6 +35,9 @@ test('IP mode binds one canonical origin, and public HTTP never works in the reg
   }
   const code=await compile(origin)
   assert.equal(browser(code,origin).API_BASE_URL,origin)
+  const art=browser(code,origin).productArt
+  assert.equal(art.size,8)
+  for(const [key,path] of art)assert.equal(path,'/media/products/'+key+'.png')
   assert.equal(browser(code,'http://192.0.2.11').API_BASE_URL,'')
   assert.equal(browser(await compile(origin,'production'),origin).API_BASE_URL,'')
 })

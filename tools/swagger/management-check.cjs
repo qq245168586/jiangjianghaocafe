@@ -135,7 +135,10 @@ async function verify(){
   }
   const login=credentials()
   fs.mkdirSync(target,{recursive:true,mode:0o700})
-  const browser=await chromium.launch({channel:'chrome',...(ipLogin?{args:['--no-proxy-server']}: {})})
+  // This disposable test process must exercise HTTP directly. Chrome's automatic
+  // upgrade otherwise opens its HTTPS confirmation dialog outside the page.
+  const args=ipLogin?['--no-proxy-server','--disable-features=HttpsFirstBalancedModeAutoEnable,HttpsUpgrades']:[]
+  const browser=await chromium.launch({channel:'chrome',args})
   const totals={}
   let allIDs
   try{
