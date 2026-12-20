@@ -38,7 +38,8 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.activity)
-            implementation(libs.ktor.cio)
+            // Android checks the actual hostname against its network security configuration.
+            implementation(libs.ktor.android)
         }
         androidInstrumentedTest.dependencies {
             implementation("androidx.test:runner:1.6.2")

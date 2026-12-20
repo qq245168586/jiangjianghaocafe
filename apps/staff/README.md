@@ -33,6 +33,8 @@ Kotlin Multiplatform 与 Compose Multiplatform 共用 [业务模块与 UI](compo
 
 各宿主在显示工作台前安装 `SessionVault`，按完整的 HTTPS 源站实现 `read`、`save` 和 `clear`。本地 HTTP 调试、系统锁定或未安装适配器时，仅维持进程内的会话，仍使用同一个请求头协议。只有明确的身份拒绝才会因续签失败而清理凭据，临时网络故障可稍后重试。
 
+Ktor 按目标平台选择底层传输。Android 使用系统网络栈，按实际主机名执行网络安全配置。iOS 使用 Darwin，鸿蒙使用 Curl，JVM 测试使用 CIO。各目标共用请求构造、重试和禁止跟随重定向的规则。Android 在模拟器上另测 HTTPS 登录挑战、401 响应与重定向，参见[三端验收记录](../../docs/qa/device-session/README.md)。
+
 | 平台 | 持久化适配器 | 处理方式 |
 | --- | --- | --- |
 | iOS | [Keychain](iosApp/Source/StaffKeychain.swift) | 解锁时可用，仅本机保存，与自愿勾选的「记住密码」分开 |
