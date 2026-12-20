@@ -340,3 +340,75 @@ nav { margin-bottom:24px }
   .dispatch tbody tr { padding:16px }
   .dispatch td:last-child button { padding:7px 10px; min-width:92px }
 }
+
+/* Product catalogue, category templates and SKU variants */
+.catalogue-tools .create-actions { flex:0 1 auto }
+.catalogue-tools select { max-width:min(100%,210px); min-width:0 }
+.catalogue-tools .actions:first-child { flex-basis:580px }
+.product>div:last-child,.spec-numbers label,.product-fields label,.attribute-fields input,
+.product-editor input,.product-editor select,.product-editor textarea,.spec-fields input { min-width:0 }
+.product .kind { font-size:12px; color:var(--muted); overflow-wrap:anywhere }
+.product-description { white-space:pre-wrap; color:var(--ink) }
+.tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:9px }
+.tags span,.tags button { padding:3px 9px; font-size:12px; line-height:1.6; border-radius:7px;
+  background:var(--tint); color:var(--accent); margin:0; white-space:normal; overflow-wrap:anywhere }
+.tags button { background:white; color:var(--muted); gap:4px }
+.tags button[aria-pressed=true] { color:var(--accent); background:var(--tint); border-color:transparent }
+.tags button svg { width:13px; height:13px }
+.sku>.actions { margin-left:auto }
+.sku .loss { background:#fae9e2 }
+.category-row { padding-block:4px 17px; border-bottom:1px solid var(--line) }
+.category-row .actions { flex-shrink:0 }
+.category-row .actions button:not(.link),.attribute-fields button { border:0; color:var(--muted); margin:0; padding:8px }
+.category-row svg,.product-attributes svg { width:16px; height:16px }
+.category-editor .link { align-self:flex-start; margin:0; padding-block:0 }
+.category-confirm { margin-top:12px; padding:14px; background:var(--paper); border-radius:8px }
+.category-confirm button { margin:10px 10px 0 0; padding:5px 12px }
+.drawer textarea { font:inherit; resize:vertical; color:inherit; border:1px solid var(--line); border-radius:9px; padding:10px 14px }
+dialog:has(.product-editor) { width:576px }
+.product-editor fieldset { border:0; padding:0; margin:0; min-inline-size:0; display:grid; gap:18px; grid-template-columns:minmax(0,1fr) }
+.product-fields,.spec-numbers,.attribute-fields { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.product-fields { grid-template-columns:minmax(0,2fr) minmax(0,3fr) }
+.product-editor h3 { margin:0; font-size:15px }
+.spec-panel { background:var(--paper); padding:16px; border-radius:12px }
+.spec-fields { display:grid; gap:12px; grid-template-columns:minmax(0,1fr) }
+.spec-panel .spec-fields { margin-block:12px }
+.spec-fields p { margin-top:-6px; font-size:12px }
+.spec-fields summary { color:var(--accent); font-size:13px; cursor:pointer }
+.spec-fields details label { margin-top:12px }
+.product-attributes .link { margin:0; padding-block:6px }
+.attribute-fields { grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto; gap:9px; margin-top:9px }
+.attribute-fields input:first-child { background:var(--paper) }
+.save-product { position:sticky; bottom:12px; box-shadow:0 12px 0 0 white,0 0 0 6px white }
+@media(max-width:540px) {
+  .catalogue-tools .actions,.catalogue-tools .search { width:100% }
+  .catalogue-tools .create-actions button { flex:1 }
+  .catalogue-tools .segments { flex:1 }
+  .product-fields { grid-template-columns:minmax(0,1fr) }
+  .spec-numbers,.attribute-fields { gap:6px }
+  .spec-numbers input,.attribute-fields input { padding-inline:8px }
+  .spec-panel { padding:12px }
+}
+
+/* Category-specific defaults, product quick choices and catalogue filters */
+.attribute-entry + .attribute-entry { margin-top:16px }
+.attribute-choices { margin-top:7px }
+.attribute-choices button,.filter-options button { min-height:30px }
+.choice-settings { display:grid; gap:12px; padding:16px; border-radius:12px; background:var(--paper) }
+.choice-settings h3,.attribute-filters h3 { margin:0; font-size:15px }
+.choice-settings p { margin:0; font-size:12px }
+.choice-setting { min-width:0; display:grid; gap:6px }
+.choice-setting label { flex-flow:row nowrap; align-items:center; white-space:nowrap; color:var(--muted) }
+.choice-setting input { width:16px; height:16px; margin:0; accent-color:var(--accent) }
+.choice-setting textarea { min-width:0; line-height:1.5; resize:vertical }
+.attribute-filters { margin:0 0 18px; padding:16px 18px; display:grid; gap:12px }
+.filter-options { display:grid; grid-template-columns:minmax(60px,100px) 1fr; gap:12px; align-items:start }
+.filter-options b { padding-block:5px; overflow-wrap:anywhere; color:var(--muted); font-weight:500 }
+.filter-options .tags { min-width:0; margin:0 }
+@media(max-width:540px) {
+  .filter-options { grid-template-columns:minmax(0,1fr); gap:4px }
+  .filter-options b { padding:0 }
+  .attribute-filters { padding:14px }
+  .attribute-choices button,.filter-options button { min-height:34px }
+  .choice-settings { padding:12px }
+}

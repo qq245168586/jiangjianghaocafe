@@ -16,9 +16,6 @@ internal fun Customer.maskPhone(): Customer = copy(phone =
 @Serializable internal data class Login(val account: String, val password: String) {
     override fun toString() = Copy.masked
 }
-@Serializable internal data class Session(val token: String, val user: User) {
-    override fun toString() = Copy.masked
-}
 @Serializable data class Customer(
     val id: String, val name: String, val salesId: String, val salesName: String,
     val contact: String, val phone: String, val version: Int,
@@ -28,6 +25,7 @@ internal fun Customer.maskPhone(): Customer = copy(phone =
 @Serializable data class OrderLine(
     val skuId: String, val name: String, val quantity: Int,
     val priceFen: Long, val weightGrams: Int,
+    val specName: String? = null,
 )
 @Serializable data class Order(
     val id: String, val customerId: String, val customerName: String, val salesId: String,

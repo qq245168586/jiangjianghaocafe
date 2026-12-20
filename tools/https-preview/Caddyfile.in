@@ -1,0 +1,28 @@
+{
+    admin off
+    auto_https disable_redirects
+    servers {
+        protocols h1 h2
+        strict_sni_host on
+    }
+}
+
+https://@DOMAIN@ {
+    bind 0.0.0.0
+    tls {
+        issuer acme {
+            dir https://acme-v02.api.letsencrypt.org/directory
+            disable_http_challenge
+        }
+    }
+
+    # Generate the matcher from the existing /32 list on the test server.
+    import /etc/jjh-preview/allowed.caddy
+    route {
+        abort @outside
+        reverse_proxy 127.0.0.1:18083 {
+            header_up X-Real-IP {remote_host}
+            header_up -X-Forwarded-Host
+        }
+    }
+}

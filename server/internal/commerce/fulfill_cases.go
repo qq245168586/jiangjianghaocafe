@@ -236,14 +236,15 @@ func (s *Service) ReturnParcel(actor User, id string, b Shipment) (ServiceCase, 
 	})
 }
 
-func (st *state) restockGoods(items []ReturnItem, reason, actor string, now time.Time) error {
+func (st *state) restockGoods(orderID string, items []ReturnItem, reason, actor string, now time.Time) error {
+	row, ok := st.Orders[orderID]
+	if !ok {
+		return InternalError
+	}
 	for _, item := range items {
-		p, ok := st.product(item.SKUID)
-		if !ok {
-			return InternalError
+		if err := st.restoreStock(row, item.SKUID, item.Quantity, reason, actor, now); err != nil {
+			return err
 		}
-		p.Available += item.Quantity
-		st.recordMovement(item.SKUID, item.Quantity, reason, actor, now)
 	}
 	return nil
 }
@@ -274,7 +275,7 @@ func (s *Service) Inspect(actor User, id string, b Inspection) (Ack, error) {
 			delete(allowed, item.SKUID)
 		}
 		now := s.now()
-		if err := st.restockGoods(b.Restock, restockReturned, actor.ID, now); err != nil {
+		if err := st.restockGoods(entry.Case.OrderID, b.Restock, restockReturned, actor.ID, now); err != nil {
 			return Ack{}, err
 		}
 		entry.Inspected = true
@@ -414,7 +415,7 @@ func (s *Service) SettleRefund(event VerifiedRefund) error {
 			if refund.AmountFen != event.TotalFen {
 				return Ack{}, InvalidStatus
 			}
-			if err := st.restockGoods(entry.Case.Items, restockUnshipped, actor.ID, now); err != nil {
+			if err := st.restockGoods(entry.Case.OrderID, entry.Case.Items, restockUnshipped, actor.ID, now); err != nil {
 				return Ack{}, err
 			}
 			row.Order.Status = Closed

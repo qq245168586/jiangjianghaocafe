@@ -40,6 +40,10 @@ kotlin {
             implementation(libs.activity)
             implementation(libs.ktor.cio)
         }
+        androidInstrumentedTest.dependencies {
+            implementation("androidx.test:runner:1.6.2")
+            implementation(kotlin("test-junit"))
+        }
         val jvmTest by getting {
             dependencies {
                 implementation(compose.desktop.currentOs)
@@ -55,12 +59,14 @@ kotlin {
     }
 }
 android {
+    buildFeatures.buildConfig = true
     namespace = "cn.yuroast.staff"
     compileSdk = 35
     defaultConfig {
         applicationId = "cn.yuroast.staff"
         minSdk = 24
         targetSdk = 35
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = 1
         versionName = "0.1.0"
     }

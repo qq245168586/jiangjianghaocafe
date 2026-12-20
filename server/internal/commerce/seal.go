@@ -37,7 +37,7 @@ func snapshotCipher(path string) (cipher.AEAD, error) {
 	return cipher.NewGCM(block)
 }
 
-func sealedSnapshot(aead cipher.AEAD, data state) ([]byte, error) {
+func sealedSnapshot[T state | KnowledgeArticle](aead cipher.AEAD, data T) ([]byte, error) {
 	if aead == nil {
 		return nil, errSnapshotKey
 	}

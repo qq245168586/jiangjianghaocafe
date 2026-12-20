@@ -1,14 +1,33 @@
 # 姜姜好咖啡 Go 服务 · 本机与测试机联调
 
-Go 服务只监听回环地址。隔离测试环境已实现 [85 项 OpenAPI 操作](../contracts/openapi.local.json)，含客户与门店、商品库存、采购与履约、售后退款、报表导出、员工权限和审计。本机 FastAPI 提供 Swagger UI 并转发请求，业务规则由 Go 执行。请只使用虚构数据。
+Go 服务只监听回环地址。隔离测试环境已实现 [99 项 OpenAPI 操作](../contracts/openapi.local.json)，含客户与门店、商品库存、采购与履约、售后退款、报表导出、员工权限和审计。本机 FastAPI 提供 Swagger UI 并转发请求，业务规则由 Go 执行。请只使用虚构数据。
 
 员工登录和重置密码仅接收一次性 JWE，见[接口设计](../docs/engineering/03-接口设计.md#管理端登录激活与密码重置)。预置测试口令继续由服务器受限配置提供，服务内使用各自的随机盐和 PBKDF2 校验。
+
+## 请求追踪
+
+Go 的 `cmd/cafe` 在标准输出写入逐行 JSON。每次请求由服务端生成 `request_id`，并通过响应头 `X-Request-ID` 返回，业务响应体保持原样。可用浏览器网络面板里的这个响应头查找一次调用。
+
+| 字段 | 含义 |
+| --- | --- |
+| `time`、`method`、`route`、`status`、`duration_ms` | 时间、HTTP 方法、路由模板、状态码、耗时。模板中的订单号、签名链接等动态部分不写入日志 |
+| `client`、`client_version` | 应用使用 `CafeStaff-iOS/<版本>`、`CafeStaff-Android/<版本>`、`CafeStaff-HarmonyOS/<版本>`，分别记为 ios、android、harmony，浏览器保留自身的 User-Agent。无法识别的请求记为 `unknown`。来源标识由客户端提供，只用于统计 |
+| `user_id`、`role` | 服务端验证通过的内部用户 ID 和角色。已登录但权限不足的请求仍保留身份 |
+| `login_id` | 登录成功时的请求编号。随后同一次登录发起的已认证请求以及退出请求均携带此编号，同一账号再次登录会获得新编号 |
+
+登录前的挑战、登录失败、过期令牌、公开图片及仅凭签名链接访问的文件没有经过账号验证，日志中省略账号和登录编号。多人共用账号只能追踪到账号与单次登录。禁止通过请求头自报用户或角色，禁止记录原始 User-Agent、口令、令牌、请求正文、查询参数及完整路径。
+
+在 [HTTPS 测试环境](../tools/https-preview/README.md) 中，可以用下面的命令查看最近十分钟的登录记录。用某次登录的 `login_id` 搜索同一服务日志即可串联该次操作。日志限有权限的运维人员访问。
+
+```sh
+journalctl -u jjh-ip-api --since '10 minutes ago' -o cat --no-pager | grep -F '"route":"/api/v1/staff/sessions"'
+```
 
 ## 在本机 Swagger 中测试全部接口
 
 按 [Swagger 指南](../tools/swagger/README.md) 准备 Python 等依赖。在项目根目录运行 `npm run swagger`，打开 [Swagger UI](http://127.0.0.1:18000/docs)。该服务使用独立数据，可以和 SSH 隧道同时运行。
 
-运行 `npm run test:swagger` 会单独启动 FastAPI 和临时 TLS Go 服务，按 85 项契约发送 HTTP 请求，核验成功响应和预期拒绝。启动器注入模拟身份、验证码与临时验签材料，不连接微信商户。这个流程与日常网页开发各用独立数据。
+运行 `npm run test:swagger` 会单独启动 FastAPI 和临时 TLS Go 服务，按 99 项契约发送 HTTP 请求，核验成功响应和预期拒绝。启动器注入模拟身份、验证码与临时验签材料，不连接微信商户。这个流程与日常网页开发各用独立数据。
 
 ## 网页、iOS 与小程序模拟器共用深圳预发布环境
 
@@ -58,13 +77,13 @@ go run ./cmd/cafe
 | `CAFE_STATE` | 可选，例如 `.local/state.enc`。未设置时进程退出即清空业务数据。指定后只允许单个服务进程使用该文件 |
 | `CAFE_SNAPSHOT_KEY` | 磁盘模式必填。独立随机 32 字节密钥的标准 Base64 编码，由受控环境注入。禁止与支付密钥、账号口令共用 |
 
-启动时需要老板、销售和已绑定采购人的凭据。会话只保存在内存中，有效期 8 小时。快照每次写入采用新的随机 nonce 和 AES-256-GCM 认证加密，文件权限 0600。快照包含虚构客户、订单、附件及已激活或重设密码的员工口令派生值，不保存明文密码、登录令牌和验证码。`npm run dev` 使用内存模式，每次重新运行都能回到初始数据。
+启动时需要老板、销售和已绑定采购人的凭据。新版会话使用 15 分钟加密 JWT。网页续签期 7 天，移动端 30 天，详见[会话协议](../docs/engineering/03-接口设计.md#会话和隐私边界)。配置 CAFE_STATE 时，服务将刷新凭据的摘要、会话标识、账号及有效期等元数据写入同路径加 `.sessions` 后缀的独立文件，权限 0600。重启会更换访问密钥，仍有效的登录可续签恢复。旧客户端的 8 小时会话只保存在内存中。快照每次写入采用新的随机 nonce 和 AES-256-GCM 认证加密，文件权限 0600。快照包含虚构客户、订单、附件及已激活或重设密码的员工口令派生值，不保存明文密码、登录令牌和验证码。`npm run dev` 使用内存模式，每次重新运行都能回到初始数据。
 
 ## 订单管理员
 
 老板可邀请角色为 `ORDER_MANAGER` 的员工。受邀员工通过现有验证和激活流程设置自己的密码。内置账号 `orders` 没有绑定手机号，使用环境变量提供的密码。加载旧快照时会补齐此账号，保留原订单、客户归属和已有员工状态。
 
-通过 `POST /api/v1/staff/sessions` 登录后，订单管理员只能调用以下受保护接口。表中路径均以 `/api/v1` 开头。
+通过 `POST /api/v1/staff/sessions` 登录后，订单管理员可按通用会话协议续签，只能使用访问令牌调用以下受保护接口。表中路径均以 `/api/v1` 开头。
 
 | 操作 | 接口 |
 | --- | --- |
@@ -84,7 +103,7 @@ go run ./cmd/cafe
 4. 测试建档时，可用虚构代码 `91330106MA0YU0002P`、模拟附件编号 `mock-license` 和虚构联系方式。改店名、全角输入或更换销售再次登记，服务仍会返回 `DUPLICATE_CUSTOMER`。个体户必须填写经营者姓名。
 5. 在 Swagger 实例中用未绑定采购人核对销售码 `LX0821`（林晓）或 `CY1001`（陈屿）。自助登记或接受邀请都需要与手机号匹配的 `BIND` 凭证。邀请 URL 只指向测试文档，绑定请用 `acceptInvite` 提交邀请编号和凭证。
 
-[本地契约](../contracts/openapi.local.json) 和 [完整契约](../contracts/openapi.json) 均包含 85 项操作，含健康检查和两个回调。现有 [SDK 联调清单](../tools/spec/sdk.json) 为 40 项，含健康检查。库存流水的成功响应头 `X-Stock-Version` 提供下一次手工调整所需版本，预占及释放库存不会推进这一版本。普通业务接口成功返回裸 JSON，失败返回 `{code}`。无权读取的订单和不存在的订单都返回 404。验签并处理成功的回调返回 204。
+[本地契约](../contracts/openapi.local.json) 和 [完整契约](../contracts/openapi.json) 均包含 99 项操作，含健康检查和两个回调。现有 [SDK 联调清单](../tools/spec/sdk.json) 为 53 项，含健康检查。库存流水的成功响应头 `X-Stock-Version` 提供下一次手工调整所需版本，预占及释放库存不会推进这一版本。普通业务接口成功返回裸 JSON，失败返回 `{code}`。无权读取的订单和不存在的订单都返回 404。验签并处理成功的回调返回 204。
 
 磁盘模式仅限隔离开发。恢复同一文件需要同一把密钥。错误密钥、明文旧版与篡改内容都会被拒绝，不会重新初始化或覆盖旧文件。请保留原备份，改用新文件验证。请勿把密钥写进项目或前端环境。临时凭据摘要不适用于生产密码库。
 
@@ -119,7 +138,7 @@ go test -race ./...
 
 订单、库存和客户并发测试见 [orders_test.go](internal/commerce/orders_test.go)。[payment_test.go](internal/commerce/payment_test.go) 通过测试专用查单实现验证金额、币种、商户、订单号、交易号、迟到款和重复入账。[http_test.go](internal/httpapi/http_test.go) 检查角色隔离、非法字段、跨域限制及跨端业务链。
 
-[通知处理器](internal/wechatpay/handler.go) 使用官方 SDK 和测试平台公钥。普通 `npm run dev` 不注册支付、退款回调。Swagger 测试实例配置完整的临时验签材料后启用两个回调，配置不完整时服务拒绝启动。测试无需商户凭据。运行仓库根目录的 `npm run test:go` 可检查模块完整性、竞态、临时 TLS 端口上的并发通知及状态防回退。`npm run test:api` 另验 TypeScript SDK 的 40 项操作，覆盖商品、库存、报表、员工、消息、附件、采购、发货及权限边界。见 [TDD 与隐私保护](../docs/engineering/06-TDD与隐私保护.md)。
+[通知处理器](internal/wechatpay/handler.go) 使用官方 SDK 和测试平台公钥。普通 `npm run dev` 不注册支付、退款回调。Swagger 测试实例配置完整的临时验签材料后启用两个回调，配置不完整时服务拒绝启动。测试无需商户凭据。运行仓库根目录的 `npm run test:go` 可检查模块完整性、竞态、临时 TLS 端口上的并发通知及状态防回退。`npm run test:api` 另验 TypeScript SDK 的 53 项操作，覆盖商品、库存、报表、员工、消息、附件、采购、发货及权限边界。见 [TDD 与隐私保护](../docs/engineering/06-TDD与隐私保护.md)。
 
 ## 上线前边界
 

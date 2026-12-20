@@ -5,12 +5,23 @@ import plugin from '@vitejs/plugin-react'
 
 const resolve = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
-// Restrict this compatibility layer to the explicitly configured test artifact.
-function ipPreview(mode: string, command: string): Plugin | false {
-  if (mode !== 'ip-test') return false
-  const host = loadEnv(mode, process.cwd()).VITE_API_BASE_URL ?? ''
-  if (command !== 'build' || !host.startsWith('http://') || !isIPv4(host.slice('http://'.length))) {
-    throw new Error('ip-test requires a canonical HTTP IPv4 origin on port 80')
+function previewConfig(mode: string, command: string): Plugin | false {
+  if (mode !== 'ip-test' && mode !== 'preview-https') return false
+  const origin = loadEnv(mode, process.cwd()).VITE_API_BASE_URL ?? ''
+  const domain = process.env.CAFE_TEST_DOMAIN ?? ''
+  const validName = domain.length <= 253 && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)
+  if (mode === 'preview-https') {
+    if (command !== 'build' || !validName || origin !== 'https://' + domain) {
+      throw new Error('preview-https requires CAFE_TEST_DOMAIN and its exact HTTPS origin in VITE_API_BASE_URL')
+    }
+    // Use the shared native Web Crypto implementation, without the HTTP fallback.
+    return false
+  }
+  const allowed = domain
+    ? validName && domain.split('.').length >= 3 && origin === 'http://' + domain
+    : origin.startsWith('http://') && isIPv4(origin.slice('http://'.length))
+  if (command !== 'build' || !allowed) {
+    throw new Error('ip-test requires a canonical HTTP IPv4 origin or a pinned test subdomain on port 80')
   }
   return {
     name: 'ip-test-envelope',
@@ -24,7 +35,7 @@ function ipPreview(mode: string, command: string): Plugin | false {
 }
 
 export default defineConfig(({mode, command}) => ({
-  plugins: [plugin(), ipPreview(mode, command)],
+  plugins: [plugin(), previewConfig(mode, command)],
   resolve: {
     dedupe: ['react', 'react-dom'],
     alias: {

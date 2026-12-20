@@ -1,0 +1,4 @@
+{
+ "library":"团队知识库","all":"全部文档","folders":"文件夹","addFolder":"新建文件夹","editFolder":"编辑文件夹","folderName":"文件夹名称","saveFolder":"保存文件夹","parent":"上级文件夹","root":"知识库根目录","removeFolder":"删除文件夹","nonEmpty":"请先移走文件夹里的文档和子文件夹。","folderHint":"例如，产区资料或供应商","folderConflict":"无法保存，请检查是否同名或刷新后再试。",
+ "add":"新建文档","edit":"编辑文档","remove":"删除文档","save":"保存文档","title":"文档标题","place":"所在文件夹","discard":"有尚未保存的修改，确定放弃吗？","large":"文档超过 2.8 MB，请减少图片或拆分文档。","conflict":"文档版本或可用空间有变化。请先保留修改内容，再刷新查看。","cancel":"取消","back":"返回列表","deletePrompt":"确定永久删除「{name}」吗？","update":"更新于","saved":"已保存","count":"篇","empty":"这里还没有文档","emptyAdmin":"新建第一篇文档，记录产地、合作工厂或客户常问的问题。","emptySales":"团队发布的文档会显示在这里。","loading":"正在加载…","retry":"重试","find":"搜索知识库","placeholder":"搜索标题、正文或表格内容","clear":"清空搜索","matches":"搜索结果","miss":"未找到匹配的文档","again":"试试更短的关键词，或删掉一个搜索词。","clearHint":"全库检索，多个关键词用空格分开","trail":" / ","separator":" · ","edited":"未保存","move":"移动或重命名","sort":"最近更新"
+}

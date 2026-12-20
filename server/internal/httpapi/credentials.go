@@ -171,14 +171,14 @@ func (g *credentialGate) open(envelope, purpose string) ([]byte, error) {
 
 // Authenticate the protected header and payload before binding the inner JSON.
 // Neither raw credentials nor the compact envelope are included in errors.
-func withCredential[T any](g *credentialGate, purpose string, handle func(T) (any, error)) action {
-	return withBody(func(_ commerce.User, _ *http.Request, b credentialEnvelope) (any, error) {
+func withCredential[T any](g *credentialGate, purpose string, handle func(*http.Request, T) (any, error)) action {
+	return withBody(func(_ commerce.User, r *http.Request, b credentialEnvelope) (any, error) {
 		plain, err := g.open(b.Envelope, purpose)
 		defer clear(plain)
 		var command T
 		if err != nil || !canonicalCommand[T](plain) || json.Unmarshal(plain, &command) != nil {
 			return nil, commerce.InvalidInput
 		}
-		return handle(command)
+		return handle(r, command)
 	})
 }

@@ -126,10 +126,36 @@ class WorkspaceTest {
     private val screen = WorkspaceController(repo, scope)
     @AfterTest fun end() { scope.cancel() }
 
+    @Test fun rememberOnlyAfterAcceptedActiveLogin() {
+        val writes = mutableListOf<String>()
+        val save: (String, String, String) -> Unit = { origin, account, password ->
+            assertEquals("valid", password)
+            writes += origin + "/" + account
+        }
+        val origin = "https://staff.example.invalid"
+        val session = WorkspaceController(repo, scope, origin)
+        session.login(repo.owner.id, "invalid", save)
+        assertTrue(writes.isEmpty())
+        repo.loginGate = CompletableDeferred()
+        session.login(repo.owner.id, "valid", save)
+        session.signOut()
+        repo.loginGate!!.complete(Unit)
+        assertTrue(writes.isEmpty())
+        session.login("  " + repo.owner.id, "valid", save)
+        assertEquals(listOf(origin + "/" + repo.owner.id), writes)
+        session.signOut()
+        session.login(repo.seller.id, "valid")
+        assertEquals(1, writes.size)
+        screen.login(repo.owner.id, "valid", save)
+        assertEquals(1, writes.size)
+    }
+
     @Test fun hideSecretsInDiagnosticStrings() {
         val p = repo.draft
         assertFalse(Login("login", "sensitive").toString().contains("sensitive"))
-        assertFalse(Session("session-value", repo.owner).toString().contains("session-value"))
+        val grant = Grant(repo.owner, "session-value", "refresh-value")
+        assertFalse(grant.toString().contains(grant.access))
+        assertFalse(grant.toString().contains(grant.refresh))
         for (value in listOf(p.creditCode, p.contact, p.phone, p.address, p.licenseRef)) {
             assertFalse(p.toString().contains(value))
         }

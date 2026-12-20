@@ -198,3 +198,89 @@ test('SDK10 | bad handshake never falls back and an obsolete challenge cannot st
  await assert.rejects(pending,{code:ErrorCode.Unauthorized})
  assert.deepEqual(calls,['GET','GET'])
 })
+
+test('Catalog | category permissions and typed item/SKU payloads stay distinct', async () => {
+  const calls=[]
+  const client=createStaffClient(async req=>{calls.push(req);return ok([])})
+  const input={name:'器具',description:'手冲',attributeNames:['材质'],tags:['便携']}
+  await client.categories()
+  await client.createCategory(input)
+  await client.updateCategory('gear',{...input,version:1})
+  await client.deleteCategory('gear')
+  assert.deepEqual(calls.map(c=>[c.method,c.path]),[
+    ['GET','/api/v1/staff/categories'],['POST','/api/v1/staff/categories'],
+    ['PUT','/api/v1/staff/categories/gear'],['DELETE','/api/v1/staff/categories/gear']])
+  assert.deepEqual(calls[1].body,input)
+  const spec={code:'paper',weightGrams:0,threshold:0,specName:'一盒',priceFen:3100}
+  await client.createBean({categoryId:'gear',initialSpec:spec})
+  await client.editSku('paper','large',{...spec,stock:0})
+  assert.ok(!Object.hasOwn(calls[4].body.initialSpec,'stock'))
+  assert.equal(calls[5].body.stock,0)
+})
+
+test('Catalog | additive schemas distinguish a quantity of zero from unlimited', () => {
+  const doc=require('../../contracts/openapi.local.json')
+  const {Spec,Bean,Product,OrderLine}=doc.components.schemas
+  assert.equal(Spec.properties.stock?.minimum,0)
+  assert.equal(Spec.required.includes('stock'),false)
+  assert.equal(Product.properties.unlimited?.type,'boolean')
+  assert.equal(OrderLine.properties.specName?.type,'string')
+  assert.equal(Bean.properties.initialSpec?.$ref,'#/components/schemas/Spec')
+  assert.equal(doc.paths['/api/v1/staff/categories'].get['x-access'],'staff')
+  assert.equal(doc.paths['/api/v1/staff/categories/{id}'].delete['x-access'],'admin')
+})
+
+test('Catalog | attribute choices are optional in both contracts and cross the SDK unchanged',async()=>{
+  for (const name of ['openapi','openapi.local']) {
+    const {schemas}=require('../../contracts/'+name+'.json').components
+    const choices=schemas.CategoryAttributeOptions
+    assert.ok(choices)
+    assert.deepEqual(choices.required,['name','values'])
+    assert.equal(choices.properties.values.maxItems,10)
+    assert.equal(choices.properties.values.items.maxLength,32)
+    assert.equal(choices.properties.multiple.default,false)
+    for (const model of [schemas.CategoryInput,schemas.ProductCategory]) {
+      assert(!model.required.includes('attributeOptions'))
+      assert.equal(model.properties.attributeOptions.maxItems,20)
+      assert.equal(model.properties.attributeOptions.items.$ref,'#/components/schemas/CategoryAttributeOptions')
+    }
+  }
+  const calls=[]
+  const client=createStaffClient(async req=>{calls.push(req);return ok(req.body)})
+  const input={name:'Coffee',attributeNames:['Roast','Notes'],tags:[]}
+  const attributeOptions=[{name:'Roast',values:['Medium','Dark']},{name:'Notes',values:['Cocoa','Citrus'],multiple:true}]
+  const created=await client.createCategory({...input,attributeOptions})
+  assert.deepEqual(created.attributeOptions,attributeOptions)
+  await client.updateCategory('coffee',{...input,version:1})
+  assert.equal(Object.hasOwn(calls[1].body,'attributeOptions'),false)
+  await client.updateCategory('coffee',{...input,version:2,attributeOptions:[]})
+  assert.deepEqual(calls[2].body.attributeOptions,[])
+})
+
+test('SDK14 | only staff can access internal articles and search terms stay out of URLs',async()=>{
+ const calls=[]
+ const record=async req=>{calls.push(req);return ok({})}
+ const client=createStaffClient(record)
+ const buyer=createMiniClient(record)
+ assert.equal(buyer.knowledge,undefined)
+ client.setToken(secret)
+ const folder={name:'工厂',parentId:'',version:0}
+ const article={title:'供货',folderId:'a',version:0,content:'[]'}
+ await client.knowledge()
+ await client.createFolder(folder)
+ await client.updateFolder('a',folder)
+ await client.createArticle(article)
+ await client.article('a/b')
+ await client.updateArticle('b',article)
+ await client.searchKnowledge('内部标签')
+ await client.deleteArticle('b',3)
+ await client.deleteFolder('a',2)
+ assert.ok(calls.every(c=>c.headers.Authorization==='Bearer '+secret))
+ const root='/api/v1/staff/knowledge'
+ assert.deepEqual(calls.map(c=>[c.method,c.path,c.body]),[
+   ['GET',root,undefined],['POST',root+'/folders',folder],['PUT',root+'/folders/a',folder],
+   ['POST',root+'/articles',article],['GET',root+'/articles/a%2Fb',undefined],
+   ['PUT',root+'/articles/b',article],['POST',root+'/search',{query:'内部标签'}],
+   ['POST',root+'/articles/b/delete',{version:3}],['POST',root+'/folders/a/delete',{version:2}],
+ ])
+})

@@ -89,7 +89,7 @@ const sourceCases = [read('tests/store.mjs'),read('tests/management.mjs')].join(
 const executed = [...sourceCases.matchAll(/(?:step|record)\('(WEB-(?:UI|S)\d+)'/g)].map(match=>match[1])
 assert.equal(new Set(executed).size, executed.length)
 assert.deepEqual(declared,new Set(executed))
-const v2 = new Set(['WEB.App', 'WEB.Team', 'WEB.SessionForm', 'WEB.OrderDetail'])
+const v2 = new Set(['WEB.App', 'WEB.Team', 'WEB.SessionForm', 'WEB.OrderDetail', 'WEB.BeanEditor', 'WEB.SpecEditor', 'WEB.Catalogue', 'WEB.StockEditor'])
 for (const id of v2) assert.ok(ids.includes(id))
 for (const row of contracts) {
   assert.equal(row.version,v2.has(row.id) ? 2 : 1,row.id)

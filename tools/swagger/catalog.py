@@ -5,6 +5,7 @@ from datetime import date
 from io import StringIO
 from uuid import uuid4
 
+_CATEGORY = {"name": "Filter tools", "description": "Drip equipment", "attributeNames": ["Material"], "tags": ["Light"]}
 _DEMO_SKU = "roast250"
 _PRICE_FEN = 7500
 _BEAN = {
@@ -25,6 +26,8 @@ _RANGE = {"from": f"{date.today().year - 1}-01-01", "to": f"{date.today().year +
 
 # OpenAPI examples contain no runtime credentials or real customer data.
 EXAMPLES = {
+    "createCategory": _CATEGORY,
+    "updateCategory": dict(_CATEGORY, name="Filters", version=1),
     "createBean": _BEAN,
     "updateBean": dict(_BEAN, name="Lot 12 Honey", version=1),
     "editSku": _SPEC,
@@ -45,6 +48,8 @@ EXAMPLES = {
     },
 }
 PARAMS = {
+    "updateCategory": {"id": "replace-with-category-id"},
+    "deleteCategory": {"id": "replace-with-category-id"},
     "productDetail": {"id": "huakui"},
     "reports": _RANGE,
     "movements": {"id": "huakui"},
@@ -58,6 +63,19 @@ PARAMS = {
 
 def check(run):
     """Drive the entire state graph through the Go server via the documented HTTP routes."""
+    assert any(row["id"] == "coffee" for row in run.call("categories", "sales"))
+    run.call("categories", "orders", expect=403)
+    run.call("createCategory", "sales", body=_CATEGORY, expect=403)
+    group = run.call("createCategory", body=_CATEGORY)
+    key = {"id": group["id"]}
+    assert group["version"] == 1 and group["tags"] == _CATEGORY["tags"]
+    run.call("createCategory", body=_CATEGORY, expect=409)
+    edited = run.call("updateCategory", args=key, body=EXAMPLES["updateCategory"])
+    assert edited["name"] == "Filters" and edited["version"] == 2
+    run.call("updateCategory", args=key, body=EXAMPLES["updateCategory"], expect=409)
+    assert run.call("deleteCategory", args=key)["id"] == group["id"]
+    run.call("deleteCategory", args={"id": "coffee"}, expect=409)
+    assert not any(row["id"] == group["id"] for row in run.call("categories"))
     draft = run.call("createBean", body=EXAMPLES["createBean"])
     item = {"id": draft["id"]}
     assert not draft["visible"] and draft["skus"] == []

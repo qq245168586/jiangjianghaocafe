@@ -1,0 +1,71 @@
+{
+  "sealed": "2026-12-20T00:31:45+08:00",
+  "counts": {
+    "ios": {
+      "PASS": 38,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": []
+    },
+    "web": {
+      "PASS": 30,
+      "FAIL": 2,
+      "BLOCKED": 8,
+      "NOT RUN": 0,
+      "exceptions": [
+        "WEB-025",
+        "WEB-026",
+        "WEB-027",
+        "WEB-028",
+        "WEB-031",
+        "WEB-036",
+        "WEB-037",
+        "WEB-038",
+        "WEB-039",
+        "WEB-040"
+      ]
+    },
+    "api": {
+      "PASS": 99,
+      "FAIL": 3,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": [
+        "API-088",
+        "API-089",
+        "API-090"
+      ]
+    },
+    "integration": {
+      "PASS": 6,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": []
+    },
+    "boundaries": {
+      "PASS": 0,
+      "FAIL": 3,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": [
+        "BND-001",
+        "BND-002",
+        "BND-003"
+      ]
+    }
+  },
+  "sha256": {
+    "baseline.json": "3458db3a918055c7cea8b0de10b1aa3560b8357cd8b92cc307b9999c677e9d6c",
+    "boundaries.md": "aa099f2bbbc70ca33ed0037078e4c8aea53b079f80da41b529815702026b221b",
+    "round-01/README.md": "e89b3ba1bf0d5f409096b8e5deaf5e0b894e4b3abfc1cd4cd157736a74848454",
+    "round-01/api-http.json": "1b43d4f3a9bccbf7c5e3a0cc949d91585a2c703d58c98addae4692e2512b7687",
+    "round-01/api.md": "3c0f19c293165b6cee2a79c03ab8c0b39279a755bf3a5850044a532b546efa10",
+    "round-01/boundaries.md": "913381b6f2822a7e2198b309a5a8936581f2993910c42f371683b3d0944ac678",
+    "round-01/integration.md": "72c003d78e0c6682b47a514af96c9d2a5bba0e6cc374995d2950171f024dab4a",
+    "round-01/ios.md": "9df443d8823427ceeb2cf91d965bc68b96902a18ed6dc25ab9ed55075d4bfee8",
+    "round-01/trace.json": "bec40ba24282ec87b393c5a274fede097fc50cc1f4c63a4f97e63fcefafdae65",
+    "round-01/web.md": "633103f936908a21237289f0d8d0a9fc1e739ec225aedb035d05906000e6df14"
+  }
+}

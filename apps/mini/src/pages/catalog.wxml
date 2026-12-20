@@ -10,7 +10,7 @@
   </view>
   <feedback busy="{{busy}}" error="{{error}}" bind:retry="reload"/>
   <block wx:if="{{!error && !busy}}">
-    <view wx:if="{{feature && !term && !filter}}" class="hero" bindtap="detail" data-id="{{feature.id}}">
+    <view wx:if="{{feature && !term && !filter && !facetsOpen && !selected.length}}" class="hero" bindtap="detail" data-id="{{feature.id}}">
       <image class="hills" src="{{image.ridge}}" mode="scaleToFill"/>
       <view class="story">
         <view class="headline">{{t.slogan}}<text class="seal" aria-hidden="true">{{t.seal}}</text></view>
@@ -26,8 +26,30 @@
     <view class="row filters">
       <button wx:for="{{filters}}" wx:key="*this" class="{{filter===item?'chosen':''}}" data-name="{{item}}" bindtap="choose">{{item || t.all}}</button>
     </view>
+    <view wx:if="{{facets.length || selected.length || filter || term}}" class="facet-panel">
+      <view class="spread">
+        <button wx:if="{{facets.length}}" class="plain facet-toggle" bindtap="toggleFacets">
+          {{facetsOpen?t.collapseFilters:t.filterBy}}
+          <text wx:if="{{selected.length}}" class="facet-count">{{selected.length}}</text>
+          <image class="facet-arrow {{facetsOpen?'open':''}}" src="{{exploreIcon}}"/>
+        </button>
+        <button wx:if="{{selected.length || filter || term}}" class="plain" bindtap="reset">{{t.reset}}</button>
+        <text wx:elif="{{facetsOpen}}" class="muted">{{t.multipleHint}}</text>
+      </view>
+      <view wx:if="{{facetsOpen && facets.length}}" class="facet-list">
+        <view wx:for="{{facets}}" wx:for-item="group" wx:key="name" class="facet-group">
+          <text class="facet-label">{{group.name}}</text>
+          <view class="row filters">
+            <button wx:for="{{group.values}}" wx:key="value" class="{{item.chosen?'chosen':''}}" data-name="{{group.name}}" data-value="{{item.value}}" bindtap="toggleValue">{{item.value}}</button>
+          </view>
+        </view>
+      </view>
+      <view wx:elif="{{selected.length}}" class="row filters">
+        <text class="tag" wx:for="{{selected}}" wx:key="key">{{item.name}} · {{item.value}}</text>
+      </view>
+    </view>
     <view wx:if="{{!shown.length}}" class="empty">
-      <text>{{t.noMatch}}</text><button class="action" bindtap="reset">{{t.reset}}</button>
+      <text>{{t.noMatch}}</text>
     </view>
     <view class="grid">
       <view wx:for="{{shown}}" wx:key="id" class="tile" data-id="{{item.id}}" bindtap="detail">
@@ -37,8 +59,8 @@
           <view class="muted">{{item.description}}</view>
           <view class="spread price">
             <view class="amount">{{item.price}}<view class="unit">{{t.spec}} {{item.weightLabel}}</view></view>
-            <button class="circle" aria-label="{{t.add}}" disabled="{{!item.available}}" data-id="{{item.id}}" catchtap="addItem">
-              <image wx:if="{{item.available}}" class="icon" src="{{plusIcon}}"/><text wx:else>{{t.sold}}</text>
+            <button class="circle" aria-label="{{t.add}}" disabled="{{!item.limit}}" data-id="{{item.id}}" catchtap="addItem">
+              <image wx:if="{{item.limit}}" class="icon" src="{{plusIcon}}"/><text wx:else>{{t.sold}}</text>
             </button>
           </view>
         </view>

@@ -1,0 +1,27 @@
+[Unit]
+Description=Isolated management API with persistent mock data
+After=local-fs.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=jjh-ip-data
+StateDirectoryMode=0700
+EnvironmentFile=/etc/jjh-preview/private/preview.env
+Environment=CAFE_RUNTIME=staging CAFE_PORT=18082 CAFE_MOCK_SCENARIOS=1 CAFE_STATE=/var/lib/jjh-ip-data/test.enc
+ExecStartPre=/usr/bin/test -s /var/lib/jjh-ip-data/showcase-v1.sqlite3
+ExecStartPre=/usr/bin/test -s /var/lib/jjh-ip-data/test.enc
+ExecStart=/opt/jjh-preview/api/cafe
+RuntimeMaxSec=infinity
+Restart=on-failure
+RestartSec=5s
+LimitCORE=0
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

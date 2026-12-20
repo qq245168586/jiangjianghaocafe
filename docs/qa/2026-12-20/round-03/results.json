@@ -1,0 +1,73 @@
+{
+  "sealed": "2026-12-20T00:44:29+08:00",
+  "counts": {
+    "ios": {
+      "PASS": 38,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": []
+    },
+    "web": {
+      "PASS": 40,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": []
+    },
+    "api": {
+      "PASS": 102,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": []
+    },
+    "integration": {
+      "PASS": 6,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": []
+    },
+    "review": {
+      "PASS": 6,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": []
+    },
+    "boundaries": {
+      "PASS": 3,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": []
+    },
+    "extras": {
+      "PASS": 0,
+      "FAIL": 2,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": [
+        "EXT-001",
+        "EXT-002"
+      ]
+    }
+  },
+  "sha256": {
+    "baseline.json": "3458db3a918055c7cea8b0de10b1aa3560b8357cd8b92cc307b9999c677e9d6c",
+    "boundaries.md": "aa099f2bbbc70ca33ed0037078e4c8aea53b079f80da41b529815702026b221b",
+    "extras.md": "f0c18e95c20b7fa79bb39363e181a56713fc27eb87738363bec045b6937734ef",
+    "round-03/README.md": "0d90478cdd6672225a8775b582fbacecb64c4349dca96ac1a00c6f7bdead3dde",
+    "round-03/api-http.json": "d05a41415c27087e4c61f9da4c969ab8ea6738f65ca08acbdd05b6bf90869195",
+    "round-03/api.md": "781383823c15f5345eae70e4547f7884f66fe195927ff0ddfed8bda231a2bd1f",
+    "round-03/boundaries.md": "13d6c023fd46c50d818d8621648d46758e64370a8cbe569bd1d4d18aff337d81",
+    "round-03/extras.md": "86099db67e4bf29207c25fe4b65ba3aaa79223ab855264df8ecb90c3bfce7fa8",
+    "round-03/integration.md": "a5b4190110690f512c4fab89a522e882e10aac68b5cfc3ba3c735a98061dd526",
+    "round-03/ios.md": "8465ca68e4fd8b4e06177a316fa4e7f953a1ea8ecf737fa5cf99d3170b0f1e77",
+    "round-03/review-evidence.json": "14d939eef9eec7ba4fdaa044bd8edbd00015281516edd059930fe281a205dd52",
+    "round-03/review.md": "6029d7a750be0bf3459d117ca24f6a23803dd683c9416690019f3804a368ed59",
+    "round-03/trace.json": "5d7dde79ebfb52eb6741f4c13ef913fc8774abad6b48a4704a161ba4e169379b",
+    "round-03/web.md": "58dc04ce47eda5d596afb5f8251a2722f824faddbb8de82cfe944570bd8f2cbc"
+  }
+}

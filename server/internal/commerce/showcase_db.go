@@ -101,9 +101,12 @@ func OpenShowcase(source string) (*Service, *sql.DB, error) {
 		if s.data.ShowcaseBatch != batch {
 			return nil, nil, badStore
 		}
+		if err = s.data.Knowledge.load(db, key); err != nil {
+			return nil, nil, err
+		}
 	}
 	s.save = func(st state) error {
-		if err := writeShowcase(db, key, revision, st); err != nil {
+		if err := writeShowcase(db, key, revision, st, s.data.Knowledge); err != nil {
 			return err
 		}
 		revision++
@@ -153,10 +156,12 @@ func verifyMedia(db *sql.DB) error {
 // Authorization, contacts, addresses, private notes, and credentials stay inside
 // the authenticated ciphertext. Queryable stock and order data are a projection
 // committed atomically with it and must never be edited out of band.
-func writeShowcase(db *sql.DB, key cipher.AEAD, revision int64, st state) error {
+func writeShowcase(db *sql.DB, key cipher.AEAD, revision int64, st state, previous knowledgeState) error {
 	if st.ShowcaseBatch != ShowcaseBatch {
 		return badStore
 	}
+	library := st.Knowledge
+	st.Knowledge.Contents = nil // encrypted per article in this transaction
 	sealed, err := sealedSnapshot(key, st)
 	if err != nil {
 		return err
@@ -167,6 +172,7 @@ func writeShowcase(db *sql.DB, key cipher.AEAD, revision int64, st state) error 
 	}
 	defer tx.Rollback()
 	if revision == 0 {
+		previous = knowledgeState{} // initial import may already contain articles
 		if _, err = tx.Exec(schemaSQL); err != nil {
 			return err
 		}
@@ -194,6 +200,9 @@ func writeShowcase(db *sql.DB, key cipher.AEAD, revision int64, st state) error 
 		if _, err = tx.Exec("DELETE FROM inbox; DELETE FROM order_items; DELETE FROM orders; DELETE FROM customers; DELETE FROM products;"); err != nil {
 			return err
 		}
+	}
+	if err = library.persist(tx, key, previous); err != nil {
+		return err
 	}
 	if err = projectRows(tx, st); err != nil {
 		return err

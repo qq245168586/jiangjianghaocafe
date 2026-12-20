@@ -14,6 +14,10 @@ import platform.Foundation.dataWithContentsOfFile
 import platform.UIKit.UIViewController
 import platform.posix.memcpy
 
+internal actual fun platformUserAgent(): String? = StaffPlatform.IOS.userAgent(
+    NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String
+)
+
 private fun bundleImage(key: String): ImageBitmap? {
     val file = NSBundle.mainBundle.pathForResource(key, "png") ?: return null
     val data = NSData.dataWithContentsOfFile(file) ?: return null
@@ -22,8 +26,20 @@ private fun bundleImage(key: String): ImageBitmap? {
     return Image.makeFromEncoded(bytes).toComposeImageBitmap()
 }
 
-fun MainViewController(): UIViewController {
+private fun installArtwork() {
     val cache = mutableMapOf<String, ImageBitmap?>()
     artworkLoader = { key -> cache.getOrPut(key) { bundleImage(key) } }
+}
+
+fun MainViewController(): UIViewController {
+    installArtwork()
     return ComposeUIViewController { App() }
+}
+
+@OptIn(kotlin.experimental.ExperimentalNativeApi::class)
+fun MainViewController(origin: String): UIViewController {
+    if (!kotlin.native.Platform.isDebugBinary) return MainViewController()
+    require(ALLOWED_ORIGIN.matches(origin))
+    installArtwork()
+    return ComposeUIViewController { StaffSession(origin) }
 }

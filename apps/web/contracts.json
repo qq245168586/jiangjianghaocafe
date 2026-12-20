@@ -15,7 +15,8 @@
       "离线只读，401 和页面离开清空凭据",
       "主动退出请求撤销服务端会话",
       "撤销失败时显示本机退出提示，迟到的回包不能改变新会话",
-      "经营管理包含商品和报表，老板另有员工管理，旧配送设置入口不再响应"
+      "经营管理包含商品、知识库和报表，老板另有员工管理，旧配送设置入口不再响应",
+      "同源 HTTPS 自动恢复有效会话，业务请求在身份失效时仅续签并重试一次"
     ],
     "cases": [
       "WEB-UI02",
@@ -40,7 +41,9 @@
       "WEB-UI28",
       "WEB-UI30",
       "WEB-UI26",
-      "WEB-S30"
+      "WEB-S30",
+      "WEB-UI35",
+      "WEB-UI36"
     ],
     "props": {},
     "returns": "Element",
@@ -94,7 +97,8 @@
         "priceFen": "number",
         "quantity": "number",
         "skuId": "string",
-        "weightGrams": "number"
+        "weightGrams": "number",
+        "specName?": "string | undefined"
       },
       "Order": {
         "carrier?": "string | undefined",
@@ -586,22 +590,28 @@
   },
   {
     "id": "WEB.BeanEditor",
-    "name": "咖啡豆资料编辑",
-    "version": 1,
+    "name": "商品资料与首个规格",
+    "version": 2,
     "inputs": [
-      "可选豆款、图片与资料、忙碌和关闭状态"
+      "可选原商品、品类模板、全部规格、默认品类、保存与关闭回调"
     ],
     "outputs": [
-      "校验必填、编辑保留版本，新建先保存为未上架豆款"
+      "新建要求商品名、品类与首个规格一起提交，描述、图片、标签和属性按需填写，编辑保留商品版本",
+      "支持属性常用值、单选与多选，切换品类隔离草稿并恢复手填值"
     ],
     "cases": [
-      "WEB-UI25"
+      "WEB-UI25",
+      "WEB-UI31",
+      "WEB-UI33"
     ],
     "source": "src/components/Inventory.tsx",
     "props": {
       "close": "() => void",
       "initial?": "BeanDetail | undefined",
-      "onSave": "() => void"
+      "onSave": "() => void",
+      "categories": "ProductCategory[]",
+      "products": "Product[]",
+      "defaultCategory": "string"
     },
     "returns": "Element"
   },
@@ -627,17 +637,20 @@
   },
   {
     "id": "WEB.Catalogue",
-    "name": "咖啡豆单与库存",
-    "version": 1,
+    "name": "商品与品类管理",
+    "version": 2,
     "inputs": [
-      "管理员权限、可见豆款、搜索和上下架选项"
+      "老板权限、商品与品类、搜索、上下架与品类筛选"
     ],
     "outputs": [
-      "销售只读，老板可按版本上下架、管理规格和库存"
+      "销售只读，老板可管理品类、商品、上下架及多规格，库存未设时隐藏数量和流水",
+      "品类下的属性筛选支持同属性任选、不同属性同时满足，兼容旧烘焙名称"
     ],
     "cases": [
       "WEB-UI22",
-      "WEB-UI25"
+      "WEB-UI25",
+      "WEB-UI31",
+      "WEB-UI34"
     ],
     "source": "src/components/Catalogue.tsx",
     "props": {
@@ -771,33 +784,35 @@
   },
   {
     "id": "WEB.SpecEditor",
-    "name": "新增包装规格",
-    "version": 1,
+    "name": "新增或修改规格",
+    "version": 2,
     "inputs": [
-      "目标豆款、规格编码、克重、价格与预警线"
+      "商品、可选原规格、其他商品规格、保存与关闭回调"
     ],
     "outputs": [
-      "阻止重复编号和金额误差，保存新规格后刷新列表"
+      "规格名和售价必填，空库存不限量，零库存售罄。编辑带版本与原有限库存数量"
     ],
     "cases": [
       "WEB-UI25",
-      "WEB-S24"
+      "WEB-S24",
+      "WEB-UI31"
     ],
     "source": "src/components/Inventory.tsx",
     "props": {
       "close": "() => void",
       "detail": "BeanDetail",
       "onSave": "() => void",
-      "products": "Product[]"
+      "products": "Product[]",
+      "previous?": "Product | undefined"
     },
     "returns": "Element"
   },
   {
     "id": "WEB.StockEditor",
     "name": "库存调整与流水",
-    "version": 1,
+    "version": 2,
     "inputs": [
-      "已授权规格、变动数量、原因、批次、烘焙日期、台账版本"
+      "有限库存规格、变动数量、原因、批次、台账版本"
     ],
     "outputs": [
       "同次重试共用提交键，提交成功更新库存及流水，失效版本重新查询"
@@ -1008,5 +1023,177 @@
       }
     },
     "returns": "Element | null"
+  },
+  {
+    "id": "WEB.CategoryManager",
+    "name": "品类管理",
+    "version": 1,
+    "inputs": [
+      "品类、已用品类编号、保存及关闭回调"
+    ],
+    "outputs": [
+      "新建及修改品类与建议属性和标签，阻止删除已用品类或默认品类",
+      "可为每个属性配置常用值和多选开关，空列表支持清除"
+    ],
+    "cases": [
+      "WEB-UI31",
+      "WEB-UI32"
+    ],
+    "source": "src/components/Categories.tsx",
+    "props": {
+      "categories": "ProductCategory[]",
+      "used": "Set<string>",
+      "close": "() => void",
+      "onSave": "() => void"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.SpecificationFields",
+    "name": "规格表单",
+    "version": 1,
+    "inputs": [
+      "草稿、编辑或新增状态、草稿变更回调"
+    ],
+    "outputs": [
+      "修改名称、价格、可选库存和高级设置，编辑时编码只读"
+    ],
+    "cases": [
+      "WEB-UI25",
+      "WEB-UI31"
+    ],
+    "source": "src/components/Specification.tsx",
+    "props": {
+      "draft": "SpecDraft",
+      "change": "(value: SpecDraft) => void",
+      "existing": "boolean"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.ChoiceSetting",
+    "name": "品类常用选项设置",
+    "version": 1,
+    "inputs": [
+      "属性名、选项草稿和变更回调"
+    ],
+    "outputs": [
+      "将每行的选项文本及多选开关写回草稿"
+    ],
+    "cases": [
+      "WEB-UI32"
+    ],
+    "source": "src/components/AttributeChoices.tsx",
+    "props": {
+      "name": "string",
+      "draft": "OptionDraft",
+      "change": "(draft: OptionDraft) => void"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.AttributeChoices",
+    "name": "商品常用选项",
+    "version": 1,
+    "inputs": [
+      "当前属性值、可选的常用值组、更新回调"
+    ],
+    "outputs": [
+      "点击单选替换或取消，多选追加或删除，超长禁用"
+    ],
+    "cases": [
+      "WEB-UI33"
+    ],
+    "source": "src/components/AttributeChoices.tsx",
+    "props": {
+      "group?": "CategoryAttributeOptions | undefined",
+      "value": "string",
+      "change": "(value: string) => void"
+    },
+    "returns": "Element | null"
+  },
+  {
+    "id": "WEB.AttributeFilterPanel",
+    "name": "品类属性筛选",
+    "version": 1,
+    "inputs": [
+      "可选组、当前选择、切换及清空回调"
+    ],
+    "outputs": [
+      "返回勾选的属性名与值，或清空全部筛选"
+    ],
+    "cases": [
+      "WEB-UI34"
+    ],
+    "source": "src/components/AttributeChoices.tsx",
+    "props": {
+      "groups": "CategoryAttributeOptions[]",
+      "selected": "AttributeFilters",
+      "toggle": "(name: string, value: string) => void",
+      "clear": "() => void"
+    },
+    "returns": "Element | null"
+  },
+  {
+    "id": "WEB.Knowledge",
+    "name": "团队知识库",
+    "version": 1,
+    "source": "src/components/Knowledge.tsx",
+    "inputs": [
+      "角色权限、目录、文档索引和搜索词"
+    ],
+    "outputs": [
+      "按目录浏览，全文搜索并定位文档",
+      "老板维护文档和文件夹，销售只读"
+    ],
+    "cases": [
+      "WEB-UI35",
+      "WEB-UI36"
+    ],
+    "props": {
+      "admin": "boolean"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.ArticleEditor",
+    "name": "富文本编辑器",
+    "version": 1,
+    "source": "src/components/ArticleBody.tsx",
+    "inputs": [
+      "初始文档和编辑回调"
+    ],
+    "outputs": [
+      "返回结构化段落、文本、图片、表格、超链接及图片处理状态"
+    ],
+    "cases": [
+      "WEB-UI35"
+    ],
+    "props": {
+      "initial": "string",
+      "onBusyChange?": "((busy: boolean) => void) | undefined",
+      "onChange": "(value: string) => void"
+    },
+    "returns": "Element"
+  },
+  {
+    "id": "WEB.ArticleBody",
+    "name": "阅读文档",
+    "version": 1,
+    "source": "src/components/ArticleBody.tsx",
+    "inputs": [
+      "结构化正文和搜索词"
+    ],
+    "outputs": [
+      "只读文档和命中关键词高亮"
+    ],
+    "cases": [
+      "WEB-UI36"
+    ],
+    "props": {
+      "content": "string",
+      "query": "string"
+    },
+    "returns": "Element"
   }
 ]

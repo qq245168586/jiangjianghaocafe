@@ -1,0 +1,71 @@
+{
+  "sealed": "2026-12-20T00:51:21+08:00",
+  "counts": {
+    "ios": {
+      "PASS": 38,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": []
+    },
+    "web": {
+      "PASS": 40,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": []
+    },
+    "api": {
+      "PASS": 102,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": []
+    },
+    "integration": {
+      "PASS": 6,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": []
+    },
+    "review": {
+      "PASS": 6,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": []
+    },
+    "boundaries": {
+      "PASS": 3,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": []
+    },
+    "extras": {
+      "PASS": 2,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT RUN": 0,
+      "exceptions": []
+    }
+  },
+  "sha256": {
+    "baseline.json": "3458db3a918055c7cea8b0de10b1aa3560b8357cd8b92cc307b9999c677e9d6c",
+    "boundaries.md": "aa099f2bbbc70ca33ed0037078e4c8aea53b079f80da41b529815702026b221b",
+    "extras.md": "f0c18e95c20b7fa79bb39363e181a56713fc27eb87738363bec045b6937734ef",
+    "round-04/README.md": "dff77e3afcf107f0d3d4f7750b2f49bdd16d97ac3e28a8014a435d608605b233",
+    "round-04/api-http.json": "fee3919312c4c6e99ccb1c685158b12e3017deccfb3dc2e51d61005c585eca87",
+    "round-04/api.md": "8a47aff367312def85570311c18670670309ecc3927aa1314f88e878d6a6aa79",
+    "round-04/boundaries.md": "dafddb719ff82b693f37886ef1395171458c56cbc0bb914c400d6b662a1e6e77",
+    "round-04/extras.md": "056f4d2e9ebbd9f0cc0c03be5df266c6b00a4fb2550cbb2a84c9906041ad265c",
+    "round-04/integration.md": "3afdd4cfa0021af2b95f063808c6a37abcb2d3693adb9d98001d8cdb2a3ea302",
+    "round-04/ios.md": "4f2935b690be5fadcffc93b9de8a0a975580bc7a4d2204024def1586227f21fb",
+    "round-04/review-evidence.json": "14d939eef9eec7ba4fdaa044bd8edbd00015281516edd059930fe281a205dd52",
+    "round-04/review.md": "6029d7a750be0bf3459d117ca24f6a23803dd683c9416690019f3804a368ed59",
+    "round-04/strings.json": "e7567fd1b7679c4335696940b638cac2d830c9eddf1f396eadff79d929f07b2a",
+    "round-04/trace.json": "5d7dde79ebfb52eb6741f4c13ef913fc8774abad6b48a4704a161ba4e169379b",
+    "round-04/web.md": "1c965a14613844581621dc37fae776809bb710b961dc75136c150b0c87901976"
+  }
+}

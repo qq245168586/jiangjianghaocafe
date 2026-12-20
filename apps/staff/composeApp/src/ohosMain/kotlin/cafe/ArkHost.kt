@@ -5,10 +5,12 @@ package cafe
 import kotlinx.cinterop.*
 import platform.ArkTS.ArkTS_Napi_NativeModule.*
 import platform.posix.memcpy
+import platform.posix.memset
 
 // The ArkTS side mirrors these IDs in NativeHost.ets. Only the UI thread invokes the host.
 private enum class Operation(val code: Int) {
-    Request(1), Refresh(2), Show(3), Clear(4), Choose(5), Export(6), Digest(7)
+    Request(1), Refresh(2), Show(3), Clear(4), Choose(5), Export(6), Digest(7),
+    ReadSession(8), SaveSession(9), ClearSession(10)
 }
 private enum class Event(val code: Int) {
     Granted(1), Denied(2), Unknown(3), Unavailable(4), Tap(5), Photo(6), Canceled(7), Saved(8), Failed(9), Resume(10)
@@ -16,6 +18,32 @@ private enum class Event(val code: Int) {
 
 private var installed: ArkHost? = null
 private const val DigestBytes = 32
+private const val MaxSecretBytes = 1024
+
+// Always use the live page's reference, including after ArkUI recreates the host.
+private object ArkSessionVault : SessionVault {
+    override fun read(origin: String): String? {
+        val bytes = installed?.invoke(Operation.ReadSession, key = origin) ?: return null
+        return try {
+            if (bytes.isEmpty()) null else bytes.decodeToString()
+        } finally {
+            bytes.fill(0)
+        }
+    }
+
+    override fun save(origin: String, value: String) {
+        val bytes = value.encodeToByteArray()
+        try {
+            installed?.invoke(Operation.SaveSession, key = origin, bytes = bytes)
+        } finally {
+            bytes.fill(0)
+        }
+    }
+
+    override fun clear(origin: String) {
+        installed?.invoke(Operation.ClearSession, key = origin)
+    }
+}
 
 @CName("CafeInstallHost")
 fun installArkHost(env: napi_env, function: napi_value) = memScoped {
@@ -25,6 +53,7 @@ fun installArkHost(env: napi_env, function: napi_value) = memScoped {
     installed?.release()
     installed = host
     StaffFiles.host = host
+    deviceSessionVault = ArkSessionVault
     NotificationBridge.attach(host)
 }
 
@@ -50,8 +79,8 @@ private class ArkHost(private val env: napi_env, private val reference: napi_ref
     private var picker: ((ByteArray?) -> Unit)? = null
     private var exporter: ((Boolean) -> Unit)? = null
 
-    private fun invoke(action: Operation, key: String = "", title: String = "", body: String = "",
-                       bytes: ByteArray = byteArrayOf()): ByteArray = memScoped {
+    fun invoke(action: Operation, key: String = "", title: String = "", body: String = "",
+               bytes: ByteArray = byteArrayOf()): ByteArray = memScoped {
         val scope = alloc<napi_handle_scopeVar>()
         check(napi_open_handle_scope(env, scope.ptr) == napi_ok)
         try {
@@ -72,9 +101,18 @@ private class ArkHost(private val env: napi_env, private val reference: napi_ref
             check(napi_create_arraybuffer(env, size, buffer.ptr, args + (argc - 1)) == napi_ok)
             if (bytes.isNotEmpty()) bytes.usePinned { memcpy(buffer.value, it.addressOf(0), size) }
             check(napi_call_function(env, receiver.value, method.value, argc.toULong(), args, result.ptr) == napi_ok)
-            if (action != Operation.Digest) return@memScoped byteArrayOf()
+            if (action != Operation.Digest && action != Operation.ReadSession) return@memScoped byteArrayOf()
             val length = alloc<ULongVar>()
             check(napi_get_arraybuffer_info(env, result.value, buffer.ptr, length.ptr) == napi_ok)
+            if (action == Operation.ReadSession) {
+                if (length.value == 0uL || length.value > MaxSecretBytes.toULong()) return@memScoped byteArrayOf()
+                val source = checkNotNull(buffer.value)
+                return@memScoped try {
+                    source.readBytes(length.value.toInt())
+                } finally {
+                    memset(source, 0, length.value)
+                }
+            }
             check(length.value == DigestBytes.toULong())
             checkNotNull(buffer.value).readBytes(DigestBytes)
         } finally {

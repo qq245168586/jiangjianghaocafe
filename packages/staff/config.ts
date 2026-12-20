@@ -10,3 +10,9 @@ export const MAX_GRAMS = 1_000_000
 export const MAX_BAGS = 1_000_000
 export const MAX_IMAGE_BYTES = 2 << 20
 export const uploadFormats = ['image/png', 'image/jpeg']
+
+export const CATALOG = Object.freeze({
+  coffee: 'coffee', nameLimit: 64, descriptionLimit: 2000, fieldLimit: 20, valueLimit: 128,
+  choiceCount: 10, choiceLimit: 32,
+  fractionStep: 1 / FEN_PER_YUAN,
+})

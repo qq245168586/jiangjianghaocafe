@@ -1,0 +1,22 @@
+    # Only requests without a Go response are logged here. A valid Go
+    # response already has its own X-Request-ID and session-aware log.
+    map $upstream_http_x_request_id $edge_request_id {
+        default "";
+        "" $request_id;
+    }
+    map $http_user_agent $edge_client {
+        default unknown;
+        "~^CafeStaff-iOS/([0-9]{1,8}(?:[.][0-9]{1,8}){0,2}|unknown)(?:[[:space:]]|$)" ios;
+        "~^CafeStaff-Android/([0-9]{1,8}(?:[.][0-9]{1,8}){0,2}|unknown)(?:[[:space:]]|$)" android;
+        "~^CafeStaff-HarmonyOS/([0-9]{1,8}(?:[.][0-9]{1,8}){0,2}|unknown)(?:[[:space:]]|$)" harmony;
+        ~^Mozilla/ web;
+    }
+    map $uri $edge_route {
+        default unmatched;
+        / root;
+        ~^/admin(/|$) admin;
+        ~^/api/ api;
+        ~^/media/ media;
+    }
+    log_format edge escape=json '{"time":"$time_iso8601","request_id":"$edge_request_id","client":"$edge_client","method":"$request_method","route":"$edge_route","status":$status,"duration_s":$request_time}';
+    access_log syslog:server=unix:/dev/log,tag=jjh_edge,nohostname edge if=$edge_request_id;

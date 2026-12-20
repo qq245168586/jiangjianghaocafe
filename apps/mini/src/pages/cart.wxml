@@ -5,7 +5,7 @@
     <button class="action" bindtap="shop">{{t.discover}}</button>
   </view>
   <block wx:if="{{!busy && !error && count}}">
-    <view class="spread"><text class="title">{{t.items}}</text><text>{{count}}{{t.bags}} {{t.format}} {{weight}}</text></view>
+    <view class="spread"><text class="title">{{t.items}}</text><text>{{count}}{{t.bags}}<text wx:if="{{weight}}"> {{t.format}} {{weight}}</text></text></view>
     <view class="paper">
       <view wx:for="{{items}}" wx:key="skuId" class="row line">
         <view class="pack small {{item.art.tone}}"><image mode="aspectFit" src="{{item.art.src}}"/></view>

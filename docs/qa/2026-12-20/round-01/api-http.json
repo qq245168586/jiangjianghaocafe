@@ -1,0 +1,1616 @@
+[
+  {
+    "id": "health",
+    "status": 200,
+    "role": "monitor",
+    "ms": 4.55
+  },
+  {
+    "id": "miniLogin",
+    "status": 200,
+    "role": "open",
+    "ms": 1.7
+  },
+  {
+    "id": "miniLogin",
+    "status": 200,
+    "role": "open",
+    "ms": 1.53
+  },
+  {
+    "id": "loginChallenge",
+    "status": 200,
+    "role": "open",
+    "ms": 1.69
+  },
+  {
+    "id": "staffLogin",
+    "status": 200,
+    "role": "open",
+    "ms": 69.92
+  },
+  {
+    "id": "staffLogin",
+    "status": 400,
+    "role": "open",
+    "ms": 1.6
+  },
+  {
+    "id": "loginChallenge",
+    "status": 200,
+    "role": "open",
+    "ms": 1.46
+  },
+  {
+    "id": "staffLogin",
+    "status": 200,
+    "role": "open",
+    "ms": 70.2
+  },
+  {
+    "id": "staffLogin",
+    "status": 400,
+    "role": "open",
+    "ms": 2.21
+  },
+  {
+    "id": "loginChallenge",
+    "status": 200,
+    "role": "open",
+    "ms": 1.39
+  },
+  {
+    "id": "staffLogin",
+    "status": 200,
+    "role": "open",
+    "ms": 69.95
+  },
+  {
+    "id": "staffLogin",
+    "status": 400,
+    "role": "open",
+    "ms": 1.49
+  },
+  {
+    "id": "placeOrder",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.97
+  },
+  {
+    "id": "placeOrder",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.76
+  },
+  {
+    "id": "messages",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.78
+  },
+  {
+    "id": "staffOrder",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.53
+  },
+  {
+    "id": "messages",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.5
+  },
+  {
+    "id": "staffOrder",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.43
+  },
+  {
+    "id": "miniOrders",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.5
+  },
+  {
+    "id": "miniOrder",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.48
+  },
+  {
+    "id": "staffOrders",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.59
+  },
+  {
+    "id": "staffOrders",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.87
+  },
+  {
+    "id": "staffOrders",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.55
+  },
+  {
+    "id": "staffOrders",
+    "status": 200,
+    "role": "orders",
+    "ms": 1.49
+  },
+  {
+    "id": "staffOrders",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.47
+  },
+  {
+    "id": "staffOrder",
+    "status": 200,
+    "role": "orders",
+    "ms": 1.44
+  },
+  {
+    "id": "placeOrder",
+    "status": 403,
+    "role": "orders",
+    "ms": 1.61
+  },
+  {
+    "id": "customers",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.45
+  },
+  {
+    "id": "staffOrder",
+    "status": 404,
+    "role": "sales",
+    "ms": 1.48
+  },
+  {
+    "id": "ship",
+    "status": 409,
+    "role": "admin",
+    "ms": 1.72
+  },
+  {
+    "id": "placeOrder",
+    "status": 403,
+    "role": "admin",
+    "ms": 1.57
+  },
+  {
+    "id": "products",
+    "status": 200,
+    "role": "open",
+    "ms": 1.82
+  },
+  {
+    "id": "customer",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.67
+  },
+  {
+    "id": "placeOrder",
+    "status": 200,
+    "role": "buyer",
+    "ms": 2.12
+  },
+  {
+    "id": "cancelOrder",
+    "status": 200,
+    "role": "buyer",
+    "ms": 2.09
+  },
+  {
+    "id": "products",
+    "status": 200,
+    "role": "open",
+    "ms": 1.66
+  },
+  {
+    "id": "ship",
+    "status": 409,
+    "role": "orders",
+    "ms": 1.94
+  },
+  {
+    "id": "customer",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.49
+  },
+  {
+    "id": "placeOrder",
+    "status": 200,
+    "role": "buyer",
+    "ms": 2.02
+  },
+  {
+    "id": "preparePay",
+    "status": 200,
+    "role": "buyer",
+    "ms": 2.04
+  },
+  {
+    "id": "preparePay",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.86
+  },
+  {
+    "id": "onPayment",
+    "status": 400,
+    "role": "wechat",
+    "ms": 2.02
+  },
+  {
+    "id": "onPayment",
+    "status": 400,
+    "role": "wechat",
+    "ms": 1.9
+  },
+  {
+    "id": "paymentState",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.54
+  },
+  {
+    "id": "ship",
+    "status": 409,
+    "role": "admin",
+    "ms": 1.82
+  },
+  {
+    "id": "staffPayment",
+    "status": 200,
+    "role": "orders",
+    "ms": 1.57
+  },
+  {
+    "id": "ship",
+    "status": 409,
+    "role": "orders",
+    "ms": 1.76
+  },
+  {
+    "id": "onPayment",
+    "status": 204,
+    "role": "wechat",
+    "ms": 1.93
+  },
+  {
+    "id": "onPayment",
+    "status": 204,
+    "role": "wechat",
+    "ms": 2.01
+  },
+  {
+    "id": "paymentState",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.59
+  },
+  {
+    "id": "staffPayment",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.52
+  },
+  {
+    "id": "staffPayment",
+    "status": 200,
+    "role": "orders",
+    "ms": 1.48
+  },
+  {
+    "id": "cancelOrder",
+    "status": 409,
+    "role": "buyer",
+    "ms": 1.78
+  },
+  {
+    "id": "followup",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.89
+  },
+  {
+    "id": "printCopy",
+    "status": 200,
+    "role": "admin",
+    "ms": 2.29
+  },
+  {
+    "id": "invoice",
+    "status": 200,
+    "role": "buyer",
+    "ms": 2.07
+  },
+  {
+    "id": "issueInvoice",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.88
+  },
+  {
+    "id": "ship",
+    "status": 403,
+    "role": "sales",
+    "ms": 1.5
+  },
+  {
+    "id": "ship",
+    "status": 200,
+    "role": "orders",
+    "ms": 1.77
+  },
+  {
+    "id": "ship",
+    "status": 200,
+    "role": "orders",
+    "ms": 1.78
+  },
+  {
+    "id": "ship",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.87
+  },
+  {
+    "id": "ship",
+    "status": 409,
+    "role": "orders",
+    "ms": 1.8
+  },
+  {
+    "id": "correctShipment",
+    "status": 403,
+    "role": "orders",
+    "ms": 1.56
+  },
+  {
+    "id": "correctShipment",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.77
+  },
+  {
+    "id": "correctShipment",
+    "status": 409,
+    "role": "admin",
+    "ms": 1.75
+  },
+  {
+    "id": "miniParcel",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.46
+  },
+  {
+    "id": "staffParcel",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.59
+  },
+  {
+    "id": "staffParcel",
+    "status": 200,
+    "role": "orders",
+    "ms": 1.4
+  },
+  {
+    "id": "receive",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.71
+  },
+  {
+    "id": "products",
+    "status": 200,
+    "role": "open",
+    "ms": 1.37
+  },
+  {
+    "id": "newCase",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.82
+  },
+  {
+    "id": "newCase",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.77
+  },
+  {
+    "id": "caseDetail",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.62
+  },
+  {
+    "id": "manageCase",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.77
+  },
+  {
+    "id": "cases",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.95
+  },
+  {
+    "id": "manageCase",
+    "status": 403,
+    "role": "sales",
+    "ms": 1.58
+  },
+  {
+    "id": "requestReturn",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.86
+  },
+  {
+    "id": "returnParcel",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.85
+  },
+  {
+    "id": "products",
+    "status": 200,
+    "role": "open",
+    "ms": 1.66
+  },
+  {
+    "id": "inspect",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.97
+  },
+  {
+    "id": "inspect",
+    "status": 409,
+    "role": "admin",
+    "ms": 1.85
+  },
+  {
+    "id": "products",
+    "status": 200,
+    "role": "open",
+    "ms": 1.47
+  },
+  {
+    "id": "refund",
+    "status": 403,
+    "role": "admin",
+    "ms": 1.85
+  },
+  {
+    "id": "challenge",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.54
+  },
+  {
+    "id": "verify",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.62
+  },
+  {
+    "id": "verify",
+    "status": 401,
+    "role": "admin",
+    "ms": 1.73
+  },
+  {
+    "id": "refund",
+    "status": 200,
+    "role": "admin",
+    "ms": 2.34
+  },
+  {
+    "id": "refund",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.89
+  },
+  {
+    "id": "onRefund",
+    "status": 400,
+    "role": "wechat",
+    "ms": 1.95
+  },
+  {
+    "id": "onRefund",
+    "status": 400,
+    "role": "wechat",
+    "ms": 1.7
+  },
+  {
+    "id": "caseDetail",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.57
+  },
+  {
+    "id": "closeCase",
+    "status": 409,
+    "role": "admin",
+    "ms": 2.06
+  },
+  {
+    "id": "onRefund",
+    "status": 204,
+    "role": "wechat",
+    "ms": 1.96
+  },
+  {
+    "id": "onRefund",
+    "status": 204,
+    "role": "wechat",
+    "ms": 1.87
+  },
+  {
+    "id": "caseDetail",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.51
+  },
+  {
+    "id": "products",
+    "status": 200,
+    "role": "open",
+    "ms": 1.48
+  },
+  {
+    "id": "newCase",
+    "status": 409,
+    "role": "buyer",
+    "ms": 1.91
+  },
+  {
+    "id": "newCase",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.99
+  },
+  {
+    "id": "closeCase",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.97
+  },
+  {
+    "id": "buyerMessages",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.55
+  },
+  {
+    "id": "resolveSales",
+    "status": 200,
+    "role": "guest",
+    "ms": 1.81
+  },
+  {
+    "id": "upload",
+    "status": 200,
+    "role": "guest",
+    "ms": 1.98
+  },
+  {
+    "id": "readFile",
+    "status": 404,
+    "role": "guest",
+    "ms": 2.19
+  },
+  {
+    "id": "readFile",
+    "status": 404,
+    "role": "buyer",
+    "ms": 1.85
+  },
+  {
+    "id": "readFile",
+    "status": 200,
+    "role": "guest",
+    "ms": 1.88
+  },
+  {
+    "id": "ocr",
+    "status": 200,
+    "role": "guest",
+    "ms": 1.93
+  },
+  {
+    "id": "challenge",
+    "status": 200,
+    "role": "open",
+    "ms": 1.54
+  },
+  {
+    "id": "verify",
+    "status": 200,
+    "role": "open",
+    "ms": 1.75
+  },
+  {
+    "id": "verify",
+    "status": 401,
+    "role": "open",
+    "ms": 1.67
+  },
+  {
+    "id": "enroll",
+    "status": 200,
+    "role": "guest",
+    "ms": 1.94
+  },
+  {
+    "id": "customer",
+    "status": 200,
+    "role": "guest",
+    "ms": 1.56
+  },
+  {
+    "id": "revokeBuyer",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.78
+  },
+  {
+    "id": "customer",
+    "status": 401,
+    "role": "guest",
+    "ms": 1.42
+  },
+  {
+    "id": "miniLogin",
+    "status": 200,
+    "role": "open",
+    "ms": 1.7
+  },
+  {
+    "id": "customer",
+    "status": 403,
+    "role": "guest",
+    "ms": 1.39
+  },
+  {
+    "id": "readFile",
+    "status": 404,
+    "role": "guest",
+    "ms": 1.81
+  },
+  {
+    "id": "customer",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.45
+  },
+  {
+    "id": "addresses",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.47
+  },
+  {
+    "id": "addAddress",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.81
+  },
+  {
+    "id": "editAddress",
+    "status": 200,
+    "role": "buyer",
+    "ms": 2.02
+  },
+  {
+    "id": "buyerPermit",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.88
+  },
+  {
+    "id": "staffPermit",
+    "status": 200,
+    "role": "sales",
+    "ms": 2.29
+  },
+  {
+    "id": "staffPermit",
+    "status": 409,
+    "role": "sales",
+    "ms": 1.87
+  },
+  {
+    "id": "addresses",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.38
+  },
+  {
+    "id": "customer",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.41
+  },
+  {
+    "id": "createCustomer",
+    "status": 200,
+    "role": "sales",
+    "ms": 2.05
+  },
+  {
+    "id": "createCustomer",
+    "status": 409,
+    "role": "admin",
+    "ms": 1.79
+  },
+  {
+    "id": "customerDetail",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.42
+  },
+  {
+    "id": "editCustomer",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.78
+  },
+  {
+    "id": "editCustomer",
+    "status": 409,
+    "role": "sales",
+    "ms": 1.8
+  },
+  {
+    "id": "replaceLicense",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.83
+  },
+  {
+    "id": "newStore",
+    "status": 200,
+    "role": "sales",
+    "ms": 2.2
+  },
+  {
+    "id": "invite",
+    "status": 200,
+    "role": "sales",
+    "ms": 2.16
+  },
+  {
+    "id": "transfer",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.93
+  },
+  {
+    "id": "customerDetail",
+    "status": 404,
+    "role": "sales",
+    "ms": 1.53
+  },
+  {
+    "id": "challenge",
+    "status": 200,
+    "role": "open",
+    "ms": 1.6
+  },
+  {
+    "id": "verify",
+    "status": 200,
+    "role": "open",
+    "ms": 1.81
+  },
+  {
+    "id": "verify",
+    "status": 401,
+    "role": "open",
+    "ms": 1.76
+  },
+  {
+    "id": "acceptInvite",
+    "status": 409,
+    "role": "guest",
+    "ms": 2.67
+  },
+  {
+    "id": "invite",
+    "status": 200,
+    "role": "admin",
+    "ms": 2.36
+  },
+  {
+    "id": "acceptInvite",
+    "status": 200,
+    "role": "guest",
+    "ms": 2.32
+  },
+  {
+    "id": "categories",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.81
+  },
+  {
+    "id": "categories",
+    "status": 403,
+    "role": "orders",
+    "ms": 2.63
+  },
+  {
+    "id": "createCategory",
+    "status": 403,
+    "role": "sales",
+    "ms": 2.1
+  },
+  {
+    "id": "createCategory",
+    "status": 200,
+    "role": "admin",
+    "ms": 2.71
+  },
+  {
+    "id": "createCategory",
+    "status": 409,
+    "role": "admin",
+    "ms": 2.84
+  },
+  {
+    "id": "updateCategory",
+    "status": 200,
+    "role": "admin",
+    "ms": 2.35
+  },
+  {
+    "id": "updateCategory",
+    "status": 409,
+    "role": "admin",
+    "ms": 1.99
+  },
+  {
+    "id": "deleteCategory",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.8
+  },
+  {
+    "id": "deleteCategory",
+    "status": 409,
+    "role": "admin",
+    "ms": 1.8
+  },
+  {
+    "id": "categories",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.58
+  },
+  {
+    "id": "createBean",
+    "status": 200,
+    "role": "admin",
+    "ms": 2.04
+  },
+  {
+    "id": "catalog",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.62
+  },
+  {
+    "id": "productDetail",
+    "status": 404,
+    "role": "open",
+    "ms": 1.51
+  },
+  {
+    "id": "updateBean",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.9
+  },
+  {
+    "id": "editSku",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.9
+  },
+  {
+    "id": "catalog",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.63
+  },
+  {
+    "id": "publish",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.95
+  },
+  {
+    "id": "adjustStock",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.95
+  },
+  {
+    "id": "adjustStock",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.88
+  },
+  {
+    "id": "movements",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.52
+  },
+  {
+    "id": "productDetail",
+    "status": 200,
+    "role": "open",
+    "ms": 1.45
+  },
+  {
+    "id": "settings",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.57
+  },
+  {
+    "id": "updateSettings",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.95
+  },
+  {
+    "id": "customer",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.39
+  },
+  {
+    "id": "addresses",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.44
+  },
+  {
+    "id": "quote",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.66
+  },
+  {
+    "id": "productDetail",
+    "status": 200,
+    "role": "open",
+    "ms": 1.43
+  },
+  {
+    "id": "reports",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.78
+  },
+  {
+    "id": "newExport",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.94
+  },
+  {
+    "id": "getExport",
+    "status": 404,
+    "role": "admin",
+    "ms": 1.8
+  },
+  {
+    "id": "getExport",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.8
+  },
+  {
+    "id": "profile",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.5
+  },
+  {
+    "id": "sales",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.57
+  },
+  {
+    "id": "sales",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.35
+  },
+  {
+    "id": "employees",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.47
+  },
+  {
+    "id": "profile",
+    "status": 200,
+    "role": "orders",
+    "ms": 1.45
+  },
+  {
+    "id": "sales",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.39
+  },
+  {
+    "id": "employees",
+    "status": 403,
+    "role": "sales",
+    "ms": 1.4
+  },
+  {
+    "id": "inviteStaff",
+    "status": 200,
+    "role": "admin",
+    "ms": 2.32
+  },
+  {
+    "id": "challenge",
+    "status": 200,
+    "role": "open",
+    "ms": 1.51
+  },
+  {
+    "id": "verify",
+    "status": 200,
+    "role": "open",
+    "ms": 1.49
+  },
+  {
+    "id": "verify",
+    "status": 401,
+    "role": "open",
+    "ms": 1.47
+  },
+  {
+    "id": "loginChallenge",
+    "status": 200,
+    "role": "open",
+    "ms": 1.34
+  },
+  {
+    "id": "resetPassword",
+    "status": 200,
+    "role": "open",
+    "ms": 70.34
+  },
+  {
+    "id": "resetPassword",
+    "status": 400,
+    "role": "open",
+    "ms": 1.63
+  },
+  {
+    "id": "loginChallenge",
+    "status": 200,
+    "role": "open",
+    "ms": 1.52
+  },
+  {
+    "id": "resetPassword",
+    "status": 401,
+    "role": "open",
+    "ms": 2.82
+  },
+  {
+    "id": "loginChallenge",
+    "status": 200,
+    "role": "open",
+    "ms": 1.38
+  },
+  {
+    "id": "staffLogin",
+    "status": 200,
+    "role": "open",
+    "ms": 69.69
+  },
+  {
+    "id": "profile",
+    "status": 200,
+    "role": "new",
+    "ms": 1.53
+  },
+  {
+    "id": "challenge",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.54
+  },
+  {
+    "id": "verify",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.61
+  },
+  {
+    "id": "verify",
+    "status": 401,
+    "role": "admin",
+    "ms": 1.51
+  },
+  {
+    "id": "employeeStatus",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.93
+  },
+  {
+    "id": "profile",
+    "status": 401,
+    "role": "new",
+    "ms": 1.39
+  },
+  {
+    "id": "inviteStaff",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.88
+  },
+  {
+    "id": "challenge",
+    "status": 200,
+    "role": "open",
+    "ms": 1.51
+  },
+  {
+    "id": "verify",
+    "status": 200,
+    "role": "open",
+    "ms": 1.62
+  },
+  {
+    "id": "verify",
+    "status": 401,
+    "role": "open",
+    "ms": 1.53
+  },
+  {
+    "id": "loginChallenge",
+    "status": 200,
+    "role": "open",
+    "ms": 1.33
+  },
+  {
+    "id": "resetPassword",
+    "status": 200,
+    "role": "open",
+    "ms": 70.76
+  },
+  {
+    "id": "resetPassword",
+    "status": 400,
+    "role": "open",
+    "ms": 1.76
+  },
+  {
+    "id": "loginChallenge",
+    "status": 200,
+    "role": "open",
+    "ms": 1.5
+  },
+  {
+    "id": "resetPassword",
+    "status": 401,
+    "role": "open",
+    "ms": 3.38
+  },
+  {
+    "id": "loginChallenge",
+    "status": 200,
+    "role": "open",
+    "ms": 1.43
+  },
+  {
+    "id": "staffLogin",
+    "status": 200,
+    "role": "open",
+    "ms": 70.51
+  },
+  {
+    "id": "profile",
+    "status": 200,
+    "role": "new",
+    "ms": 1.83
+  },
+  {
+    "id": "sales",
+    "status": 200,
+    "role": "admin",
+    "ms": 2.04
+  },
+  {
+    "id": "staffOrders",
+    "status": 200,
+    "role": "new",
+    "ms": 2.18
+  },
+  {
+    "id": "staffOrders",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.89
+  },
+  {
+    "id": "customers",
+    "status": 403,
+    "role": "new",
+    "ms": 1.61
+  },
+  {
+    "id": "employees",
+    "status": 403,
+    "role": "new",
+    "ms": 1.44
+  },
+  {
+    "id": "challenge",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.63
+  },
+  {
+    "id": "verify",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.59
+  },
+  {
+    "id": "verify",
+    "status": 401,
+    "role": "admin",
+    "ms": 1.73
+  },
+  {
+    "id": "employeeStatus",
+    "status": 200,
+    "role": "admin",
+    "ms": 2.02
+  },
+  {
+    "id": "profile",
+    "status": 401,
+    "role": "new",
+    "ms": 1.49
+  },
+  {
+    "id": "preference",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.88
+  },
+  {
+    "id": "registerDevice",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.55
+  },
+  {
+    "id": "removeDevice",
+    "status": 404,
+    "role": "admin",
+    "ms": 1.48
+  },
+  {
+    "id": "removeDevice",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.62
+  },
+  {
+    "id": "messages",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.45
+  },
+  {
+    "id": "markRead",
+    "status": 200,
+    "role": "sales",
+    "ms": 2.24
+  },
+  {
+    "id": "audit",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.65
+  },
+  {
+    "id": "logout",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.47
+  },
+  {
+    "id": "customer",
+    "status": 401,
+    "role": "buyer",
+    "ms": 1.43
+  },
+  {
+    "id": "logout",
+    "status": 200,
+    "role": "guest",
+    "ms": 1.55
+  },
+  {
+    "id": "customer",
+    "status": 401,
+    "role": "guest",
+    "ms": 1.36
+  },
+  {
+    "id": "logout",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.49
+  },
+  {
+    "id": "profile",
+    "status": 401,
+    "role": "admin",
+    "ms": 1.4
+  },
+  {
+    "id": "logout",
+    "status": 200,
+    "role": "sales",
+    "ms": 1.35
+  },
+  {
+    "id": "profile",
+    "status": 401,
+    "role": "sales",
+    "ms": 1.42
+  },
+  {
+    "id": "logout",
+    "status": 200,
+    "role": "orders",
+    "ms": 1.54
+  },
+  {
+    "id": "profile",
+    "status": 401,
+    "role": "orders",
+    "ms": 1.38
+  },
+  {
+    "id": "loginChallenge",
+    "status": 200,
+    "role": "open",
+    "ms": 1.44
+  },
+  {
+    "id": "staffLogin",
+    "status": 200,
+    "role": "open",
+    "ms": 69.84
+  },
+  {
+    "id": "staffLogin",
+    "status": 400,
+    "role": "open",
+    "ms": 1.55
+  },
+  {
+    "id": "miniLogin",
+    "status": 200,
+    "role": "open",
+    "ms": 1.72
+  },
+  {
+    "id": "createCategory",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.98
+  },
+  {
+    "id": "catalog",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.56
+  },
+  {
+    "id": "createBean",
+    "status": 400,
+    "role": "admin",
+    "ms": 1.57
+  },
+  {
+    "id": "createBean",
+    "status": 400,
+    "role": "admin",
+    "ms": 1.91
+  },
+  {
+    "id": "createBean",
+    "status": 400,
+    "role": "admin",
+    "ms": 2.37
+  },
+  {
+    "id": "catalog",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.62
+  },
+  {
+    "id": "createBean",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.97
+  },
+  {
+    "id": "deleteCategory",
+    "status": 409,
+    "role": "admin",
+    "ms": 1.88
+  },
+  {
+    "id": "editSku",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.99
+  },
+  {
+    "id": "editSku",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.99
+  },
+  {
+    "id": "catalog",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.68
+  },
+  {
+    "id": "publish",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.95
+  },
+  {
+    "id": "productDetail",
+    "status": 200,
+    "role": "open",
+    "ms": 1.5
+  },
+  {
+    "id": "customer",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.45
+  },
+  {
+    "id": "placeOrder",
+    "status": 409,
+    "role": "buyer",
+    "ms": 2.13
+  },
+  {
+    "id": "placeOrder",
+    "status": 409,
+    "role": "buyer",
+    "ms": 2.02
+  },
+  {
+    "id": "placeOrder",
+    "status": 409,
+    "role": "buyer",
+    "ms": 1.96
+  },
+  {
+    "id": "productDetail",
+    "status": 200,
+    "role": "open",
+    "ms": 1.46
+  },
+  {
+    "id": "placeOrder",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.9
+  },
+  {
+    "id": "productDetail",
+    "status": 200,
+    "role": "open",
+    "ms": 1.38
+  },
+  {
+    "id": "cancelOrder",
+    "status": 200,
+    "role": "buyer",
+    "ms": 2.27
+  },
+  {
+    "id": "productDetail",
+    "status": 200,
+    "role": "open",
+    "ms": 1.59
+  },
+  {
+    "id": "editSku",
+    "status": 409,
+    "role": "admin",
+    "ms": 1.98
+  },
+  {
+    "id": "editSku",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.98
+  },
+  {
+    "id": "placeOrder",
+    "status": 200,
+    "role": "buyer",
+    "ms": 2.0
+  },
+  {
+    "id": "cancelOrder",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.94
+  },
+  {
+    "id": "editSku",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.97
+  },
+  {
+    "id": "placeOrder",
+    "status": 409,
+    "role": "buyer",
+    "ms": 2.11
+  },
+  {
+    "id": "logout",
+    "status": 200,
+    "role": "admin",
+    "ms": 1.5
+  },
+  {
+    "id": "logout",
+    "status": 200,
+    "role": "buyer",
+    "ms": 1.47
+  }
+]

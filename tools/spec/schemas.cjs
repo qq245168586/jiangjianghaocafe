@@ -24,22 +24,31 @@ function fields(spec) {
   }
   return { type:'object', additionalProperties:false, ...(required.length?{required}:{}),properties }
 }
+const summary='id title folderId:text version:count updatedBy updatedAt:time'
 const models = {
+  FolderInput:'name parentId:text version:int', Folder:'id name parentId:text version:count',
+  ArticleInput:'title folderId:text version:int content', ArticleSummary:summary, Article:summary+' content',
+  KnowledgeHit:summary+' snippet:text', KnowledgeResults:'hits:KnowledgeHit[]', KnowledgeQuery:'query:text',
+  KnowledgeIndex:'folders:Folder[] articles:ArticleSummary[]', KnowledgeRevision:'version:count', KnowledgeRemoved:'id',
   Health:'status',
   Error:'code',
   User:'id name role:ADMIN|SALES|BUYER|ORDER_MANAGER',
   LoginChallenge:'challenge:challenge publicKey:spki',
   StaffLogin:'envelope:jwe',
   MiniLogin:'code:secret',
-  Session:'token user:User',
+  Session:'token user:User', RenewedSession:'user:User',
   Customer:'id name salesId salesName contact phone address version:count',
   CreateCustomer:'type:COMPANY|SOLE_TRADER name operatorName? creditCode licenseRef contact phone address salesId?',
   AssignSales:'salesId version:count',
-  Product:'id name origin category? process? artworkKey? featured?:bool roast flavor weightGrams:count priceFen:count available:int threshold?:int specVersion?:count specCode?',
+  ProductAttribute:'name value',
+  CategoryAttributeOptions:'name values:str[] multiple?:bool',
+  CategoryInput:'name description?:text attributeNames:str[] attributeOptions?:CategoryAttributeOptions[] tags:str[] version?:count',
+  ProductCategory:'id name description?:text attributeNames:str[] attributeOptions?:CategoryAttributeOptions[] tags:str[] version:count',
+  Product:'id productId? name origin:text category? categoryId? description?:text attributes?:ProductAttribute[] tags?:str[] process? artworkKey? featured?:bool roast:text flavor:text weightGrams:int priceFen:count available:int unlimited?:bool specName? threshold?:int specVersion?:count specCode?',
   OrderInput:'customerVersion:count items:Selection[]',
   Selection:'skuId quantity:count expectedPriceFen:count',
   Order:'id customerId customerName salesId salesName totalFen:count status:UNPAID|TO_SHIP|SHIPPED|COMPLETED|CLOSED createdAt:time items:OrderLine[] carrier? trackingNo?',
-  OrderLine:'skuId artworkKey? name quantity:count priceFen:count weightGrams:count',
+  OrderLine:'skuId artworkKey? name specName? quantity:count priceFen:count weightGrams:int',
   Shipment:'carrier trackingNo',
   Message:'id orderId customerName totalFen:count createdAt:time read?:bool',
   // Planned extension models. Commands allow only explicit fields.
@@ -79,9 +88,9 @@ const models = {
   Correction:'trackingNo carrier reason version:count',
   Parcel:'carrier trackingNo history:TrackingEvent[]',
   TrackingEvent:'at:time text',
-  Bean:'name origin category roast flavor mainImage specIds?:str[] version?:count',
+  Bean:'name origin:text category categoryId? description?:text attributes?:ProductAttribute[] tags?:str[] roast:text flavor:text mainImage:text initialSpec?:Spec specIds?:str[] version?:count',
   BeanDetail:'id bean:Bean visible:bool skus:Product[]',
-  Spec:'code weightGrams:count priceFen:count threshold:int version?:count',
+  Spec:'code weightGrams:int priceFen:count threshold:int specName? stock?:int previousStock?:int version?:count',
   Publish:'visible:bool version:count',
   InventoryChange:'quantityDelta:delta reason batch? roastDate?:date version:count',
   Movement:'id skuId quantityDelta:delta reason at:time operator',
@@ -100,9 +109,50 @@ const schemas=Object.fromEntries(Object.entries(models).map(([k,v])=>[k,fields(v
 for (const name of ['OrderInput','VerifyQuote','ReturnRequest','Order']) schemas[name].properties.items.minItems=1
 schemas.OrderInput.description='按默认地址与当前价格提交。expectedPriceFen 用来发现调价。仅服务端计算金额、确定销售并锁货。'
 schemas.Product.properties.id.description='可售规格 ID，与提交时的 skuId 一致。'
+schemas.Bean.properties.initialSpec.description='创建带品类的商品必须提供首个规格，原子保存，更新商品时不传。'
+schemas.Bean.properties.initialSpec.writeOnly=true
+schemas.Spec.properties.specName.description='自定义规格名称，非称重商品可将重量设为 0。'
+schemas.Spec.properties.stock.description='新规格未设置即不限库存，显式 0 为售罄。保留旧版无规格名称的库存流水模式。'
+schemas.Spec.properties.previousStock.description='修改有限库存时须提供上次读取的可售数，冲突时重新加载。'
+schemas.Product.properties.unlimited.description='为真时不显示库存，不以 available 限制购买数量。'
+for(const key of ['stock','previousStock'])schemas.Spec.properties[key].maximum=1000000
+schemas.Spec.properties.specName.maxLength=64
+schemas.ProductAttribute.properties.name.maxLength=64
+schemas.ProductAttribute.properties.value.maxLength=128
+const choices=schemas.CategoryAttributeOptions.properties
+choices.name.maxLength=64
+choices.name.description='对应 attributeNames 中的一项，每个属性最多配置一组候选值。'
+choices.values.maxItems=10
+choices.values.items.maxLength=32
+choices.values.uniqueItems=true
+choices.values.description='允许空列表。候选值去除首尾空白后不得为空，组内忽略大小写去重。多选候选值不能包含顿号。'
+choices.multiple.default=false
+choices.multiple.description='多选时以顿号「、」连接，保存为商品属性原有的 value 字段，总长度不超过 128 个字符。仍允许手工输入。'
+for(const model of ['CategoryInput','ProductCategory','Product','Bean']){
+  const fields=schemas[model].properties
+  fields.description.maxLength=2000
+  fields.tags.maxItems=20
+  fields.tags.items.maxLength=64
+  if(fields.attributeNames){
+    fields.name.maxLength=64
+    fields.attributeNames.maxItems=20
+    fields.attributeNames.items.maxLength=64
+    fields.attributeOptions.maxItems=20
+    fields.attributeOptions.description='品类属性的候选值模板。更新时省略字段可保留仍存在的同名属性配置，显式传 [] 清空。不覆盖商品已保存的属性。'
+  } else {
+    fields.attributes.maxItems=20
+    for(const key of ['origin','roast','flavor']) fields[key].maxLength=128
+  }
+}
 schemas.CreateCustomer.description='个体户必须填写 operatorName。销售自动归本人，老板可指定在职销售。信用代码标准化后全局唯一。'
 schemas.CreateCustomer.properties.licenseRef.description='本地为模拟附件编号。正式环境必须绑定已安全上传且当前人有权使用的执照原件。'
 schemas.MiniLogin.properties.code.description='线上用微信临时登录凭据。本地联调只识别进程注入的开发码。'
 schemas.Health.properties.status.enum=['ok']
 schemas.Customer.description='按当前权限和场景脱敏的客户视图。'
+for (const key of ['ArticleInput','Article']) {
+  schemas[key].properties.content.description='文档块数组的 JSON 字符串，支持段落、标题、表格和内嵌 JPEG，最大 2800000 字节。'
+  schemas[key].properties.title.maxLength=120
+}
+schemas.FolderInput.properties.name.maxLength=48
+schemas.KnowledgeQuery.properties.query.maxLength=80
 module.exports={schemas,schema}

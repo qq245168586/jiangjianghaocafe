@@ -140,6 +140,7 @@ func NewStaging(service *commerce.Service, c Credentials, port, dir string) (htt
 			return
 		}
 		if strings.HasPrefix(p, productMedia) && strings.HasSuffix(p, pngSuffix) {
+			r.Pattern = productMedia + "{id}" + pngSuffix
 			if r.Method != http.MethodGet && r.Method != http.MethodHead {
 				w.Header().Set("Allow", "GET, HEAD")
 				w.WriteHeader(http.StatusMethodNotAllowed)
@@ -158,6 +159,7 @@ func NewStaging(service *commerce.Service, c Credentials, port, dir string) (htt
 			return
 		}
 		if p == strings.TrimSuffix(adminPrefix, "/") {
+			r.Pattern = adminPrefix
 			http.Redirect(w, r, adminPrefix, http.StatusPermanentRedirect)
 			return
 		}
@@ -166,6 +168,7 @@ func NewStaging(service *commerce.Service, c Credentials, port, dir string) (htt
 			reply(w, nil, commerce.NotFound)
 			return
 		}
+		r.Pattern = adminPrefix + "{asset}"
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")
 			w.WriteHeader(http.StatusMethodNotAllowed)

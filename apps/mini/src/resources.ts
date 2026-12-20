@@ -3,6 +3,9 @@ import * as copy from './zh-CN.json'
 
 export const t = copy.t
 export const Action = { retry: 'retry', change: 'change' } as const
+// Bound a single order independently of whether the merchant tracks this SKU.
+const maxUnitsPerOrder = 1_000_000
+export const quantityLimit = (p: Product) => (p.unlimited ? maxUnitsPerOrder : p.available)
 export const quantityAllowed = (value: number, available: number) =>
   Number.isSafeInteger(value) && value > 0 && Number.isSafeInteger(available) && value <= available
 
@@ -53,7 +56,8 @@ export function styleFor(key?: string) {
     ? { ...artwork[key] }
     : { tone: 'mist', src: image.brand }
 }
-export const describe = (p: Product) => [p.roast, p.process].filter(Boolean).join(' · ')
+export const describe = (p: Product) =>
+  p.description || [p.roast, p.process].filter(Boolean).join(' · ')
 const gramsPerKilo = 1000
 export const weight = (grams: number) =>
   grams >= gramsPerKilo ? grams / gramsPerKilo + t.kilo : grams + t.gram

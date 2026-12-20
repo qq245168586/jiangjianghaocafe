@@ -9,6 +9,8 @@ import (
 )
 
 const (
+	categoryList       = staff + "/categories"
+	categoryPath       = categoryList + "/{id}"
 	catalogCollection  = staff + "/catalog"
 	catalogItem        = catalogCollection + "/{id}"
 	catalogVisibility  = catalogItem + "/visibility"
@@ -32,6 +34,18 @@ type catalogLink struct {
 }
 
 func (a *api) registerCatalog() {
+	a.route(get+categoryList, sellerOnly, func(actor commerce.User, _ *http.Request) (any, error) {
+		return a.service.Categories(actor)
+	})
+	a.route(post+categoryList, adminOnly, withBody(func(actor commerce.User, _ *http.Request, in commerce.CategoryInput) (any, error) {
+		return a.service.CreateCategory(actor, in)
+	}))
+	a.route(put+categoryPath, adminOnly, withBody(func(actor commerce.User, r *http.Request, in commerce.CategoryInput) (any, error) {
+		return a.service.UpdateCategory(actor, r.PathValue(resourceID), in)
+	}))
+	a.route(remove+categoryPath, adminOnly, func(actor commerce.User, r *http.Request) (any, error) {
+		return a.service.DeleteCategory(actor, r.PathValue(resourceID))
+	})
 	a.route(get+mini+productsPath+"/{id}", nil, func(_ commerce.User, r *http.Request) (any, error) {
 		return a.service.ProductDetail(r.PathValue(resourceID))
 	})

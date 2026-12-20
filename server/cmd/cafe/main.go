@@ -134,7 +134,7 @@ func run(address string) error {
 		}
 	}()
 	server := &http.Server{
-		Addr: address, Handler: handler, ReadHeaderTimeout: headerTimeout,
+		Addr: address, Handler: httpapi.AccessLog(handler, os.Stdout), ReadHeaderTimeout: headerTimeout,
 		ReadTimeout: requestTimeout, WriteTimeout: requestTimeout, IdleTimeout: idleTimeout,
 	}
 	cert, key := os.Getenv("CAFE_TLS_CERT"), os.Getenv("CAFE_TLS_KEY")

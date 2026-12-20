@@ -1,32 +1,14 @@
 import { baseView, client, loadScreen } from '../service'
 import { add, updateBadge } from '../cart'
 import { image, icons, open, Route } from '../resources'
-import { presentProduct } from '../presentation'
+import { catalogTile, project } from '../catalog-filter'
 
-type Tile = ReturnType<typeof presentProduct>
-const allCategories = ''
-function project(products: Tile[], term: string, filter: string) {
-  const filters = new Set<string>([allCategories])
-  for (const p of products) if (p.category) filters.add(p.category)
-  const selected = filters.has(filter) ? filter : allCategories
-  const shown = products.filter((p) => {
-    const match = selected === allCategories || p.category === selected
-    const text = [p.name, p.origin, p.flavor, p.description, p.category].join(' ').toLowerCase()
-    return match && text.includes(term.trim().toLowerCase())
-  })
-  return {
-    term,
-    filter: selected,
-    shown,
-    filters: Array.from(filters),
-    feature: products.find((p) => p.featured) ?? null,
-  }
-}
 Page({
   data: {
     ...baseView,
-    ...project([], '', allCategories),
-    products: [] as Tile[],
+    ...project([]),
+    products: [] as ReturnType<typeof catalogTile>[],
+    facetsOpen: false,
     image,
     searchIcon: icons.Search,
     closeIcon: icons.X,
@@ -46,20 +28,39 @@ Page({
       this,
       async () => {
         updateBadge()
-        const products = (await client.products()).map(presentProduct)
-        this.setData({ products, ...project(products, this.data.term, this.data.filter) })
+        const products = (await client.products()).map(catalogTile)
+        const { term, filter, selected } = this.data
+        this.setData({ products, ...project(products, term, filter, selected) })
       },
       false
     )
   },
   search(event: WechatMiniprogram.Input) {
-    this.setData(project(this.data.products, event.detail.value, this.data.filter))
+    const { products, filter, selected } = this.data
+    this.setData(project(products, event.detail.value, filter, selected))
   },
   reset() {
-    this.setData(project(this.data.products, '', allCategories))
+    this.setData({ ...project(this.data.products), facetsOpen: false })
   },
   choose(event: WechatMiniprogram.TouchEvent) {
-    this.setData(project(this.data.products, this.data.term, event.currentTarget.dataset.name))
+    const { products, term, filter, filters } = this.data
+    const { name } = event.currentTarget.dataset
+    if (name !== filter && filters.includes(name)) this.setData(project(products, term, name))
+  },
+  toggleFacets() {
+    this.setData({ facetsOpen: !this.data.facetsOpen })
+  },
+  toggleValue(event: WechatMiniprogram.TouchEvent) {
+    const { name, value } = event.currentTarget.dataset
+    const { products, term, filter, selected, facets, facetsOpen } = this.data
+    const choice = facets
+      .find((group) => group.name === name)
+      ?.values.find((item) => item.value === value)
+    if (!facetsOpen || !choice) return
+    const next = choice.chosen
+      ? selected.filter((item) => item.name !== name || item.value !== value)
+      : [...selected, { name, value }]
+    this.setData(project(products, term, filter, next))
   },
   detail(event: WechatMiniprogram.TouchEvent) {
     const { id } = event.currentTarget.dataset
@@ -69,6 +70,6 @@ Page({
   addItem(event: WechatMiniprogram.TouchEvent) {
     if (this.data.busy || this.data.error) return
     const p = this.data.shown.find((p) => p.id === event.currentTarget.dataset.id)
-    if (p?.available) add(p)
+    if (p?.limit) add(p)
   },
 })

@@ -149,7 +149,24 @@ async function verify() {
   const feature = catalog.data.feature
   assert(feature?.featured && feature.category && feature.process)
   assert(render('catalog', catalog).includes(feature.name))
+  const labels = catalog.data.t
+  assert(catalog.data.filters.includes(labels.coffeeCategory))
+  catalog.choose(event({ name: labels.coffeeCategory }))
+  catalog.toggleFacets()
+  assert(render('catalog', catalog).includes(labels.roast))
+  catalog.toggleValue(event({ name: labels.roast, value: '中烘' }))
+  assert(catalog.data.shown.length > 0)
+  assert(catalog.data.shown.every((p) => p.roast === '中烘焙'))
+  catalog.reset()
   catalog.choose(event({ name: feature.category }))
+  catalog.toggleFacets()
+  catalog.toggleValue(event({ name: labels.flavor, value: feature.flavor.split('、')[0] }))
+  catalog.toggleValue(event({ name: labels.origin, value: feature.origin }))
+  assert.equal(catalog.data.selected.length, 2)
+  assert.deepEqual(
+    catalog.data.shown.map((p) => p.id),
+    [feature.id]
+  )
   assert(catalog.data.shown.every((p) => p.category === feature.category))
   catalog.search({ detail: { value: feature.name } })
   assert.equal(catalog.data.shown.length, 1)

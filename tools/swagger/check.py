@@ -13,6 +13,7 @@ from jsonschema import Draft7Validator, FormatChecker
 import catalog
 import clients
 import fulfill
+import knowledge
 from auth_envelope import LOGIN, RESET, envelope_only, seal_credentials
 from gateway import FIXTURE, ROLE_LOGIN, login_body
 from runtime import API, DEMO, LOOPBACK, ROOT
@@ -60,7 +61,7 @@ class Run:
         assert http.get("/openapi.json", headers={"Host": "example.invalid"}).status_code == 403
         frozen = json.loads(API.read_text())
         assert self.doc["components"] == frozen["components"]
-        assert len(self.index) == 85
+        assert len(self.index) == sum(len(items) for items in frozen["paths"].values())
         for key, (path, m, op) in self.index.items():
             original = frozen["paths"][path][m]
             assert original["operationId"] == key
@@ -257,14 +258,28 @@ class Run:
         call("ship", args=target, body=FIXTURE["bodies"]["ship"], expect=409)
         call("placeOrder", "admin", body=sample, expect=403)
 
+    def renewal(self):
+        # Keep all credentials out of the report. Only the returned user is JSON.
+        wire = login_body(self.env, "sales", self.call("loginChallenge", None))
+        mode = {"X-Session-Mode": "app"}
+        auth = self.http.post(self.index["staffLogin"][0], headers=mode, json=wire)
+        assert auth.status_code == 200 and set(auth.json()) == {"user"}
+        assert auth.headers["Authorization"].startswith("Bearer ")
+        headers = {**mode, "X-Refresh-Token": auth.headers["X-Refresh-Token"]}
+        renewed = self.call("sessionRefresh", None, headers=headers)
+        assert renewed == auth.json()
+        self.call("sessionRefresh", None, headers=headers, expect=401)
+
     def verify(self):
         assert self.call("health", None) == {"status": "ok"}
         for role in ROLE_LOGIN:
             self.login(role)
+        self.renewal()
         self.orders()
         fulfill.check(self)
         clients.check(self)
         catalog.check(self)
+        knowledge.check(self)
         self.team()
         for actor in ROLE_LOGIN:
             self.call("logout", actor)

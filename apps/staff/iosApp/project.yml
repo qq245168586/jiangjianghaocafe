@@ -1,8 +1,20 @@
 name: CafeStaffHost
+configs:
+  Debug: debug
+  Test: debug
+  Release: release
 options:
+  defaultConfig: Debug
   deploymentTarget:
     iOS: "16.0"
   developmentLanguage: zh-Hans
+settings:
+  base:
+    CAFE_TEST_DOMAIN: cafe-test.infintraining.work
+    CAFE_PRODUCTION_ORIGIN: ""
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG CAFE_ENV_PICKER"
 targets:
   CafeStaffHost:
     type: application
@@ -29,9 +41,18 @@ targets:
       configs:
         Release:
           APS_ENVIRONMENT: production
+          CAFE_API_BASE_URL: "$(CAFE_PRODUCTION_ORIGIN)"
+        Test:
+          APS_ENVIRONMENT: development
+          KOTLIN_FRAMEWORK_BUILD_TYPE: Debug
+          "CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]": YES
+          "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+          CAFE_API_BASE_URL: "https://$(CAFE_TEST_DOMAIN)"
         Debug:
           APS_ENVIRONMENT: development
-          "CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]": NO
+          "CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]": YES
+          "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+          "CAFE_API_BASE_URL[sdk=iphoneos*]": "https://$(CAFE_TEST_DOMAIN)"
           "CAFE_API_BASE_URL[sdk=iphonesimulator*]": "http://localhost:8000"
     preBuildScripts:
       - name: Build CafeStaff shared framework
@@ -39,10 +60,34 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           set -e
-          if [ "$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED" = "YES" ]; then exit 0; fi
+          domain='^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+          fail() { echo "error: $1"; exit 1; }
+          productionOrigin() {
+            local host="${1#https://}"
+            [[ "$1" = "https://$host" && "$host" =~ $domain && "$host" != "$CAFE_TEST_DOMAIN" ]] ||
+              fail "Configure a distinct production HTTPS origin without a path (CAFE_PRODUCTION_ORIGIN)"
+          }
+          [[ "$CAFE_TEST_DOMAIN" =~ $domain ]] || fail "Invalid CAFE_TEST_DOMAIN"
+          case "$CONFIGURATION" in
+            Debug)
+              if [[ -n "$CAFE_PRODUCTION_ORIGIN" ]]; then productionOrigin "$CAFE_PRODUCTION_ORIGIN"; fi
+              [[ "$CAFE_API_BASE_URL" != */ ]] || fail "Omit the trailing slash from the development origin"
+              if [[ "$PLATFORM_NAME" = iphoneos && -n "$CAFE_API_BASE_URL" && "$CAFE_API_BASE_URL" != https://* ]]; then
+                fail "Device development requires an HTTPS origin"
+              fi
+              ;;
+            Test)
+              [[ "$CAFE_API_BASE_URL" = "https://$CAFE_TEST_DOMAIN" ]] || fail "Test requires the configured HTTPS origin"
+              ;;
+            Release)
+              productionOrigin "$CAFE_PRODUCTION_ORIGIN"
+              [[ "$CAFE_API_BASE_URL" = "$CAFE_PRODUCTION_ORIGIN" ]] || fail "Release must use CAFE_PRODUCTION_ORIGIN"
+              ;;
+            *) fail "Unknown iOS build configuration" ;;
+          esac
           cd "$SRCROOT/.."
           source ./env.sh
-          ./gradlew :composeApp:embedAndSignAppleFrameworkForXcode
+          ./gradlew "-PcafeApi=$CAFE_API_BASE_URL" :composeApp:embedAndSignAppleFrameworkForXcode
     scheme:
       gatherCoverageData: false
       testTargets:
@@ -60,3 +105,20 @@ targets:
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: CafeStaffHost
+schemes:
+  CafeStaffHost-Test:
+    build:
+      targets:
+        CafeStaffHost: all
+    run:
+      config: Test
+    test:
+      config: Test
+      targets:
+        - CafeStaffUITests
+    analyze:
+      config: Test
+    profile:
+      config: Release
+    archive:
+      config: Release

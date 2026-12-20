@@ -1,5 +1,36 @@
 [
   {
+    "id": "staff.StaffSession",
+    "name": "单一服务环境的管理会话",
+    "version": 3,
+    "kind": "composable",
+    "permission": "public",
+    "signature": "origin: String",
+    "source": "composeApp/src/commonMain/kotlin/cafe/App.kt",
+    "inputs": [
+      "启动时确定的服务源站。iOS Debug 从构建配置提供的选项中点选，其他入口使用编译值"
+    ],
+    "outputs": [
+      "同一源站用于登录、订单、消息及管理请求。重启选择其他环境时重新建立会话",
+      "未配置源站时禁用登录，销毁应用界面时关闭客户端",
+      "iOS、Android、鸿蒙统一用请求头协商设备会话。HTTPS 仅将刷新凭据按源站保存到平台安全存储，启动时恢复。存储不可用时当前进程仍通过同一协议续签。并发 401 合并续签，每请求最多重发一次。退出后清除本机记录并用原凭据撤销当前设备会话"
+    ],
+    "cases": [
+      "ContractTest.platformHostsExposeOnlySharedScreen",
+      "ContractTest.declaredInputsAndCallbacksMatchComponentSignatures",
+      "DeviceSessionTest.savedRefreshIsOriginScopedRotatesAndRevokes",
+      "DeviceSessionTest.sharedProtocolDoesNotDependOnNativeStorage",
+      "DeviceSessionTest.logoutAfterServerRestartRevokesOnlyTheCapturedGrant",
+      "DeviceSessionTest.appModeOnLocalGoRotatesAndRevokesWithoutPersistingLoopback",
+      "DeviceSessionTest.controllerReopensWorkspaceWithoutAnotherPassword",
+      "DeviceSessionTest.snapshotMergesRefreshAndKeepsPushHandle",
+      "DeviceSessionTest.writeRetriesOnlySingleUnauthorizedAndRejectsStaleHandle",
+      "DeviceSessionTest.definitiveRejectionClearsOnlyRefreshButTemporaryErrorsRetainIt",
+      "DeviceSessionTest.logoutDuringRefreshCannotRestoreOrRewriteTheVault",
+      "ExtendedProtectionTest.transportRejectsRemotePlaintextAndCredentials"
+    ]
+  },
+  {
     "id": "staff.App",
     "name": "共享应用入口",
     "version": 1,
@@ -61,15 +92,17 @@
     "source": "composeApp/src/commonMain/kotlin/cafe/App.kt",
     "inputs": [
       "account 非空，提交前去除两端空白",
-      "password 非空，按原样提交，仅驻留内存",
+      "password 非空，按原样提交，输入草稿仅驻留内存",
+      "iPhone 系统密码自动填充。HTTPS 登录可自愿选择记住本机密码，再次填入时须验证设备身份",
       "configured 和 busy 控制可用性"
     ],
     "outputs": [
-      "提交一次登录，清空密码，失败保留账号",
+      "提交一次登录，清空密码，失败保留账号。仅在已勾选且后台接受登录后才写入按源站隔离的设备钥匙串",
       "退出后迟到的响应不得恢复会话",
       "登录成功按服务器角色展示"
     ],
     "cases": [
+      "WorkspaceTest.rememberOnlyAfterAcceptedActiveLogin",
       "FlowTest.loginFailureClearsThePasswordAndRetriesWithAccount",
       "FlowTest.emptyOriginNeverSendsCredentials",
       "WorkspaceTest.signOutDiscardsDelayedLogin",
@@ -232,7 +265,7 @@
   {
     "id": "staff.Detail",
     "name": "订单详情及登记发货",
-    "version": 2,
+    "version": 3,
     "kind": "composable",
     "permission": "management",
     "signature": "state: WorkspaceController, user: User, order: Order",
@@ -245,7 +278,8 @@
       "未付款显示等待核账，无人工收款操作",
       "仅老板和订单管理员可在订单待发货、同单收款状态匹配且确认全额到账时登记物流，提交期间禁用",
       "成功显示物流和已发货状态",
-      "变更冲突或发货结果未知时重新校验，避免重复发货"
+      "变更冲突或发货结果未知时重新校验，避免重复发货",
+      "显示本次下单的规格名称，兼容旧订单"
     ],
     "cases": [
       "FlowTest.shipmentRequiresBothFieldsAndDisablesRepeatedSubmit",
@@ -256,7 +290,8 @@
       "LocalServiceTest.bothManagementRoles",
       "FlowTest.dispatchDeskPrioritizesPaidOrdersAndHasNoOtherTabs",
       "WorkspaceTest.shipmentRequiresMatchedFullSettlementAndRefreshAfterConflict",
-      "LocalServiceTest.liveDispatchUsesOnlyOrderRequestsAndCanShipAcrossOwners"
+      "LocalServiceTest.liveDispatchUsesOnlyOrderRequestsAndCanShipAcrossOwners",
+      "CatalogOptionsTest.productDraftRequiresCategoryAndFirstSpecWithUniqueAttributes"
     ]
   },
   {
@@ -412,7 +447,7 @@
   {
     "id": "staff.StaffApi",
     "name": "管理服务客户端",
-    "version": 2,
+    "version": 3,
     "kind": "adapter",
     "permission": "management",
     "source": "composeApp/src/commonMain/kotlin/cafe/StaffApi.kt",
@@ -421,7 +456,7 @@
     ],
     "outputs": [
       "调用管理接口，禁用自动跳转",
-      "显式退出立即丢弃本地令牌，删除请求仅携带旧令牌",
+      "显式退出立即清除本机凭据。撤销仅使用退出时捕获的会话，收到 401 后可用该会话的刷新凭据再撤销一次，不得保存续签结果或读取其他账号的凭据",
       "保护诊断输出，不记录密码、会话、交易或联系资料",
       "迟到的登录不得覆盖新会话或恢复已注销会话，撤销迟到凭据",
       "订单管理员仅读取本人资料和订单、收款与物流，只能登记发货，其他业务请求在发送前拒绝"
@@ -430,6 +465,7 @@
       "LocalServiceTest.bothManagementRoles",
       "ExtendedProtectionTest.transportRejectsRemotePlaintextAndCredentials",
       "PrivacyTest.revokeTokenOnceEvenIfRemoteFails",
+      "DeviceSessionTest.logoutAfterServerRestartRevokesOnlyTheCapturedGrant",
       "ExtendedProtectionTest.workspaceDiagnosticNeverContainsCustomerAndTrackingDetails",
       "PrivacyTest.delayedHttpLoginCannotRestoreOrOverwriteActiveToken",
       "LocalServiceTest.liveDispatchUsesOnlyOrderRequestsAndCanShipAcrossOwners",
@@ -678,61 +714,64 @@
   {
     "id": "staff.BeanRow",
     "name": "豆单商品行",
-    "version": 1,
+    "version": 2,
     "kind": "composable",
     "permission": "staff",
     "signature": "row: BeanDetail, open: () -> Unit",
     "source": "composeApp/src/commonMain/kotlin/cafe/Workbench.kt",
     "inputs": [
-      "服务端豆款、规格列表和点击回调"
+      "商品、完整规格和点击回调"
     ],
     "outputs": [
-      "展示首个最低价规格和上下架状态，点击进入商品"
+      "展示最低价规格、规格数量、标签和在售状态"
     ],
     "cases": [
       "FlowTest.ownerReadsReportsAndEditsStock",
-      "FlowTest.sellerCatalogIsReadOnlyAndMessageMovesOutOfUnread"
+      "FlowTest.sellerCatalogIsReadOnlyAndMessageMovesOutOfUnread",
+      "CatalogOptionsTest.productDraftRequiresCategoryAndFirstSpecWithUniqueAttributes"
     ]
   },
   {
     "id": "staff.BeanScreen",
     "name": "商品及库存",
-    "version": 1,
+    "version": 2,
     "kind": "composable",
     "permission": "staff",
     "signature": "state: WorkspaceController, user: User, row: BeanDetail",
     "source": "composeApp/src/commonMain/kotlin/cafe/Workbench.kt",
     "inputs": [
-      "已登录身份、控制器和豆款"
+      "用户身份、工作台和商品详情"
     ],
     "outputs": [
-      "按规格显示可售库存，老板可上下架和调整库存"
+      "展示描述、属性、标签及各规格。无限库存不显示数量和调整入口"
     ],
     "cases": [
       "FlowTest.ownerReadsReportsAndEditsStock",
       "FlowTest.sellerCatalogIsReadOnlyAndMessageMovesOutOfUnread",
       "FlowTest.privateDraftClearedAtSignOutAndCatalogHasEmptyState",
-      "LocalServiceTest.liveCatalogReportsReadAndFulfillment"
+      "LocalServiceTest.liveCatalogReportsReadAndFulfillment",
+      "CatalogOptionsTest.mixedSkuDetailsHideUnlimitedAndBlockLedger"
     ]
   },
   {
     "id": "staff.StockEditor",
     "name": "调整可售库存",
-    "version": 1,
+    "version": 2,
     "kind": "composable",
     "permission": "admin",
     "signature": "state: WorkspaceController, sku: Product, ledger: StockLedger",
     "source": "composeApp/src/commonMain/kotlin/cafe/Workbench.kt",
     "inputs": [
-      "当前规格及带版本号的库存流水"
+      "有限库存规格、工作台、带版本的流水"
     ],
     "outputs": [
-      "验证袋数和原因，禁止超量出库，失败重试复用提交键"
+      "验证件数和原因，禁止超量出库。失败重试复用提交键"
     ],
     "cases": [
       "FlowTest.ownerReadsReportsAndEditsStock",
       "WorkspaceTest.catalogStockRequiresBossAndFreshLedger",
-      "LocalServiceTest.liveCatalogReportsReadAndFulfillment"
+      "LocalServiceTest.liveCatalogReportsReadAndFulfillment",
+      "CatalogOptionsTest.mixedSkuDetailsHideUnlimitedAndBlockLedger"
     ]
   },
   {
@@ -835,7 +874,7 @@
   {
     "id": "staff.DispatchRow",
     "name": "发货单卡片",
-    "version": 1,
+    "version": 2,
     "kind": "composable",
     "permission": "orderManager",
     "signature": "order: Order, open: () -> Unit",
@@ -844,10 +883,12 @@
       "订单快照及打开事件"
     ],
     "outputs": [
-      "显示客户、状态、豆款袋数、编号、销售、时间和金额，点击查看该订单"
+      "显示客户、状态、豆款袋数、编号、销售、时间和金额，点击查看该订单",
+      "显示本次下单的规格名称，兼容旧订单"
     ],
     "cases": [
-      "FlowTest.dispatchDeskPrioritizesPaidOrdersAndHasNoOtherTabs"
+      "FlowTest.dispatchDeskPrioritizesPaidOrdersAndHasNoOtherTabs",
+      "CatalogOptionsTest.productDraftRequiresCategoryAndFirstSpecWithUniqueAttributes"
     ]
   },
   {
@@ -928,42 +969,47 @@
   {
     "id": "staff.BeanEditor",
     "name": "商品编辑",
-    "version": 1,
+    "version": 2,
     "kind": "composable",
     "permission": "admin",
     "signature": "state: WorkspaceController, initial: BeanDetail?, dismiss: () -> Unit, saved: (String) -> Unit",
     "source": "composeApp/src/commonMain/kotlin/cafe/CatalogEditor.kt",
     "inputs": [
-      "老板会话与可选的原商品"
+      "老板会话、品类、商品、自由属性、描述和标签。新增必须提供首个规格"
     ],
     "outputs": [
-      "提交商品及图片，返回已保存的商品编号"
+      "原子创建商品和首个规格，允许图片为空。切换品类分别暂存属性及标签，编辑保留旧商品的细类和库存"
     ],
     "cases": [
       "CatalogTest.catalogControlsAndInvalidFormByRole",
       "CatalogTest.draftSpecVisibilityAndConcurrentEditOnGo",
-      "AlignmentTest.fileTicketsStayAtTrustedOrigin"
+      "AlignmentTest.fileTicketsStayAtTrustedOrigin",
+      "CatalogOptionsTest.categoryAndProductEditorCaptureOptionalFields",
+      "CatalogOptionsTest.productDraftRequiresCategoryAndFirstSpecWithUniqueAttributes",
+      "CatalogOptionsTest.categoriesAndNamedSpecificationsOnGo"
     ]
   },
   {
     "id": "staff.SpecEditor",
     "name": "规格与预警编辑",
-    "version": 1,
+    "version": 2,
     "kind": "composable",
     "permission": "admin",
     "signature": "state: WorkspaceController, detail: BeanDetail, initial: Product?, dismiss: () -> Unit",
     "source": "composeApp/src/commonMain/kotlin/cafe/CatalogEditor.kt",
     "inputs": [
-      "老板会话、商品、可选规格和并发版本"
+      "老板、商品、可选规格及并发版本、上次有限库存"
     ],
     "outputs": [
-      "以分为单位提交价格，校验规格编码与库存预警，冲突时禁止覆盖"
+      "价格按分提交。空库存为无限，零为售罄，未填编码自动生成。更新携带上次有限库存"
     ],
     "cases": [
       "CatalogTest.exactPricesAndValidatedSkuCodes",
       "CatalogTest.catalogControlsAndInvalidFormByRole",
       "CatalogTest.draftSpecVisibilityAndConcurrentEditOnGo",
-      "CatalogTest.optionalBatchDateAndStockMetadata"
+      "CatalogTest.optionalBatchDateAndStockMetadata",
+      "CatalogOptionsTest.optionalStockZeroAndVersionedStockAreDistinct",
+      "CatalogOptionsTest.categoriesAndNamedSpecificationsOnGo"
     ]
   },
   {
@@ -1135,6 +1181,176 @@
     "cases": [
       "AlignmentTest.exportsAndMembershipRespectRoles",
       "AlignmentTest.webParityAgainstIsolatedGo"
+    ]
+  },
+  {
+    "id": "staff.CatalogNote",
+    "name": "商品多行文本",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "label: String, value: String, busy: Boolean, update: (String) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/CategoryEditor.kt",
+    "inputs": [
+      "字段标签、内容、可用状态及回调"
+    ],
+    "outputs": [
+      "支持描述与逐行输入的属性或标签"
+    ],
+    "cases": [
+      "CatalogOptionsTest.categoryAndProductEditorCaptureOptionalFields"
+    ]
+  },
+  {
+    "id": "staff.CategoryFilter",
+    "name": "品类筛选",
+    "version": 1,
+    "kind": "composable",
+    "permission": "management",
+    "signature": "state: WorkspaceController, selected: String?, select: (String?) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/CategoryEditor.kt",
+    "inputs": [
+      "工作台、所选品类 ID 与选择回调"
+    ],
+    "outputs": [
+      "按品类查看，老板还可管理品类"
+    ],
+    "cases": [
+      "CatalogOptionsTest.categoryAndProductEditorCaptureOptionalFields",
+      "CatalogOptionsTest.categoriesAndNamedSpecificationsOnGo"
+    ]
+  },
+  {
+    "id": "staff.CategoryManager",
+    "name": "品类管理",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "state: WorkspaceController, dismiss: () -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/CategoryEditor.kt",
+    "inputs": [
+      "工作台中的品类目录、关闭回调"
+    ],
+    "outputs": [
+      "列出已有品类并打开新增或编辑表单"
+    ],
+    "cases": [
+      "CatalogOptionsTest.categoryAndProductEditorCaptureOptionalFields",
+      "CatalogOptionsTest.categoriesAndNamedSpecificationsOnGo"
+    ]
+  },
+  {
+    "id": "staff.CategoryEditor",
+    "name": "品类编辑",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "state: WorkspaceController, initial: ProductCategory?, dismiss: () -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/CategoryEditor.kt",
+    "inputs": [
+      "已有品类或新增、工作台及关闭回调"
+    ],
+    "outputs": [
+      "按版本维护品类、属性可选值及多选规则，禁止删除默认及已使用的品类"
+    ],
+    "cases": [
+      "CatalogOptionsTest.categoryOptionValidationAndExplicitRemoval",
+      "CatalogOptionsTest.categoryAndProductEditorCaptureOptionalFields",
+      "CatalogOptionsTest.categoriesAndNamedSpecificationsOnGo"
+    ]
+  },
+  {
+    "id": "staff.CatalogFilterControls",
+    "name": "品类属性筛选",
+    "version": 1,
+    "kind": "composable",
+    "permission": "management",
+    "signature": "groups: List<AttributeOption>, selected: AttributeSelection, expanded: Boolean, toggle: () -> Unit, update: (AttributeSelection) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/CategoryEditor.kt",
+    "inputs": [
+      "当前品类的预设和实际属性值、已选项、展开状态与操作回调"
+    ],
+    "outputs": [
+      "同属性任一值匹配，跨属性同时匹配。搜索叠加筛选，收起保留，清空或切品类重置"
+    ],
+    "cases": [
+      "CatalogOptionsTest.productFiltersCombineValuesWithTextAndResetForAnotherCategory",
+      "CatalogOptionsTest.filtersFoldLegacyCoffeeAndKeepOriginalValues"
+    ]
+  },
+  {
+    "id": "staff.ProductAttributeChoices",
+    "name": "属性值选择",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "category: ProductCategory, option: AttributeOption, current: String, enabled: Boolean, change: (String) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/CategoryEditor.kt",
+    "inputs": [
+      "品类、属性定义及可选值、原值、是否可用和变更回调"
+    ],
+    "outputs": [
+      "直接选择、取消或自由输入属性值，多选用顿号连接，未编辑时保留原值"
+    ],
+    "cases": [
+      "CatalogOptionsTest.categoryChoicesAppearImmediatelyAndKeepFreeText"
+    ]
+  },
+  {
+    "id": "staff.ProductAttributes",
+    "name": "商品自定义属性",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "category: ProductCategory, values: List<CatalogAttribute>, busy: Boolean, update: (List<CatalogAttribute>) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/CategoryEditor.kt",
+    "inputs": [
+      "所选品类、名称与值、忙状态和回调"
+    ],
+    "outputs": [
+      "允许输入或选择品类常用属性并移除单项"
+    ],
+    "cases": [
+      "CatalogOptionsTest.categoryAndProductEditorCaptureOptionalFields",
+      "CatalogOptionsTest.productDraftRequiresCategoryAndFirstSpecWithUniqueAttributes"
+    ]
+  },
+  {
+    "id": "staff.ProductTags",
+    "name": "商品标签",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "presets: List<String>, tags: String, busy: Boolean, update: (String) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/CategoryEditor.kt",
+    "inputs": [
+      "建议标签、当前输入、忙状态和回调"
+    ],
+    "outputs": [
+      "选择建议标签或逐行添加自定义标签"
+    ],
+    "cases": [
+      "CatalogOptionsTest.categoryAndProductEditorCaptureOptionalFields",
+      "CatalogOptionsTest.productDraftRequiresCategoryAndFirstSpecWithUniqueAttributes"
+    ]
+  },
+  {
+    "id": "staff.SpecificationFields",
+    "name": "规格表单",
+    "version": 1,
+    "kind": "composable",
+    "permission": "admin",
+    "signature": "fields: CatalogFields, busy: Boolean, update: (CatalogFields) -> Unit",
+    "source": "composeApp/src/commonMain/kotlin/cafe/CatalogEditor.kt",
+    "inputs": [
+      "名称、价格、可选库存、净含量、编码及字段回调"
+    ],
+    "outputs": [
+      "空库存省略数量与预警，填写库存时可设置预警线"
+    ],
+    "cases": [
+      "CatalogOptionsTest.categoryAndProductEditorCaptureOptionalFields",
+      "CatalogOptionsTest.optionalStockZeroAndVersionedStockAreDistinct"
     ]
   }
 ]

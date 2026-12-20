@@ -13,8 +13,166 @@ const loadCart = async (ctx) => {
 }
 const offline = (request) => request.fail()
 const badQuantities = [0, -1, 1.5, Infinity, NaN, 5, '2', null]
+async function filterCatalog(ctx) {
+  const beans = {
+    ...ctx.product,
+    id: 'single',
+    name: '花园',
+    categoryId: 'coffee',
+    category: '单品 SOE',
+    origin: '肯尼亚',
+    roast: '中烘焙',
+    flavor: '果香、焦糖',
+    process: '水洗',
+  }
+  const gear = {
+    ...ctx.product,
+    id: 'paper',
+    categoryId: 'gear',
+    category: '器具',
+    origin: '',
+    roast: '',
+    flavor: '',
+    name: '滤纸',
+    attributes: [{ name: '材质', value: '棉、竹' }],
+  }
+  ctx.api.products = [
+    beans,
+    {
+      ...beans,
+      id: 'lot',
+      name: '田野',
+      origin: '埃塞俄比亚',
+      attributes: [
+        { name: '烘焙度', value: '深烘' },
+        { name: '风味', value: '坚果' },
+      ],
+    },
+    {
+      ...beans,
+      id: 'blend',
+      name: '花火',
+      category: '拼配',
+      origin: '云南、巴西',
+      roast: '中烘',
+      flavor: '果香、巧克力',
+    },
+    gear,
+    { ...gear, id: 'metal', name: '滤网', attributes: [{ name: '材质', value: '钢' }] },
+  ]
+  const p = await ctx.load('catalog')
+  const at = (handler, name, value) =>
+    p
+      .nodes(handler)
+      .findIndex((node) => node.attr['data-name'] === name && node.attr['data-value'] === value)
+  const category = (name) => p.click('choose', {}, at('choose', name))
+  const option = (name, value) => p.click('toggleValue', {}, at('toggleValue', name, value))
+  const has = (name, value) => at('toggleValue', name, value) >= 0
+  const shown = () => p.data.shown.map((row) => row.id)
+  return { p, category, option, has, shown }
+}
 const cases = {
   catalog: {
+    async groups(ctx) {
+      const { p, category, has, shown } = await filterCatalog(ctx)
+      category('咖啡豆')
+      assert.deepEqual(shown(), ['single', 'lot', 'blend'])
+      assert.equal(p.nodes('toggleValue').length, 0)
+      p.click('toggleFacets')
+      assert(
+        has('产地', '巴西') && has('烘焙度', '中烘') && has('风味', '果香') && has('处理法', '水洗')
+      )
+      assert(!has('烘焙度', '中烘焙') && !has('材质', '棉'))
+      category('单品 SOE')
+      assert.deepEqual(shown(), ['single', 'lot'])
+      category('拼配')
+      assert.deepEqual(shown(), ['blend'])
+      assert.equal(ctx.requests.length, 1)
+    },
+    async combine(ctx) {
+      const { p, category, option, shown } = await filterCatalog(ctx)
+      category('咖啡豆')
+      p.click('toggleFacets')
+      option('烘焙度', '中烘')
+      assert.deepEqual(shown(), ['single', 'blend'])
+      option('烘焙度', '深烘')
+      assert.deepEqual(shown(), ['single', 'lot', 'blend'])
+      option('风味', '果香')
+      assert.deepEqual(shown(), ['single', 'blend'])
+      option('产地', '肯尼亚')
+      assert.deepEqual(shown(), ['single'])
+      option('产地', '肯尼亚')
+      assert.deepEqual(shown(), ['single', 'blend'])
+      p.click('toggleFacets')
+      assert.equal(p.nodes('toggleValue').length, 0)
+      assert.equal(p.data.selected.length, 3)
+      p.click('reset')
+      assert.equal(shown().length, 5)
+      assert.equal(p.data.selected.length, 0)
+    },
+    async narrow(ctx) {
+      const { p, option, has, shown } = await filterCatalog(ctx)
+      p.click('toggleFacets')
+      p.click('search', { value: '云南、巴西' })
+      assert.deepEqual(shown(), ['blend'])
+      p.click('search', { value: '果香、焦糖' })
+      assert.deepEqual(shown(), ['single'])
+      p.click('search', { value: '深烘' })
+      assert.deepEqual(shown(), ['lot'])
+      assert(!has('风味', '果香') && has('风味', '坚果'))
+      p.click('search', { value: '中烘' })
+      assert.deepEqual(shown(), ['single', 'blend'])
+      option('风味', '果香')
+      p.click('search', { value: '花园' })
+      assert.deepEqual(shown(), ['single'])
+      p.click('search', { value: '田野' })
+      assert.equal(shown().length, 0)
+      assert(p.text().includes(ctx.t.noMatch))
+      option('风味', '果香')
+      assert.deepEqual(shown(), ['lot'])
+    },
+    async custom(ctx) {
+      const { p, category, option, shown } = await filterCatalog(ctx)
+      category('器具')
+      p.click('toggleFacets')
+      option('材质', '竹')
+      assert.deepEqual(shown(), ['paper'])
+      p.toggleValue(ctx.event({ name: '材质', value: '下架' }))
+      assert.equal(p.data.selected.length, 1)
+      category('咖啡豆')
+      assert.deepEqual(shown(), ['single', 'lot', 'blend'])
+      assert.equal(p.data.selected.length, 0)
+      ctx.privateFree(p.data)
+    },
+    async refresh(ctx) {
+      const { p, category, option, shown } = await filterCatalog(ctx)
+      category('器具')
+      p.click('toggleFacets')
+      option('材质', '钢')
+      ctx.api.products.pop()
+      await p.onShow()
+      assert.deepEqual(shown(), ['paper'])
+      assert.equal(p.data.selected.length, 0)
+      ctx.api.products.pop()
+      await p.onShow()
+      assert.deepEqual(shown(), ['single', 'lot', 'blend'])
+      assert.equal(p.data.filter, '')
+    },
+    async attributes(ctx) {
+      Object.assign(ctx.product, {
+        attributes: [{ name: '材质', value: '竹纤维' }],
+        tags: ['可堆肥'],
+        description: '漂白工艺',
+      })
+      const p = await ctx.load('catalog')
+      for (const value of ['竹纤维', '可堆肥', '漂白工艺']) {
+        p.click('search', { value })
+        assert.deepEqual(
+          p.data.shown.map((v) => v.id),
+          [ctx.product.id]
+        )
+      }
+    },
     async public({ load, requests, t }) {
       const p = await load('catalog')
       assert.equal(p.data.inset, 36)
@@ -77,6 +235,54 @@ const cases = {
     },
   },
   product: {
+    async nonCoffee(ctx) {
+      Object.assign(ctx.product, {
+        category: '滤纸',
+        name: '锥形滤纸',
+        specName: '50 张装',
+        weightGrams: 0,
+        attributes: [{ name: '材质', value: '竹纤维' }],
+        tags: ['易清洁'],
+        description: '适用锥形杯',
+        origin: '',
+        roast: '',
+        process: '',
+        flavor: '',
+      })
+      const p = await productPage(ctx)
+      for (const text of ['50 张装', '竹纤维', '材质', '易清洁', '适用锥形杯', ctx.t.available])
+        assert(p.text().includes(text))
+      assert(!p.text().includes(ctx.t.taste))
+      p.click('addItem')
+      const cart = await ctx.load('cart')
+      assert(cart.text().includes(ctx.product.specName))
+      assert(!cart.text().includes('0' + ctx.t.gram))
+    },
+    async variant(ctx) {
+      Object.assign(ctx.product, { productId: 'filter', specName: '10 sheets' })
+      Object.assign(ctx.sold, { productId: 'filter', specName: '20 sheets' })
+      const p = await productPage(ctx)
+      p.click('change', { value: 2 })
+      p.click('switchSpec', {}, 1)
+      assert.equal(p.data.item.id, ctx.sold.id)
+      assert.equal(p.data.quantity, 1)
+      assert(p.text().includes(ctx.t.sold))
+      assert.equal((await ctx.load('cart')).data.count, 0)
+    },
+    async unlimited(ctx) {
+      Object.assign(ctx.product, { unlimited: true, available: 0, specName: 'Set' })
+      const p = await productPage(ctx)
+      assert(!p.text().includes(ctx.t.available))
+      assert(!p.text().includes(ctx.t.sold))
+      p.click('change', { value: 12 })
+      p.click('addItem')
+      const cart = await ctx.load('cart')
+      assert.equal(cart.data.count, 12)
+      assert(cart.data.valid)
+      assert(!cart.text().includes(ctx.t.noStock))
+      p.click('buy')
+      assert(ctx.navigation.at(-1).endsWith('quantity=12'))
+    },
     async detail(ctx) {
       const p = await productPage(ctx)
       assert(p.text().includes(ctx.product.name))

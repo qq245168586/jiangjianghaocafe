@@ -1,0 +1,66 @@
+.kb {display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.kb :is(button,select,input) {min-width:0}
+.kb-buttons {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kb-buttons label {display:flex;align-items:center;flex-direction:row;min-width:0;gap:10px}
+.kb-buttons .actions {gap:8px}
+.kb-buttons button,.kb-dialog button {padding:8px 12px;gap:7px}
+.kb-buttons svg,.kb-dialog svg {width:16px;height:16px}
+.kb :is(small,.kb-label span) {color:var(--muted);font-size:12px}
+.kb-buttons small,.kb-paper>small {display:flex;align-items:center;gap:5px}
+.kb-search {flex:1;max-width:560px;min-height:40px}
+.kb-search button {border:none;padding:4px}
+.kb-search input {flex:1;min-width:0;width:100%}
+.kb-search input::-webkit-search-cancel-button {display:none}
+.kb-library {display:grid;grid-template-columns:clamp(217px,21%,304px) minmax(0,1fr);border:1px solid var(--line);border-radius:15px;min-height:470px;overflow:hidden;background:#fff}
+.kb-tree {background:#fffdf9;border-right:1px solid var(--line);padding:16px 12px;min-width:0}
+.kb-tree h3 {margin:25px 11px 8px;font-size:12px;letter-spacing:.1em;color:var(--muted);font-weight:500}
+.kb-tree button,.kb-result {background:transparent;border:0;justify-content:start;text-align:left}
+.kb-tree button {height:39px;padding:0 12px;gap:9px;width:100%}
+.kb-tree small {margin-left:auto}
+.kb-tree svg {width:17px;height:17px}
+.kb-branch,.kb-tree .kb-on {display:flex;align-items:center;border-radius:8px}
+.kb-tree .kb-on {background:var(--tint);color:var(--accent);font-weight:600}
+.kb-tree button:hover,.kb-result:hover {background:var(--paper)}
+.kb-branch span {overflow:hidden;text-overflow:ellipsis}
+.kb-tree .kb-pencil {flex:none;width:28px;padding:0 5px;color:var(--muted)}
+.kb-pencil svg {width:14px;height:14px}
+.kb-list {min-width:0;padding:6px 24px 26px}
+.kb-label {display:flex;gap:9px;align-items:baseline;padding:17px 8px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.kb-label h2 {overflow-wrap:anywhere}
+.kb-label small {margin-left:auto}
+.kb-result {width:100%;padding:17px 9px;gap:14px;border-bottom:1px solid var(--line);border-radius:0;white-space:normal;overflow-wrap:anywhere}
+.kb-result div {flex:1;min-width:0}
+.kb-result small {display:block;margin-top:5px}
+.kb-result b {font-size:16px;font-weight:600}
+.kb-result>svg:first-child {color:var(--accent);background:var(--tint);padding:8px;border-radius:9px;width:35px;height:35px}
+.kb-result>svg:last-child {color:#b6a99c}
+.kb-result p {font-size:14px;color:var(--ink);line-height:1.8}
+.kb mark {background:#ffe3a8;color:#613918;border-radius:2px;scroll-margin:20vh}
+.kb-empty {text-align:center;padding:clamp(50px,10vh,130px) 0 40px}
+.kb-empty svg {border-radius:50%;width:62px;height:62px;padding:16px;background:var(--tint);color:var(--accent);margin-bottom:14px}
+.kb-empty h3 {font-size:17px;font-weight:600}
+.kb-dialog {height:auto;max-height:90dvh;width:min(428px,94%);border-radius:16px;margin:auto;padding:26px}
+.kb-dialog .actions {justify-content:end}
+.kb-danger {color:#a8361c;margin-right:auto}
+.kb-alert {color:#913716;padding:10px 14px;background:#fff1dd;border-radius:10px}
+.kb-alert button {margin-left:10px}
+.kb-paper {padding:clamp(18px,3.3vw,50px);border-radius:14px;background:white;min-width:0;overflow-wrap:anywhere;border:1px solid var(--line)}
+.kb-paper>h2,.kb-title {font-size:clamp(21px,2vw,29px);font-weight:600;line-height:1.4}
+.kb-paper>h2 {margin:12px 0 8px}
+.kb-title {width:100%;border:0;padding:0 0 12px;margin-bottom:12px;border-radius:0}
+.kb-paper .article-reader {border-top:1px solid var(--line);margin-top:23px;padding:24px 0;max-width:88ch}
+.kb-writing select {max-width:min(47vw,420px)}
+@media(max-width:960px) {
+  .kb-buttons .kb-search {flex-basis:100%;max-width:none}
+  .kb-library {grid-template-columns:minmax(0,1fr)}
+  .kb-tree {border-right:0;border-bottom:1px solid var(--line);max-height:196px;overflow:auto;padding:10px}
+  .kb-tree h3 {margin-top:10px}
+  .kb-list {padding:0 10px 14px}
+  .kb-empty {padding:38px 15px}
+  .kb-result {gap:8px}
+  .kb-result>svg:last-child {display:none}
+  .kb-buttons .actions button {font-size:13px;padding:7px 9px;gap:5px}
+  .kb-paper {padding:15px}
+  .kb-writing .kb-paper {padding:12px 8px}
+  .kb-writing .kb-title {font-size:20px}
+}

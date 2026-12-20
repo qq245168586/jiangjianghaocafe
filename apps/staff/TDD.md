@@ -2,7 +2,11 @@
 
 iOS、Android 和鸿蒙使用同一份 Kotlin 业务页面。本记录覆盖本地开发版已实现的页面、控件和调用逻辑。产品设计稿包含的其他规划状态仍以研发评审为准。
 
-[56 项契约](contracts.json) · [共享界面](composeApp/src/commonMain/kotlin/cafe/) · [中文资源](resources/zh-Hans.json) · [交互测试](composeApp/src/jvmTest/kotlin/cafe/) · [领域测试](composeApp/src/commonTest/kotlin/cafe/DomainTest.kt)
+[66 项契约](contracts.json) · [共享界面](composeApp/src/commonMain/kotlin/cafe/) · [中文资源](resources/zh-Hans.json) · [交互测试](composeApp/src/jvmTest/kotlin/cafe/) · [领域测试](composeApp/src/commonTest/kotlin/cafe/DomainTest.kt)
+
+## 三端统一设备会话 · 2026-12-20
+
+`staff.StaffSession` 和 `staff.StaffApi` 现为第 3 版。共享层独立决定会话协议，平台只实现本机凭据的位置和读写。新增的两项回归覆盖未安装或锁定安全存储、服务重启后撤销同一次登录。见[三端测试用例与每轮结果](../../docs/qa/device-session/README.md)。
 
 ## 怎么复测
 
@@ -13,7 +17,7 @@ source apps/staff/env.sh
 node tools/check-kmp.cjs
 ~~~
 
-完整执行应得到 62 项通过，失败与跳过均为零。报告在 apps/staff/composeApp/build/reports/tests/jvmTest/index.html。单独运行 Gradle 不提供临时服务环境时，六个 Go 联调用例会跳过。只需复测部分功能时，可在 apps/staff 中指定测试类。
+完整执行应得到 81 项通过，失败与跳过均为零。报告在 apps/staff/composeApp/build/reports/tests/jvmTest/index.html。单独运行 Gradle 不提供临时服务环境时，需要该服务的联调用例会跳过。只需复测部分功能时，可在 apps/staff 中指定测试类。
 
 ~~~sh
 source env.sh
@@ -96,7 +100,27 @@ node apps/staff/scripts/test-ios-alerts.cjs "$SIMULATOR_UDID"
 
 ## 隐私和验证边界
 
-界面业务字段使用类型化模型，中文文案由 [Gradle 生成器](gradle/staff-env.gradle.kts) 从单一资源生成键。构建目录中的自动生成文件不手改。账号凭据只驻留内存，客户电话进入工作台时脱敏，建档草稿不写可恢复状态。网络客户端禁用自动跳转，远端要求 HTTPS。本机 HTTP 只用于虚构测试数据。退出后若网络中断，远端撤销可能未送达，依靠服务端会话到期限制有效期。本机不保存旧令牌重试。
+界面业务字段使用类型化模型，中文文案由 [Gradle 生成器](gradle/staff-env.gradle.kts) 从单一资源生成键。构建目录中的自动生成文件不手改。访问令牌只驻留内存，iOS 钥匙串中的分环境刷新凭据与用户自选保存的密码相互独立。客户电话进入工作台时脱敏，建档草稿不写可恢复状态。网络客户端禁用自动跳转，远端要求 HTTPS。本机 HTTP 只用于虚构测试数据。退出后若网络中断，远端撤销可能未送达，依靠服务端会话到期限制有效期。本机不保存旧令牌重试。
+
+## 2026-12-20 · iOS 设备会话
+
+本轮 [设备会话测试](composeApp/src/jvmTest/kotlin/cafe/DeviceSessionTest.kt) 对应 `staff.StaffSession` 第 2 版。首轮因未提供刷新凭据存取接口和恢复方法，尚不能编译。第二轮的模拟已读与设备登记回执缺少 `state` 和 `version`，5 项中 2 项失败。按现有接口补全回执后全部通过。再补工作台冷启动和本机 Go 联调用例，重跑全套共享层测试，共 79 项通过，无跳过。
+
+| 场景 | 预期与本机实测 |
+| --- | --- |
+| 登录、轮换、退出 | 仅使用响应头凭据，刷新只发设备模式及刷新凭据，轮换后撤销当前设备会话 |
+| 重新打开 App | 同一 HTTPS 源站使用有效凭据恢复用户并加载工作台，其他源站不读取原凭据 |
+| 并行请求与推送 | 并发遇到未认证时只刷新一次，原管理客户端可继续登记推送 |
+| 写入失败 | 401 后只重放一次，403 与 500 原样返回，不重放 |
+| 过期与断网 | 过期清除刷新凭据，服务暂时不可用时保留凭据 |
+| 退出与延迟续签 | 退出后到达的刷新结果不能重新登录或写回钥匙串 |
+| 本机 Go | 登录、读取订单、续签、旧凭据拒绝、退出、退出后拒绝续签均通过，回环地址不持久化 |
+
+运行 `source apps/staff/env.sh && node tools/check-kmp.cjs` 从根目录复测。JVM 通过测试替身验证存取调用。
+
+### iPhone 17 模拟器与 HTTPS 测试站
+
+使用 Test 配置、本机临时签名和更新后的深圳服务运行 `WorkspaceTests.testAllStaffRoles`，130.457 秒通过。老板检查品类、新品表单及空表单校验。销售登录时不勾选记住密码，结束进程后重新启动，自动恢复到工作台并进入只读商品页。销售主动退出后再结束进程并启动，回到登录页。订单管理员登录后进入发货工作台，检查订单详情后退出。没有保存商品或变更订单。模拟器使用系统钥匙串，尚未在实体 iPhone 重复本轮验收。
 
 三端构建及宿主检查与共享界面的 JVM 自动化分开验收。没有用三台真实设备各执行一轮。鸿蒙 HAP 未签名，iOS 是模拟器调试包。管理应用不发起付款，不提供任何客户端确认收款入口。真实微信登录、支付、第三方推送均不在此轮测试内。
 

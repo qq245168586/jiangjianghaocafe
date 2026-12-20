@@ -21,7 +21,11 @@ func (s *Service) Products() []Product {
 	result := make([]Product, 0)
 	for _, p := range s.data.Products {
 		if s.data.forSale(p.ID) {
-			result = append(result, p)
+			view := p.view()
+			if sku, ok := s.data.Catalog.Specs[p.ID]; ok {
+				view.ProductID = sku.BeanID
+			}
+			result = append(result, view)
 		}
 	}
 	return result
@@ -35,7 +39,7 @@ func (st *state) product(id string) (*Product, bool) {
 	return nil, false
 }
 func (p Product) line(quantity int) Line {
-	return Line{ArtworkKey: p.ArtworkKey, SKUID: p.ID, Name: p.Name, Quantity: quantity, PriceFen: p.PriceFen, WeightGrams: p.WeightGrams}
+	return Line{SpecName: p.SpecName, ArtworkKey: p.ArtworkKey, SKUID: p.ID, Name: p.Name, Quantity: quantity, PriceFen: p.PriceFen, WeightGrams: p.WeightGrams}
 }
 
 func (st *state) activeStaff(actor User) bool {
@@ -141,10 +145,19 @@ func (st *state) reserve(requests []LineRequest) ([]Line, error) {
 		if p.PriceFen != line.ExpectedPriceFen {
 			return nil, PriceChanged
 		}
-		if line.Quantity > p.Available {
-			return nil, InsufficientStock
+		if p.Unlimited {
+			if line.Quantity > maxShelfBags {
+				return nil, InvalidInput
+			}
+			if i, ok := positions[p.ID]; ok && line.Quantity > maxShelfBags-items[i].Quantity {
+				return nil, InvalidInput
+			}
+		} else {
+			if line.Quantity > p.Available {
+				return nil, InsufficientStock
+			}
+			p.Available -= line.Quantity
 		}
-		p.Available -= line.Quantity
 		if i, ok := positions[p.ID]; ok {
 			items[i].Quantity += line.Quantity
 			continue
@@ -208,10 +221,24 @@ func (s *Service) Submit(actor User, key string, input OrderRequest) (Order, err
 			return Order{}, InvalidInput
 		}
 		o.TotalFen += freight
-		st.Orders[o.ID] = orderRecord{Order: o, ShipTo: customer, FreightFen: freight}
+		row := orderRecord{Order: o, ShipTo: customer, FreightFen: freight}
 		for _, item := range items {
-			st.recordMovement(item.SKUID, -item.Quantity, "RESERVE", actor.ID, o.CreatedAt)
+			p, _ := st.product(item.SKUID)
+			epoch := st.Catalog.Specs[item.SKUID].StockEpoch
+			if p.Unlimited {
+				epoch = untrackedStock
+			}
+			if epoch != 0 {
+				if row.StockEpochs == nil {
+					row.StockEpochs = map[string]int{}
+				}
+				row.StockEpochs[item.SKUID] = epoch
+			}
+			if !p.Unlimited {
+				st.recordMovement(item.SKUID, -item.Quantity, "RESERVE", actor.ID, o.CreatedAt)
+			}
 		}
+		st.Orders[o.ID] = row
 		st.audit(actor, "placeOrder", o.ID, o.CreatedAt)
 		st.Submissions[scope] = submission{OrderID: o.ID, Digest: digest}
 		// Seed imports create inbox history only. Only a new checkout queues alerts.

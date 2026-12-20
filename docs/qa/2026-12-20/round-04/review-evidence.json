@@ -1,0 +1,6835 @@
+{
+  "go": [
+    "TestAPNSConfigOptIn",
+    "TestAPNSHTTP2AuthenticatedPrivacy",
+    "TestAPNSResponses",
+    "TestAccessLogTracksVerifiedActorAndClient",
+    "TestAdminCatalogCanEditSpecWithoutLosingThreshold",
+    "TestAutomaticPaymentAndShipment",
+    "TestBootstrapStaffHasNoFastHash",
+    "TestBoundaryFiniteRefundAtCapacity",
+    "TestBoundaryFiniteRefundAtCapacity/adjustment",
+    "TestBoundaryFiniteRefundAtCapacity/spec",
+    "TestBoundaryMissingBeanVersion",
+    "TestBoundaryUnlimitedThreshold",
+    "TestBoundaryUnlimitedThreshold/create",
+    "TestBoundaryUnlimitedThreshold/switch",
+    "TestCatalogConcurrentAdjustmentSingleLedgerEntry",
+    "TestCatalogDraftPriceAndIdempotentMovement",
+    "TestCatalogExportRevokedAfterPasswordOrAccessChange",
+    "TestCatalogHTTPRequiredFieldsAndRoleBoundary",
+    "TestCatalogIntegerAndDateBoundaries",
+    "TestCatalogQuoteSharesPricingAndDoesNotReserve",
+    "TestCatalogReportRejectsAmbiguousQueryAndServesScopedCSV",
+    "TestCatalogReportsAndScopedDownload",
+    "TestCatalogReportsBeijingSettlementDay",
+    "TestCategoriesRouteAndStockWireFormat",
+    "TestClientBytesScopedAndExpiring",
+    "TestClientDemoAddressNormalization",
+    "TestClientEnrollmentByVerifiedMobile",
+    "TestClientEvidenceACLAndGrantEpoch",
+    "TestClientInvitationAndRevocation",
+    "TestClientRevocationsAndIdentity",
+    "TestClientStorageAPIAuthorization",
+    "TestClientStoreAndPermissions",
+    "TestCompletionAndWindow",
+    "TestConcurrentPreShipmentRefundSettlement",
+    "TestConcurrentRegistration",
+    "TestConcurrentSubmitAndLastUnit",
+    "TestCredentialChallengeSingleUse",
+    "TestCredentialExpiryAndCapacity",
+    "TestCredentialReplayRace",
+    "TestCredentialValidation",
+    "TestCustomerEndpoints",
+    "TestDeviceOrderDelivery",
+    "TestDeviceTransportHint",
+    "TestFulfillmentBoundaries",
+    "TestIndependentPasswordSalts",
+    "TestInspectionProtectsPendingRefundCapacity",
+    "TestIsolationAndInvalidBodies",
+    "TestLocalAccess",
+    "TestLocalOrderFlow",
+    "TestManagedCategoryLifecycle",
+    "TestManagedProductAtomicDraftAndMetadata",
+    "TestManagedProductLegacyAttributeLengths",
+    "TestManagedProductShowcaseReopen",
+    "TestMessageReadReceiptIsScopedAndOptional",
+    "TestMissingCredentialDoesNotInitializeDisk",
+    "TestMockPaymentCannotSettleOrOversell",
+    "TestMockScenariosOnlySettledOrdersCountAsPaid",
+    "TestMockScenariosRequireOptInAndReserveUntilExpiry",
+    "TestNamedSKUConcurrentEditorAndBuyer",
+    "TestNamedSKUInventoryAndHistory",
+    "TestNamedSKUModeChangesAndRefund",
+    "TestNamedSKUUnlimitedExpiryAndReturn",
+    "TestNoSensitiveEcho",
+    "TestNormalizeCreditCode",
+    "TestOrderExpiry",
+    "TestOrderManagerConcurrentDispatch",
+    "TestOrderManagerDispatchGuards",
+    "TestOrderManagerInvitationWithoutBootstrap",
+    "TestOrderManagerIsStaffButNeverSales",
+    "TestOrderManagerPermissions",
+    "TestOrderManagerSnapshotUpgrade",
+    "TestPaymentBoundary",
+    "TestPaymentBoundary/another-channel",
+    "TestPaymentBoundary/bad-nonce",
+    "TestPaymentBoundary/damaged-ciphertext",
+    "TestPaymentBoundary/double-signature",
+    "TestPaymentBoundary/forged-signature",
+    "TestPaymentBoundary/missing-id",
+    "TestPaymentBoundary/missing-resource",
+    "TestPaymentBoundary/modified-body",
+    "TestPaymentBoundary/not-paid",
+    "TestPaymentBoundary/oversize",
+    "TestPaymentBoundary/plaintext-transport",
+    "TestPaymentBoundary/stale",
+    "TestPaymentBoundary/wrong-amount",
+    "TestPaymentBoundary/wrong-app",
+    "TestPaymentBoundary/wrong-currency",
+    "TestPaymentBoundary/wrong-event",
+    "TestPaymentBoundary/wrong-http-verb",
+    "TestPaymentBoundary/wrong-key-id",
+    "TestPaymentBoundary/wrong-merchant",
+    "TestPaymentBoundary/wrong-order",
+    "TestProductVersionCompatibility",
+    "TestPublishedProductPhotoOnlyForActiveSales",
+    "TestPushCommitScopedAndReplay",
+    "TestPushOwnerIsAdminAndDeviceIsUnique",
+    "TestPushRecheckOnRetry",
+    "TestPushRecheckOnRetry/expiry",
+    "TestPushRecheckOnRetry/invalid",
+    "TestPushRecheckOnRetry/mute",
+    "TestPushRecheckOnRetry/read",
+    "TestPushRecheckOnRetry/remove",
+    "TestPushRecheckOnRetry/reset",
+    "TestPushRecheckOnRetry/retry",
+    "TestPushRecheckOnRetry/rotation",
+    "TestPushRecheckOnRetry/session",
+    "TestPushRecheckOnRetry/switch",
+    "TestRedirectConfig",
+    "TestRedirectToPinnedAdmin",
+    "TestRefundAtLegacyOverCapacity",
+    "TestRefundBoundaryAndSingleRestock",
+    "TestRefundBoundaryAndSingleRestock/damaged-ciphertext",
+    "TestRefundBoundaryAndSingleRestock/forged-signature",
+    "TestRefundBoundaryAndSingleRestock/not-refunded",
+    "TestRefundBoundaryAndSingleRestock/stale",
+    "TestRefundBoundaryAndSingleRestock/valid",
+    "TestRefundBoundaryAndSingleRestock/wrong-app",
+    "TestRefundBoundaryAndSingleRestock/wrong-currency",
+    "TestRefundBoundaryAndSingleRestock/wrong-event",
+    "TestRefundBoundaryAndSingleRestock/wrong-merchant",
+    "TestRefundBoundaryAndSingleRestock/wrong-order",
+    "TestRefundBoundaryAndSingleRestock/wrong-out-no",
+    "TestRefundBoundaryAndSingleRestock/wrong-sum",
+    "TestRefundBoundaryAndSingleRestock/wrong-trade",
+    "TestRefuseUnsafeHTTP",
+    "TestRejectUnprotectedStaffCredentials",
+    "TestReturnWindowInspectionAndProof",
+    "TestRevokeOnlyCurrentSession",
+    "TestSalesReportQueryPreflight",
+    "TestSeedShowcaseAbortsAtomically",
+    "TestSeedShowcaseConcurrent",
+    "TestSeedShowcasePreservesAndExtendsCatalog",
+    "TestSeedShowcaseSettlementAndRestart",
+    "TestShowcaseDatabase",
+    "TestShowcaseMedia",
+    "TestSnapshotAuthenticatedRecovery",
+    "TestSnapshotRequiresExternalKey",
+    "TestSnapshotRestartAndFailedPersistence",
+    "TestStaffLifecycle",
+    "TestStagingReadsOnlyWebBundle",
+    "TestStagingRequiresExplicitRuntime",
+    "TestStockHeaderIsScopedAndIndependentOfReservations",
+    "TestStrictOpenAPIFields",
+    "TestStrictRequestKeysAndSecrets",
+    "TestSubmitAtomicPricingAndIdempotency",
+    "TestTLSConcurrentNotification",
+    "TestUnlimitedLegacyThresholdRead",
+    "TestVisibilityAndTransfer"
+  ],
+  "sdk": [
+    "adjustStock",
+    "catalog",
+    "categories",
+    "createBean",
+    "createCategory",
+    "createCustomer",
+    "customer",
+    "customers",
+    "deleteCategory",
+    "editSku",
+    "employees",
+    "getExport",
+    "health",
+    "invite",
+    "inviteStaff",
+    "loginChallenge",
+    "logout",
+    "markRead",
+    "messages",
+    "miniLogin",
+    "miniOrder",
+    "miniOrders",
+    "movements",
+    "newExport",
+    "ocr",
+    "placeOrder",
+    "printCopy",
+    "products",
+    "publish",
+    "readFile",
+    "reports",
+    "sales",
+    "settings",
+    "ship",
+    "staffLogin",
+    "staffOrder",
+    "staffOrders",
+    "staffParcel",
+    "staffPayment",
+    "transfer",
+    "updateBean",
+    "updateCategory",
+    "updateSettings",
+    "upload"
+  ],
+  "http": [
+    {
+      "id": "staffLogin.sales.replayed",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffLogin.admin.replayed",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffLogin.order_manager.replayed",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "health.guest.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "miniLogin.guest.emptyCredential",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "miniLogin.guest.invalidCredential",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "miniLogin.guest.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "miniLogin.guest.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "miniLogin.guest.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "miniLogin.guest.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "miniLogin.guest.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "miniLogin.guest.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "miniLogin.guest.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "miniLogin.guest.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "miniLogin.guest.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "miniLogin.guest.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "miniLogin.guest.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "products.guest.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "customer.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "customer.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "customer.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "customer.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "customer.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "customer.buyer.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "placeOrder.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "placeOrder.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "placeOrder.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "placeOrder.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "placeOrder.buyer.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.missing:customerVersion",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.missing:items",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.missing:items/0/skuId",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.missing:items/0/quantity",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.missing:items/0/expectedPriceFen",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "miniOrders.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "miniOrders.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "miniOrders.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "miniOrders.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "miniOrders.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "miniOrders.buyer.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "miniOrder.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "miniOrder.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "miniOrder.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "miniOrder.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "miniOrder.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "miniOrder.buyer.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "loginChallenge.guest.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffLogin.guest.emptyCredential",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffLogin.guest.invalidCredential",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "staffLogin.guest.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffLogin.guest.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffLogin.guest.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffLogin.guest.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffLogin.guest.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffLogin.guest.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffLogin.guest.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffLogin.guest.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffLogin.guest.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffLogin.guest.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffLogin.guest.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "sales.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "sales.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "sales.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "sales.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "sales.sales.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "customers.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "customers.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "customers.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "customers.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "customers.sales.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "createCustomer.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "createCustomer.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "createCustomer.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "createCustomer.sales.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.missing:type",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.missing:name",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.missing:creditCode",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.missing:licenseRef",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.missing:contact",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.missing:phone",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.missing:address",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCustomer.sales.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "transfer.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "transfer.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "transfer.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "transfer.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "transfer.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "transfer.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "transfer.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "transfer.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "transfer.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "transfer.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "transfer.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "transfer.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "transfer.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "transfer.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "transfer.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "transfer.admin.missing:salesId",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "transfer.admin.missing:version",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "transfer.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffOrders.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "staffOrders.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "staffOrders.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "staffOrders.sales.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffOrder.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "staffOrder.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "staffOrder.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "staffOrder.sales.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "ship.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "ship.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "ship.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "ship.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "ship.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "ship.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "ship.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "ship.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "ship.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "ship.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "ship.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "ship.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "ship.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "ship.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "ship.admin.missing:carrier",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "ship.admin.missing:trackingNo",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "ship.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "correctShipment.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "correctShipment.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "correctShipment.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "correctShipment.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "correctShipment.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "correctShipment.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "correctShipment.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "correctShipment.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "correctShipment.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "correctShipment.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "correctShipment.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "correctShipment.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "correctShipment.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "correctShipment.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "correctShipment.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "correctShipment.admin.missing:trackingNo",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "correctShipment.admin.missing:carrier",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "correctShipment.admin.missing:reason",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "correctShipment.admin.missing:version",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "correctShipment.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "messages.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "messages.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "messages.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "messages.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "messages.sales.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "productDetail.guest.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "resolveSales.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "resolveSales.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "resolveSales.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "resolveSales.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "resolveSales.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "resolveSales.buyer.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "enroll.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "enroll.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "enroll.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "enroll.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "enroll.buyer.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.missing:salesCode",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.missing:proof",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.missing:profile",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.missing:profile/type",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.missing:profile/name",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.missing:profile/creditCode",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.missing:profile/licenseRef",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.missing:profile/contact",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.missing:profile/phone",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.missing:profile/address",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "enroll.buyer.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "acceptInvite.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "acceptInvite.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "acceptInvite.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "acceptInvite.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "acceptInvite.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "acceptInvite.buyer.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "acceptInvite.buyer.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "acceptInvite.buyer.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "acceptInvite.buyer.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "acceptInvite.buyer.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "acceptInvite.buyer.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "acceptInvite.buyer.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "acceptInvite.buyer.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "acceptInvite.buyer.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "acceptInvite.buyer.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "acceptInvite.buyer.missing:inviteId",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "acceptInvite.buyer.missing:proof",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "acceptInvite.buyer.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addresses.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "addresses.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "addresses.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "addresses.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "addresses.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "addresses.buyer.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "addAddress.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "addAddress.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "addAddress.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "addAddress.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "addAddress.buyer.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.missing:storeName",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.missing:contact",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.missing:phone",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.missing:province",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.missing:city",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.missing:district",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.missing:detail",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.missing:isDefault",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "addAddress.buyer.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "editAddress.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "editAddress.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "editAddress.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "editAddress.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "editAddress.buyer.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.missing:storeName",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.missing:contact",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.missing:phone",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.missing:province",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.missing:city",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.missing:district",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.missing:detail",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.missing:isDefault",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editAddress.buyer.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "buyerPermit.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "buyerPermit.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "buyerPermit.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "buyerPermit.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "buyerPermit.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "buyerPermit.buyer.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "buyerPermit.buyer.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "buyerPermit.buyer.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "buyerPermit.buyer.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "buyerPermit.buyer.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "buyerPermit.buyer.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "buyerPermit.buyer.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "buyerPermit.buyer.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "buyerPermit.buyer.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "buyerPermit.buyer.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "buyerPermit.buyer.missing:kind",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "buyerPermit.buyer.missing:number",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "buyerPermit.buyer.missing:fileRef",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "buyerPermit.buyer.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "quote.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "quote.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "quote.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "quote.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "quote.buyer.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.missing:customerVersion",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.missing:storeId",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.missing:items",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.missing:items/0/skuId",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.missing:items/0/quantity",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.missing:items/0/expectedPriceFen",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "quote.buyer.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "preparePay.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "preparePay.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "preparePay.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "preparePay.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "preparePay.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "preparePay.buyer.unexpectedBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "paymentState.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "paymentState.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "paymentState.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "paymentState.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "paymentState.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "paymentState.buyer.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "cancelOrder.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "cancelOrder.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "cancelOrder.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "cancelOrder.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "cancelOrder.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "cancelOrder.buyer.unexpectedBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "miniParcel.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "miniParcel.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "miniParcel.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "miniParcel.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "miniParcel.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "miniParcel.buyer.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "receive.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "receive.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "receive.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "receive.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "receive.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "receive.buyer.unexpectedBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "newCase.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "newCase.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "newCase.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "newCase.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "newCase.buyer.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.missing:type",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.missing:reason",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.missing:items",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.missing:items/0/skuId",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.missing:items/0/quantity",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "caseDetail.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "caseDetail.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "caseDetail.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "caseDetail.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "caseDetail.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "caseDetail.buyer.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "returnParcel.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "returnParcel.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "returnParcel.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "returnParcel.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "returnParcel.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "returnParcel.buyer.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "returnParcel.buyer.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "returnParcel.buyer.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "returnParcel.buyer.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "returnParcel.buyer.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "returnParcel.buyer.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "returnParcel.buyer.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "returnParcel.buyer.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "returnParcel.buyer.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "returnParcel.buyer.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "returnParcel.buyer.missing:carrier",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "returnParcel.buyer.missing:trackingNo",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "returnParcel.buyer.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invoice.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "invoice.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "invoice.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "invoice.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "invoice.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "invoice.buyer.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invoice.buyer.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invoice.buyer.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invoice.buyer.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invoice.buyer.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invoice.buyer.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invoice.buyer.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invoice.buyer.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invoice.buyer.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invoice.buyer.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invoice.buyer.missing:title",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invoice.buyer.missing:taxId",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invoice.buyer.missing:email",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invoice.buyer.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "buyerMessages.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "buyerMessages.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "buyerMessages.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "buyerMessages.admin.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "buyerMessages.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "buyerMessages.buyer.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "customerDetail.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "customerDetail.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "customerDetail.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "customerDetail.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "customerDetail.sales.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "editCustomer.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "editCustomer.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "editCustomer.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "editCustomer.sales.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.sales.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.sales.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.sales.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.sales.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.sales.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.sales.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.sales.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.sales.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.sales.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.sales.missing:version",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.sales.missing:name",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.sales.missing:contact",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.sales.missing:phone",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.sales.missing:address",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editCustomer.sales.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "replaceLicense.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "replaceLicense.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "replaceLicense.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "replaceLicense.sales.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.sales.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.sales.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.sales.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.sales.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.sales.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.sales.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.sales.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.sales.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.sales.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.sales.missing:version",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.sales.missing:licenseRef",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.sales.missing:name",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.sales.missing:type",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.sales.missing:reason",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "replaceLicense.sales.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "newStore.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "newStore.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "newStore.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "newStore.sales.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.missing:storeName",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.missing:contact",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.missing:phone",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.missing:province",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.missing:city",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.missing:district",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.missing:detail",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.missing:isDefault",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newStore.sales.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffPermit.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "staffPermit.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "staffPermit.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "staffPermit.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "staffPermit.sales.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffPermit.sales.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffPermit.sales.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffPermit.sales.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffPermit.sales.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffPermit.sales.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffPermit.sales.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffPermit.sales.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffPermit.sales.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffPermit.sales.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffPermit.sales.missing:kind",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffPermit.sales.missing:number",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffPermit.sales.missing:fileRef",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffPermit.sales.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invite.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "invite.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "invite.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "invite.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "invite.sales.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invite.sales.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invite.sales.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invite.sales.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invite.sales.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invite.sales.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invite.sales.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invite.sales.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invite.sales.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invite.sales.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invite.sales.missing:mobile",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invite.sales.missing:version",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "invite.sales.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "revokeBuyer.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "revokeBuyer.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "revokeBuyer.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "revokeBuyer.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "followup.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "followup.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "followup.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "followup.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "followup.sales.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "followup.sales.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "followup.sales.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "followup.sales.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "followup.sales.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "followup.sales.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "followup.sales.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "followup.sales.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "followup.sales.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "followup.sales.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "followup.sales.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffPayment.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "staffPayment.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "staffPayment.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "staffPayment.sales.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "staffParcel.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "staffParcel.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "staffParcel.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "staffParcel.sales.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "cases.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "cases.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "cases.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "cases.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "cases.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "cases.admin.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "manageCase.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "manageCase.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "manageCase.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "manageCase.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "manageCase.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "manageCase.admin.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "requestReturn.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "requestReturn.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "requestReturn.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "requestReturn.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "requestReturn.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "requestReturn.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "requestReturn.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "requestReturn.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "requestReturn.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "requestReturn.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "requestReturn.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "requestReturn.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "requestReturn.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "requestReturn.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "requestReturn.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "requestReturn.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inspect.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "inspect.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "inspect.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "inspect.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "inspect.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "inspect.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inspect.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inspect.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inspect.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inspect.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inspect.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inspect.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inspect.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inspect.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inspect.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inspect.admin.missing:version",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inspect.admin.missing:restock",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inspect.admin.missing:restock/0/skuId",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inspect.admin.missing:restock/0/quantity",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inspect.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "refund.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "refund.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "refund.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "refund.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "refund.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.admin.missing:version",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.admin.missing:proof",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.admin.missing:freightFen",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "closeCase.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "closeCase.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "closeCase.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "closeCase.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "closeCase.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "closeCase.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "closeCase.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "closeCase.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "closeCase.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "closeCase.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "closeCase.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "closeCase.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "closeCase.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "closeCase.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "closeCase.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "closeCase.admin.missing:reason",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "closeCase.admin.missing:version",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "closeCase.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "issueInvoice.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "issueInvoice.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "issueInvoice.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "issueInvoice.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "issueInvoice.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "issueInvoice.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "issueInvoice.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "issueInvoice.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "issueInvoice.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "issueInvoice.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "issueInvoice.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "issueInvoice.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "issueInvoice.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "issueInvoice.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "issueInvoice.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "issueInvoice.admin.missing:number",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "issueInvoice.admin.missing:issuedAt",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "issueInvoice.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "categories.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "categories.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "categories.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "categories.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "categories.sales.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCategory.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "createCategory.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "createCategory.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "createCategory.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "createCategory.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "createCategory.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCategory.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCategory.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCategory.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCategory.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCategory.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCategory.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCategory.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCategory.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCategory.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCategory.admin.missing:name",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCategory.admin.missing:attributeNames",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCategory.admin.missing:tags",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createCategory.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateCategory.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "updateCategory.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "updateCategory.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "updateCategory.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "updateCategory.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "updateCategory.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateCategory.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateCategory.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateCategory.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateCategory.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateCategory.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateCategory.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateCategory.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateCategory.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateCategory.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateCategory.admin.missing:name",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateCategory.admin.missing:attributeNames",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateCategory.admin.missing:tags",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateCategory.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "deleteCategory.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "deleteCategory.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "deleteCategory.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "deleteCategory.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "deleteCategory.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "catalog.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "catalog.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "catalog.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "catalog.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "catalog.sales.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "createBean.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "createBean.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "createBean.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "createBean.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "createBean.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.missing:name",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.missing:origin",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.missing:category",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.missing:roast",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.missing:flavor",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.missing:mainImage",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "createBean.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "updateBean.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "updateBean.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "updateBean.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "updateBean.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "updateBean.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.missing:name",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.missing:origin",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.missing:category",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.missing:roast",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.missing:flavor",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.missing:mainImage",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateBean.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "publish.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "publish.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "publish.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "publish.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "publish.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "publish.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "publish.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "publish.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "publish.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "publish.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "publish.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "publish.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "publish.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "publish.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "publish.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "publish.admin.missing:visible",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "publish.admin.missing:version",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "publish.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editSku.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "editSku.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "editSku.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "editSku.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "editSku.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "editSku.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editSku.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editSku.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editSku.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editSku.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editSku.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editSku.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editSku.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editSku.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editSku.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editSku.admin.missing:code",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editSku.admin.missing:weightGrams",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editSku.admin.missing:priceFen",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editSku.admin.missing:threshold",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "editSku.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "adjustStock.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "adjustStock.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "adjustStock.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "adjustStock.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "adjustStock.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.admin.missing:quantityDelta",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.admin.missing:reason",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.admin.missing:version",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "movements.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "movements.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "movements.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "movements.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "movements.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "movements.admin.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "reports.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "reports.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "reports.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "reports.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "reports.sales.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newExport.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "newExport.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "newExport.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "newExport.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "newExport.sales.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newExport.sales.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newExport.sales.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newExport.sales.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newExport.sales.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newExport.sales.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newExport.sales.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newExport.sales.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newExport.sales.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newExport.sales.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newExport.sales.missing:from",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newExport.sales.missing:to",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newExport.sales.missing:kind",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newExport.sales.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "getExport.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "getExport.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "getExport.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "getExport.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "getExport.sales.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "employees.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "employees.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "employees.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "employees.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "employees.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "employees.admin.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inviteStaff.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "inviteStaff.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "inviteStaff.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "inviteStaff.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "inviteStaff.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "inviteStaff.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inviteStaff.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inviteStaff.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inviteStaff.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inviteStaff.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inviteStaff.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inviteStaff.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inviteStaff.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inviteStaff.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inviteStaff.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inviteStaff.admin.missing:name",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inviteStaff.admin.missing:phone",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inviteStaff.admin.missing:role",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "inviteStaff.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "employeeStatus.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "employeeStatus.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "employeeStatus.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "employeeStatus.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "employeeStatus.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "employeeStatus.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "employeeStatus.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "employeeStatus.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "employeeStatus.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "employeeStatus.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "employeeStatus.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "employeeStatus.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "employeeStatus.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "employeeStatus.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "employeeStatus.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "employeeStatus.admin.missing:status",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "employeeStatus.admin.missing:version",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "employeeStatus.admin.missing:proof",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "employeeStatus.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "profile.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "profile.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "profile.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "profile.sales.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "preference.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "preference.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "preference.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "preference.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "preference.sales.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "preference.sales.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "preference.sales.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "preference.sales.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "preference.sales.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "preference.sales.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "preference.sales.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "preference.sales.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "preference.sales.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "preference.sales.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "preference.sales.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "markRead.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "markRead.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "markRead.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "markRead.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "markRead.sales.unexpectedBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "settings.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "settings.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "settings.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "settings.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "settings.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "settings.admin.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "updateSettings.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "updateSettings.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "updateSettings.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "updateSettings.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "updateSettings.admin.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.admin.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.admin.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.admin.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.admin.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.admin.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.admin.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.admin.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.admin.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.admin.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.admin.missing:servicePhone",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.admin.missing:returnAddress",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.admin.missing:baseFreightFen",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.admin.missing:regions",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.admin.missing:version",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "updateSettings.admin.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "audit.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "audit.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "audit.sales.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "audit.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "audit.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "audit.admin.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "printCopy.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "printCopy.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "printCopy.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "printCopy.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "printCopy.sales.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "registerDevice.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "registerDevice.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "registerDevice.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "registerDevice.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "registerDevice.sales.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "registerDevice.sales.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "registerDevice.sales.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "registerDevice.sales.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "registerDevice.sales.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "registerDevice.sales.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "registerDevice.sales.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "registerDevice.sales.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "registerDevice.sales.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "registerDevice.sales.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "registerDevice.sales.missing:platform",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "registerDevice.sales.missing:token",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "registerDevice.sales.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "removeDevice.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "removeDevice.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "removeDevice.buyer.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "removeDevice.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "challenge.guest.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "challenge.guest.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "challenge.guest.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "challenge.guest.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "challenge.guest.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "challenge.guest.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "challenge.guest.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "challenge.guest.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "challenge.guest.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "challenge.guest.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "challenge.guest.missing:mobile",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "challenge.guest.missing:purpose",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "challenge.guest.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "verify.guest.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "verify.guest.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "verify.guest.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "verify.guest.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "verify.guest.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "verify.guest.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "verify.guest.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "verify.guest.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "verify.guest.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "verify.guest.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "verify.guest.missing:challengeId",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "verify.guest.missing:code",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "verify.guest.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "resetPassword.guest.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "resetPassword.guest.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "resetPassword.guest.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "resetPassword.guest.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "resetPassword.guest.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "resetPassword.guest.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "resetPassword.guest.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "resetPassword.guest.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "resetPassword.guest.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "resetPassword.guest.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "resetPassword.guest.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "logout.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "logout.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "upload.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "upload.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "upload.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "upload.sales.emptyBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "upload.sales.missing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "upload.sales.null",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "upload.sales.unknown",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "upload.sales.broken",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "upload.sales.trailing",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "upload.sales.wrongType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "upload.sales.extraField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "upload.sales.duplicateKey",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "upload.sales.nullField",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "upload.sales.missing:kind",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "upload.sales.missing:contentType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "upload.sales.missing:bytes",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "upload.sales.missing:sha256",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "upload.sales.mediaType",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "readFile.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "readFile.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "readFile.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "readFile.sales.unknownQuery",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "ocr.guest.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "ocr.invalid.scope",
+      "pass": true,
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "id": "ocr.order_manager.scope",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "ocr.sales.unexpectedBody",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "onPayment.guest.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "onPayment.invalid.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "onPayment.sales.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "onPayment.admin.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "onPayment.buyer.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "onPayment.order_manager.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "onRefund.guest.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "onRefund.invalid.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "onRefund.sales.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "onRefund.admin.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "onRefund.buyer.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "onRefund.order_manager.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/staff/orders.sales.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/staff/orders.admin.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/staff/orders.buyer.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/staff/orders.order_manager.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/staff/orders/x/confirm-payment.sales.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/staff/orders/x/confirm-payment.admin.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/staff/orders/x/confirm-payment.buyer.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/staff/orders/x/confirm-payment.order_manager.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/hooks/wechat/transactions.sales.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/hooks/wechat/transactions.admin.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/hooks/wechat/transactions.buyer.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/hooks/wechat/transactions.order_manager.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/hooks/wechat/refunds.sales.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/hooks/wechat/refunds.admin.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/hooks/wechat/refunds.buyer.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "blocked/api/v1/hooks/wechat/refunds.order_manager.notExposed",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "reports.sales.anotherSeller",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "reports.admin.duplicateFrom",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "reports.admin.missingFrom",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "reports.admin.missingTo",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newExport.sales.adminOnlyExport",
+      "pass": true,
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "id": "customerDetail.sales.anotherCustomer",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "staffOrder.sales.anotherOrder",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "staffPayment.sales.anotherOrder",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "staffParcel.sales.anotherOrder",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "printCopy.sales.anotherOrder",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "miniOrder.buyer.anotherOrder",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "paymentState.buyer.anotherOrder",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "miniParcel.buyer.anotherOrder",
+      "pass": true,
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "id": "ship.admin.pendingRefund",
+      "pass": true,
+      "status": 409,
+      "expected": 409
+    },
+    {
+      "id": "ship.admin.forgedPayment",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "ship.order_manager.pendingRefund",
+      "pass": true,
+      "status": 409,
+      "expected": 409
+    },
+    {
+      "id": "ship.order_manager.forgedPayment",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.missingHeader",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "placeOrder.buyer.oversizeHeader",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "preparePay.buyer.missingHeader",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "preparePay.buyer.oversizeHeader",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.missingHeader",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "newCase.buyer.oversizeHeader",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.admin.missingHeader",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "refund.admin.oversizeHeader",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.admin.missingHeader",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "id": "adjustStock.admin.oversizeHeader",
+      "pass": true,
+      "status": 400,
+      "expected": 400
+    }
+  ],
+  "web": [
+    "WEB-UI01",
+    "WEB-UI02",
+    "WEB-UI03",
+    "WEB-UI04",
+    "WEB-UI05",
+    "WEB-UI06",
+    "WEB-UI07",
+    "WEB-UI08",
+    "WEB-UI09",
+    "WEB-UI10",
+    "WEB-UI11",
+    "WEB-UI12",
+    "WEB-UI13",
+    "WEB-UI14",
+    "WEB-UI15",
+    "WEB-UI16",
+    "WEB-UI17",
+    "WEB-UI18",
+    "WEB-UI19",
+    "WEB-UI20",
+    "WEB-UI21",
+    "WEB-UI22",
+    "WEB-UI23",
+    "WEB-UI24",
+    "WEB-UI25",
+    "WEB-UI31",
+    "WEB-UI26",
+    "WEB-UI27",
+    "WEB-UI28",
+    "WEB-UI29",
+    "WEB-UI30"
+  ],
+  "store": {
+    "tests": 35,
+    "pass": 35,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "jvm": [
+    "cafe.AlignmentTest.exportsAndMembershipRespectRoles[jvm]",
+    "cafe.AlignmentTest.notificationOpensOnlyCurrentInbox[jvm]",
+    "cafe.AlignmentTest.onlyFreshUnreadOrdersAndNoReplay[jvm]",
+    "cafe.AlignmentTest.webParityAgainstIsolatedGo[jvm]",
+    "cafe.AlignmentTest.paidTrendUsesBeijingAndIgnoresUnpaid[jvm]",
+    "cafe.AlignmentTest.fileTicketsStayAtTrustedOrigin[jvm]",
+    "cafe.CatalogOptionsTest.productDraftRequiresCategoryAndFirstSpecWithUniqueAttributes[jvm]",
+    "cafe.CatalogOptionsTest.categoriesAndNamedSpecificationsOnGo[jvm]",
+    "cafe.CatalogOptionsTest.categoryAndProductEditorCaptureOptionalFields[jvm]",
+    "cafe.CatalogOptionsTest.mixedSkuDetailsHideUnlimitedAndBlockLedger[jvm]",
+    "cafe.CatalogOptionsTest.optionalStockZeroAndVersionedStockAreDistinct[jvm]",
+    "cafe.CatalogTest.catalogControlsAndInvalidFormByRole[jvm]",
+    "cafe.CatalogTest.exactPricesAndValidatedSkuCodes[jvm]",
+    "cafe.CatalogTest.draftSpecVisibilityAndConcurrentEditOnGo[jvm]",
+    "cafe.CatalogTest.optionalBatchDateAndStockMetadata[jvm]",
+    "cafe.ComposeTest.sellerCannotShipPaidOrder[jvm]",
+    "cafe.ComposeTest.profileHidesRawPhoneAndOnlyOffersValidTransfer[jvm]",
+    "cafe.ComposeTest.cardShowsAmountAndEmitsOnlyItsOwnId[jvm]",
+    "cafe.ContractTest.declaredInputsAndCallbacksMatchComponentSignatures[jvm]",
+    "cafe.ContractTest.everyInteractionMapsToRealTestMethods[jvm]",
+    "cafe.ContractTest.platformHostsExposeOnlySharedScreen[jvm]",
+    "cafe.DomainTest.integerMoney[jvm]",
+    "cafe.DomainTest.entitlement[jvm]",
+    "cafe.DomainTest.ownershipFollowsTheSnapshot[jvm]",
+    "cafe.ExtendedProtectionTest.workspaceDiagnosticNeverContainsCustomerAndTrackingDetails[jvm]",
+    "cafe.ExtendedProtectionTest.transportRejectsRemotePlaintextAndCredentials[jvm]",
+    "cafe.FlowTest.soleTraderValidationRetainsDraftAndEmitsOnlyPermittedFields[jvm]",
+    "cafe.FlowTest.ownerReadsReportsAndEditsStock[jvm]",
+    "cafe.FlowTest.privateDraftClearedAtSignOutAndCatalogHasEmptyState[jvm]",
+    "cafe.FlowTest.dispatchDeskPrioritizesPaidOrdersAndHasNoOtherTabs[jvm]",
+    "cafe.FlowTest.sellerOnlySeesOwnScopeAndNoTransfer[jvm]",
+    "cafe.FlowTest.registrationErrorRetainsDraftThenOpensNewCustomer[jvm]",
+    "cafe.FlowTest.shipmentRequiresBothFieldsAndDisablesRepeatedSubmit[jvm]",
+    "cafe.FlowTest.loginFailureClearsThePasswordAndRetriesWithAccount[jvm]",
+    "cafe.FlowTest.emptyListsShowNoDataAndKeepNavigation[jvm]",
+    "cafe.FlowTest.emptyOriginNeverSendsCredentials[jvm]",
+    "cafe.FlowTest.companyCanAssignSellerAndDropsOperatorOnTypeChange[jvm]",
+    "cafe.FlowTest.orderQuickFilterSearchAndReset[jvm]",
+    "cafe.FlowTest.sellerCatalogIsReadOnlyAndMessageMovesOutOfUnread[jvm]",
+    "cafe.FlowTest.directorySearchAndDashboardShortcuts[jvm]",
+    "cafe.FlowTest.ownerFilterAppliesToOrdersAndCustomersButNotInbox[jvm]",
+    "cafe.LocalServiceTest.bothManagementRoles[jvm]",
+    "cafe.LocalServiceTest.liveDispatchUsesOnlyOrderRequestsAndCanShipAcrossOwners[jvm]",
+    "cafe.LocalServiceTest.liveCatalogReportsReadAndFulfillment[jvm]",
+    "cafe.LocalServiceTest.clickThroughBothRolesOnGo[jvm]",
+    "cafe.NotificationBridgeTest.systemNoticeRequiresPermissionAndEachMessageIsShownAtMostOnce[jvm]",
+    "cafe.NotificationBridgeTest.coldStartOpensOnlyAnOpaqueMessageAndDoesNotLoseNewerTaps[jvm]",
+    "cafe.NotificationBridgeTest.alreadyTappedRemoteNoticeIsNotRepeatedByInboxSync[jvm]",
+    "cafe.NotificationBridgeTest.permissionAndRegistrationAreDistinctAndLogoutDropsLateTokens[jvm]",
+    "cafe.PrivacyTest.sensitiveDraftNeverGoesToSavedState[jvm]",
+    "cafe.PrivacyTest.delayedHttpLoginCannotRestoreOrOverwriteActiveToken[jvm]",
+    "cafe.PrivacyTest.messagesComeOnlyFromResources[jvm]",
+    "cafe.PrivacyTest.revokeTokenOnceEvenIfRemoteFails[jvm]",
+    "cafe.WorkspaceTest.reportWindowUsesBeijingDays[jvm]",
+    "cafe.WorkspaceTest.unauthenticatedAndInvalidRequestsDoNotDispatch[jvm]",
+    "cafe.WorkspaceTest.dispatchScopeStaysIsolatedDuringPollingAndRoleChanges[jvm]",
+    "cafe.WorkspaceTest.prohibitSalesOverrideAndUnknownOwners[jvm]",
+    "cafe.WorkspaceTest.signOutDiscardsDelayedLogin[jvm]",
+    "cafe.WorkspaceTest.revokedScopeDoesNotDisplayCachedData[jvm]",
+    "cafe.WorkspaceTest.expiredSnapshotCannotOverwriteNewData[jvm]",
+    "cafe.WorkspaceTest.messageOrderAndPrivateDetailsFollowSession[jvm]",
+    "cafe.WorkspaceTest.signOutDiscardsDelayedDetail[jvm]",
+    "cafe.WorkspaceTest.noDoubleShipment[jvm]",
+    "cafe.WorkspaceTest.catalogStockRequiresBossAndFreshLedger[jvm]",
+    "cafe.WorkspaceTest.hideSecretsInDiagnosticStrings[jvm]",
+    "cafe.WorkspaceTest.unauthorizedPollPurgesWorkspace[jvm]",
+    "cafe.WorkspaceTest.shipmentRequiresMatchedFullSettlementAndRefreshAfterConflict[jvm]"
+  ],
+  "extras": {
+    "tools": {
+      "tests": 53,
+      "pass": 53,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "mini": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  }
+}

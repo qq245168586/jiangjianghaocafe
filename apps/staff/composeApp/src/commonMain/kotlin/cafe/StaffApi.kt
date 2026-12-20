@@ -2,12 +2,14 @@ package cafe
 
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.UserAgent
 import io.ktor.client.request.*
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
@@ -20,6 +22,7 @@ import kotlinx.serialization.json.Json
 internal object StaffPaths {
     private const val Api = "/api/v1"
     private const val Staff = "$Api/staff"
+    const val Refresh = "$Api/common/sessions/refresh"
     const val CurrentSession = "$Api/common/sessions/current"
     const val Login = "$Staff/sessions"
     const val Challenge = "$Staff/login-challenge"
@@ -35,6 +38,8 @@ internal object StaffPaths {
     fun device(id: String) = "$Api/app/devices/${id.encodeURLPathPart()}"
     fun invitations(id: String) = "$Customers/${id.encodeURLPathPart()}/invitations"
     const val Catalog = "$Staff/catalog"
+    const val Categories = "$Staff/categories"
+    fun category(id: String) = "$Categories/${id.encodeURLPathPart()}"
     fun reports(period: ReportPeriod) = "$Staff/reports/sales?from=${period.from}&to=${period.to}"
     fun read(id: String) = "$Messages/${id.encodeURLPathPart()}/read"
     fun visibility(id: String) = "$Catalog/${id.encodeURLPathPart()}/visibility"
@@ -69,6 +74,7 @@ internal class ApiException(val code: String) : Exception() {
 internal interface StaffRepository {
     val management: ManagementApi? get() = null
     suspend fun login(account: String, password: String): User
+    suspend fun restore(): User? = null
     suspend fun load(): Workspace
     suspend fun detail(id: String): Order
     suspend fun payment(id: String): PayState
@@ -86,20 +92,47 @@ internal interface StaffRepository {
 private const val StockRevision = "X-Stock-Version"
 private const val IdempotencyKey = "Idempotency-Key"
 private const val HttpTimeoutMs = 12_000L
-internal fun newTransport() = HttpClient {
+
+internal expect fun platformUserAgent(): String?
+
+internal enum class StaffPlatform(private val label: String) {
+    IOS("iOS"), ANDROID("Android"), HARMONY("HarmonyOS");
+
+    fun userAgent(version: String?): String {
+        val release = version?.takeIf { it.matches(Regex("""[0-9]{1,8}(?:\.[0-9]{1,8}){0,2}""")) } ?: "unknown"
+        return "CafeStaff-$label/$release"
+    }
+}
+
+internal fun newTransport(userAgent: String? = platformUserAgent()) = HttpClient {
     followRedirects = false
+    if (userAgent != null) install(UserAgent) { agent = userAgent }
     install(HttpTimeout) { requestTimeoutMillis = HttpTimeoutMs }
 }
-internal class StaffApi(private val origin: String, private val http: HttpClient) : StaffRepository {
+
+// The HTTPS gateway requires same-origin writes. Loopback development uses no Origin.
+internal fun HttpRequestBuilder.writeOrigin(origin: String) {
+    if (url.protocol == URLProtocol.HTTPS) header(HttpHeaders.Origin, origin)
+}
+
+internal class StaffApi(
+    private val origin: String,
+    private val http: HttpClient,
+    vault: SessionVault? = deviceSessionVault,
+) : StaffRepository {
+    private val device = DeviceSessions(origin, http, vault)
     init { require(origin.isEmpty() || ALLOWED_ORIGIN.matches(origin)) }
     private val codec = Json { ignoreUnknownKeys = true }
     // Identity, not token equality, distinguishes successive signed-out states.
-    private inner class SessionSlot(val token: String? = null, val role: Role? = null) {
+    private inner class SessionSlot(initial: Grant? = null) {
+        val role = initial?.user?.role
+        val grant = MutableStateFlow(initial)
+        val renewal = RenewalGate()
         val management: ManagementApi? by lazy {
-            if (role == null || role == Role.ORDER_MANAGER || token == null) null
+            if (role == null || role == Role.ORDER_MANAGER) null
             else {
                 val client = ManagementHttp(origin, http, codec, { slot.value === this }) { path, method, body ->
-                    exchange(path, method, body, token)
+                    exchange(path, method, body, this)
                 }
                 ManagementClient(client, role)
             }
@@ -111,24 +144,38 @@ internal class StaffApi(private val origin: String, private val http: HttpClient
     private val slot = MutableStateFlow(SessionSlot())
     private suspend inline fun <reified T> request(
         path: String, verb: HttpMethod = HttpMethod.Get, payload: String? = null,
-        credential: String? = slot.value.token, key: String? = null, access: Access = Access.Management,
-    ): T = codec.decodeFromString(exchange(path, verb, payload, credential, key, access).bodyAsText())
+        session: SessionSlot = slot.value, key: String? = null, access: Access = Access.Management,
+    ): T = codec.decodeFromString(exchange(path, verb, payload, session, key, access).bodyAsText())
 
     private suspend fun exchange(
         path: String, verb: HttpMethod = HttpMethod.Get, payload: String? = null,
-        credential: String? = slot.value.token, key: String? = null, access: Access = Access.Management,
+        session: SessionSlot = slot.value, key: String? = null, access: Access = Access.Management,
     ): HttpResponse {
         check(origin.isNotEmpty())
-        if (slot.value.role == Role.ORDER_MANAGER && access == Access.Management)
+        if (slot.value !== session) throw ApiException(Errors.Auth)
+        if (session.role == Role.ORDER_MANAGER && access == Access.Management)
             throw ApiException(Errors.Forbidden)
-        val response = http.request(origin + path) {
+        suspend fun send(credential: String?) = http.request(origin + path) {
             method = verb
+            if (verb != HttpMethod.Get) writeOrigin(origin)
             key?.let { header(IdempotencyKey, it) }
             credential?.let { bearerAuth(it) }
             if (payload != null) {
                 contentType(ContentType.Application.Json)
                 setBody(payload)
             }
+        }
+        val issued = session.grant.value
+        var response = send(issued?.access)
+        // Authentication is checked by the server before dispatching a mutation. Never
+        // replay a timeout, connection failure, forbidden response or server error.
+        if (response.status == HttpStatusCode.Unauthorized && issued != null) {
+            response.bodyAsText()
+            val fresh = renew(session, issued)
+            currentCoroutineContext().ensureActive()
+            if (slot.value !== session) throw ApiException(Errors.Auth)
+            response = send(fresh.access)
+            if (response.status == HttpStatusCode.Unauthorized) expire(session)
         }
         if (response.status.isSuccess()) return response
         val error = response.bodyAsText()
@@ -139,28 +186,81 @@ internal class StaffApi(private val origin: String, private val http: HttpClient
         }
         throw ApiException(code)
     }
-    override suspend fun login(account: String, password: String): User {
-        val pending = SessionSlot()
-        slot.getAndUpdate { pending }.token?.let(::revoke)
-        val challenge = request<LoginChallenge>(StaffPaths.Challenge, credential = null, access = Access.Self)
-        if (slot.value !== pending) throw CancellationException(Errors.Auth)
-        val envelope = Login(account, password).seal(challenge)
-        val session = request<Session>(StaffPaths.Login, HttpMethod.Post, codec.encodeToString(envelope),
-            credential = null, access = Access.Self)
-        if (!currentCoroutineContext().isActive || !slot.compareAndSet(pending, SessionSlot(session.token, session.user.role))) {
-            revoke(session.token)
+    private fun expire(session: SessionSlot) {
+        if (slot.compareAndSet(session, SessionSlot())) device.forget()
+    }
+
+    private suspend fun renew(session: SessionSlot, previous: Grant): Grant = session.renewal.run {
+        if (slot.value !== session) throw ApiException(Errors.Auth)
+        val current = session.grant.value ?: throw ApiException(Errors.Auth)
+        if (previous !== current) return@run current
+        val rotated = try { device.rotate(previous.refresh) }
+        catch (e: ApiException) {
+            expire(session)
+            throw ApiException(Errors.Auth)
+        }
+        if (rotated.user.id != previous.user.id || rotated.user.role != session.role || slot.value !== session) {
+            expire(session)
+            revoke(rotated)
+            throw ApiException(Errors.Auth)
+        }
+        session.grant.value = rotated
+        device.remember(rotated)
+        rotated
+    }
+
+    private suspend fun accept(pending: SessionSlot, grant: Grant): User {
+        if (!currentCoroutineContext().isActive || !slot.compareAndSet(pending, SessionSlot(grant))) {
+            revoke(grant)
             throw CancellationException(Errors.Auth)
         }
-        return session.user
+        device.remember(grant)
+        return grant.user
     }
+
+    override suspend fun restore(): User? {
+        val pending = slot.value
+        if (pending.role != null) return null
+        val refresh = device.stored() ?: return null
+        return try { accept(pending, device.rotate(refresh)) }
+        catch (e: ApiException) {
+            expire(pending)
+            null
+        }
+    }
+
+    override suspend fun login(account: String, password: String): User {
+        val pending = SessionSlot()
+        slot.getAndUpdate { pending }.grant.value?.let(::revoke)
+        device.forget()
+        val challenge = request<LoginChallenge>(StaffPaths.Challenge, session = pending, access = Access.Self)
+        if (slot.value !== pending) throw CancellationException(Errors.Auth)
+        val envelope = codec.encodeToString(Login(account, password).seal(challenge))
+        return accept(pending, device.login(envelope))
+    }
+
     override fun signOut() {
-        slot.getAndUpdate { SessionSlot() }.token?.let(::revoke)
+        val previous = slot.getAndUpdate { SessionSlot() }
+        device.forget()
+        previous.grant.value?.let(::revoke)
     }
-    private fun revoke(old: String) {
-        // Snapshot the old token. Never attach the user's next session to a pending logout.
+    private fun revoke(old: Grant) {
+        // A server restart can invalidate the access key. Use only the captured
+        // refresh credential, never the next user's vault or live session.
         http.launch {
             try {
-                http.delete(origin + StaffPaths.CurrentSession) { bearerAuth(old) }.bodyAsText()
+                suspend fun remove(access: String): HttpStatusCode {
+                    val response = http.delete(origin + StaffPaths.CurrentSession) {
+                        writeOrigin(origin)
+                        bearerAuth(access)
+                    }
+                    response.bodyAsText()
+                    return response.status
+                }
+                if (remove(old.access) == HttpStatusCode.Unauthorized) {
+                    val renewed = device.rotate(old.refresh)
+                    if (renewed.user.id == old.user.id) remove(renewed.access)
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -172,17 +272,17 @@ internal class StaffApi(private val origin: String, private val http: HttpClient
 
     override suspend fun load() = coroutineScope {
         val session = slot.value
-        if (session.token == null) throw ApiException(Errors.Auth)
+        if (session.grant.value == null) throw ApiException(Errors.Auth)
         if (session.role == Role.ORDER_MANAGER) {
             return@coroutineScope Workspace(orders = request(StaffPaths.Orders,
-                credential = session.token, access = Access.Order))
+                session = session, access = Access.Order))
         }
-        val orders = async { request<List<Order>>(StaffPaths.Orders, access = Access.Order) }
-        val customers = async { request<List<Customer>>(StaffPaths.Customers) }
-        val messages = async { request<List<Message>>(StaffPaths.Messages) }
-        val staff = async { request<List<User>>(StaffPaths.Sales) }
-        val catalog = async { request<List<BeanDetail>>(StaffPaths.Catalog) }
-        val reports = async { request<List<SalesReport>>(StaffPaths.reports(ReportPeriod.endingAt())) }
+        val orders = async { request<List<Order>>(StaffPaths.Orders, session = session, access = Access.Order) }
+        val customers = async { request<List<Customer>>(StaffPaths.Customers, session = session) }
+        val messages = async { request<List<Message>>(StaffPaths.Messages, session = session) }
+        val staff = async { request<List<User>>(StaffPaths.Sales, session = session) }
+        val catalog = async { request<List<BeanDetail>>(StaffPaths.Catalog, session = session) }
+        val reports = async { request<List<SalesReport>>(StaffPaths.reports(ReportPeriod.endingAt()), session = session) }
         Workspace(orders.await(), customers.await(), messages.await(), staff.await(), catalog.await(), reports.await())
     }
     override suspend fun detail(id: String): Order = request(StaffPaths.order(id), access = Access.Order)

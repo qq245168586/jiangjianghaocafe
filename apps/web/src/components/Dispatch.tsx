@@ -1,3 +1,4 @@
+import { specTitle } from '@staff/catalog'
 import { ChevronRight, PackageOpen, RefreshCw, Search, Truck, X } from 'lucide-react'
 import { money, OrderStatus, statusText } from '@client'
 import { zh } from '@staff/zh'
@@ -55,7 +56,7 @@ export function Dispatch({vm}: ViewProps<typeof View.Dispatch>) {
                   </td>
                   <td>{order.customerName}</td>
                   <td>{order.items.map(line=><div key={line.skuId}>
-                    {line.name}<small>{line.weightGrams}{zh.weight} {zh.times} {line.quantity}{zh.bag}</small>
+                    {line.name}<small>{specTitle(line)} {zh.times} {line.quantity}{line.specName ? zh.pieces : zh.bag}</small>
                   </div>)}</td>
                   <td className="num">{money(order.totalFen)}
                     {isPaidOrder(order.status) && <small className="gain">{zh.paid}</small>}

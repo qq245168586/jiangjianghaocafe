@@ -1,18 +1,17 @@
 import type { Product, OrderLine, PlaceOrder } from '@client'
-import { notify, t, quantityAllowed } from './resources'
+import { notify, t, quantityAllowed, quantityLimit } from './resources'
 
 const cartKey = __STORAGE_PREFIX__ + 'bag.v1'
 const pendingKey = __STORAGE_PREFIX__ + 'pending.v1.'
 const cartTabIndex = 1
 const maxBadge = 99
-let counts: Record<string, number> = Object.create(null)
+// SKU codes are data even when their names overlap with built-in JS properties.
+const skuCode = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/
+const copyCounts = (source?: Record<string, number>): Record<string, number> =>
+  Object.assign(Object.create(null), source)
+let counts = copyCounts()
 function isId(value: unknown): value is string {
-  return (
-    typeof value === 'string' &&
-    value.length > 0 &&
-    value.trim() === value &&
-    !Object.prototype.hasOwnProperty.call(Object.prototype, value)
-  )
+  return typeof value === 'string' && skuCode.test(value)
 }
 const cached: unknown = wx.getStorageSync(cartKey)
 if (cached && typeof cached === 'object' && !Array.isArray(cached)) {
@@ -43,13 +42,13 @@ function persist(next: Record<string, number>) {
     notify(t.saveError)
     return false
   }
-  counts = Object.assign(Object.create(null), next)
+  counts = copyCounts(next)
   updateBadge()
   return true
 }
 export function change(id: string, value: number) {
   if (!isId(id) || !Number.isSafeInteger(value)) return false
-  const next = { ...counts }
+  const next = copyCounts(counts)
   if (value > 0) next[id] = value
   else delete next[id]
   return persist(next)
@@ -57,7 +56,7 @@ export function change(id: string, value: number) {
 
 export function add(p: Product, amount = 1) {
   const next = (counts[p.id] || 0) + amount
-  if (!quantityAllowed(amount, p.available) || !quantityAllowed(next, p.available))
+  if (!quantityAllowed(amount, quantityLimit(p)) || !quantityAllowed(next, quantityLimit(p)))
     return notify(t.noStock)
   if (change(p.id, next)) notify(t.added)
 }
@@ -78,7 +77,8 @@ export function lines(products: Product[], direct?: DirectPurchase) {
       name: p?.name ?? t.removed,
       priceFen: p?.priceFen ?? 0,
       weightGrams: p?.weightGrams ?? 0,
-      available: p?.available ?? 0,
+      available: p ? quantityLimit(p) : 0,
+      specName: p?.specName,
     }
   })
 }
@@ -93,11 +93,12 @@ export const totals = (items: OrderLine[]) =>
 
 export function reorder(items: OrderLine[], products: Product[]) {
   let unavailable = false
-  const proposed = { ...counts }
+  const proposed = copyCounts(counts)
   for (const item of items) {
     const product = products.find((p) => p.id === item.skuId)
     if (
-      !product?.available ||
+      !product ||
+      !quantityLimit(product) ||
       !isId(item.skuId) ||
       !Number.isSafeInteger(item.quantity) ||
       item.quantity < 1
@@ -107,7 +108,7 @@ export function reorder(items: OrderLine[], products: Product[]) {
     }
     const next = (proposed[item.skuId] || 0) + item.quantity
     proposed[item.skuId] = next
-    if (next > product.available) unavailable = true
+    if (next > quantityLimit(product)) unavailable = true
   }
   if (!persist(proposed)) return t.saveError
   return unavailable ? t.stale : t.again
@@ -200,7 +201,7 @@ export function saveAttempt(user: string, attempt?: Attempt) {
   else wx.removeStorageSync(pendingKey + user)
 }
 export function deduct(data: PlaceOrder) {
-  const next = { ...counts }
+  const next = copyCounts(counts)
   for (const l of data.items) {
     const rem = (next[l.skuId] || 0) - l.quantity
     if (rem > 0) next[l.skuId] = rem

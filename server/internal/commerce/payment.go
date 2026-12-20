@@ -88,12 +88,9 @@ func (s *Service) ExpireDemo() error {
 				continue
 			}
 			for _, line := range row.Order.Items {
-				p, ok := st.product(line.SKUID)
-				if !ok {
-					return 0, InternalError
+				if err := st.restoreStock(row, line.SKUID, line.Quantity, "EXPIRE", "timer", s.now()); err != nil {
+					return 0, err
 				}
-				p.Available += line.Quantity
-				st.recordMovement(line.SKUID, line.Quantity, "EXPIRE", "timer", s.now())
 			}
 			row.Order.Status = Closed
 			st.Orders[id] = row

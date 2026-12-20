@@ -2,7 +2,7 @@
 
 Kotlin Multiplatform 与 Compose Multiplatform 共用 [业务模块与 UI](composeApp/src/commonMain/kotlin/cafe)。Android、iOS 使用上游 Kotlin 2.2.21 和 Compose 1.9.2。鸿蒙使用配套的 CPF Kotlin 2.2.21-1.3.0、Compose 1.9.2-1.3.0 与同版本 OHPM 渲染库。鸿蒙 Gradle 工程放在 `ark/`，直接引用同一份 commonMain。独立构建目录用于隔离插件、目标平台与依赖仓库。
 
-[iOS 调试版](iosApp/README.md) 默认通过 Mac 上的 SSH 隧道连接深圳测试机。在仓库根目录运行 `npm run tunnel` 保持连接，用另一个终端运行 `npm run accounts` 查看三个管理账号。正式登录页只显示账号和密码框。
+[iOS 调试版](iosApp/README.md) 启动时可选择 HTTPS 测试站。模拟器另有开发环境，可在仓库根目录运行 `npm run tunnel` 保持连接，用另一个终端运行 `npm run accounts` 查看隧道测试账号。
 
 ## 老板和销售
 
@@ -27,7 +27,19 @@ Kotlin Multiplatform 与 Compose Multiplatform 共用 [业务模块与 UI](compo
 
 登录时先匿名读取一次性挑战和接收方公钥，再以 JWE 紧凑格式封装账号、密码。请求体只有 `envelope` 一个字段。共享层生成受保护的头和五段格式，JVM 和 Android 使用 JCA，iOS 使用 Security 和 CryptoKit，鸿蒙使用 CryptoArchitectureKit。挑战、公钥或加密失败时终止登录。客户端须与支持 `GET /api/v1/staff/login-challenge` 的 Go 版本一同升级。正式环境仍须使用 HTTPS 保护公钥下发和后续会话。
 
-登录凭据只在内存使用。服务器单独校验所有操作。平台包名暂为 `cn.yuroast.staff`，发布前按实际登记核对。
+## 三端登录与原生安全存储
+
+[iOS、Android、鸿蒙的登录与业务请求](composeApp/src/commonMain/kotlin/cafe/StaffApi.kt) 使用同一套 [KMP 设备会话](composeApp/src/commonMain/kotlin/cafe/DeviceSessions.kt)。登录及续签固定发送 `X-Session-Mode: app`，从响应头读取加密 JWT 和刷新凭据。访问令牌有效 15 分钟，只留在内存。刷新凭据自登录或上次成功续签起有效 30 天。并发请求遇到 401 时合并续签，原请求最多重发一次，保留原有幂等键。403、5xx 和超时不重放。
+
+各宿主在显示工作台前安装 `SessionVault`，按完整的 HTTPS 源站实现 `read`、`save` 和 `clear`。本地 HTTP 调试、系统锁定或未安装适配器时，仅维持进程内的会话，仍使用同一个请求头协议。只有明确的身份拒绝才会因续签失败而清理凭据，临时网络故障可稍后重试。
+
+| 平台 | 持久化适配器 | 处理方式 |
+| --- | --- | --- |
+| iOS | [Keychain](iosApp/Source/StaffKeychain.swift) | 解锁时可用，仅本机保存，与自愿勾选的「记住密码」分开 |
+| Android | [Android Keystore](composeApp/src/androidMain/kotlin/cafe/AndroidSessionVault.kt) | 系统保管密钥，AES-GCM 加密后的刷新凭据保存在应用不备份目录，绑定源站 |
+| 鸿蒙 | [Asset Store Kit](harmonyApp/entry/src/main/ets/pages/SecureStorage.ets) | 通过 [Ark 桥](composeApp/src/ohosMain/kotlin/cafe/ArkHost.kt) 调用原生安全资产服务，解锁时读取，禁止同步 |
+
+退出时先清除本机登录态，随后撤销当前设备会话。服务重启导致旧令牌无法识别时，只用这次退出前捕获的刷新凭据重试撤销，不回写安全存储。离线退出时服务端撤销可能失败。各端登录状态独立。包名暂为 `cn.yuroast.staff`，发布前按实际登记核对。
 
 [交互约定](contracts.json) · [TDD 与自动化验收](TDD.md) · [中文文案资源](resources/zh-Hans.json)
 
@@ -62,6 +74,6 @@ hvigorw --mode module -p product=default -p module=entry@default -p buildMode=de
 
 ## 核验与发布
 
-在项目根目录运行 `source apps/staff/env.sh && node tools/check-kmp.cjs`，脚本会为 JVM 测试启动临时 Go 服务并注入随机账号凭据，测试结束后关闭。单独运行 jvmTest 时会跳过六个需要 Go 的联调用例，其余交互、领域、隐私与契约测试仍执行。
+在项目根目录运行 `source apps/staff/env.sh && node tools/check-kmp.cjs`，脚本会为 JVM 测试启动临时 Go 服务并注入随机账号凭据，测试结束后关闭。单独运行 jvmTest 时会跳过需要 Go 的联调用例，其余交互、领域、隐私与契约测试仍执行。
 
 不提交本机的 local.properties、签名、构建缓存、私钥和开发包。Release 需要显式配置 HTTPS 地址，禁止打入测试账号或采购凭据。当前 SSH 隧道内的测试环境使用模拟微信和证照存储。真实 iOS 离线推送需单独接通 APNs。旧的 `harmony/` 目录是独立 ArkTS 样例。

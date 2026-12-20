@@ -5,11 +5,15 @@ import { zh } from '@staff/zh'
 // Exclude credentials and session management from all child screens.
 export function toolsFor(client: StaffClient) {
   const {
+    knowledge, article, searchKnowledge, createFolder, updateFolder, deleteFolder, createArticle, updateArticle, deleteArticle,
+    categories, createCategory, updateCategory, deleteCategory,
     catalog, stockLedger, publish, adjustStock, editSku, createBean, updateBean,
     upload, readFile, ocr, employees, inviteStaff, reports, newExport, getExport,
     invite, staffPayment, staffParcel,
   } = client
   return Object.freeze({
+    knowledge, article, searchKnowledge, createFolder, updateFolder, deleteFolder, createArticle, updateArticle, deleteArticle,
+    categories, createCategory, updateCategory, deleteCategory,
     catalog, stockLedger, publish, adjustStock, editSku, createBean, updateBean,
     upload, readFile, ocr, employees, inviteStaff, reports, newExport, getExport,
     invite, staffPayment, staffParcel,

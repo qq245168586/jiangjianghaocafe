@@ -1,14 +1,13 @@
 import { common, Want, wantAgent } from '@kit.AbilityKit'
 import { notificationManager } from '@kit.NotificationKit'
-import { cryptoFramework } from '@kit.CryptoArchitectureKit'
 import { fileIo as fs, picker } from '@kit.CoreFileKit'
 import host from 'libentry.so'
+import { clearSession, hash, readSession, saveSession } from './SecureStorage'
 
 // Keep ordinals aligned with ArkHost.kt. No credentials or customer details enter notification intents.
-enum Operation { Request = 1, Refresh, Show, Clear, Choose, Export, Digest }
+enum Operation { Request = 1, Refresh, Show, Clear, Choose, Export, Digest, ReadSession, SaveSession, ClearSession }
 enum Event { Granted = 1, Denied, Unknown, Unavailable, Tap, Photo, Canceled, Saved, Failed, Resume }
 const MaxImageBytes = 2 * 1024 * 1024
-const Hash = 'SHA256'
 const AllowedSuffixes = '.png,.jpg,.jpeg'
 const Empty = new ArrayBuffer(0)
 let asked = false
@@ -138,12 +137,6 @@ async function save(context: common.UIAbilityContext, name: string, data: ArrayB
   signal(complete ? Event.Saved : Event.Failed)
 }
 
-function hash(data: ArrayBuffer): ArrayBuffer {
-  const digest = cryptoFramework.createMd(Hash)
-  digest.updateSync({ data: new Uint8Array(data) })
-  return digest.digestSync().data.buffer
-}
-
 export function installNativeHost(context: common.UIAbilityContext): void {
   host.installHost((action: number, key: string, title: string, body: string, bytes: ArrayBuffer): ArrayBuffer => {
     switch (action) {
@@ -166,11 +159,15 @@ export function installNativeHost(context: common.UIAbilityContext): void {
         save(context, key, bytes).catch(() => signal(Event.Failed))
         break
       case Operation.Digest:
-        try {
-          return hash(bytes)
-        } catch {
-          return Empty
-        }
+        return hash(new Uint8Array(bytes)).slice().buffer
+      case Operation.ReadSession:
+        return readSession(key)
+      case Operation.SaveSession:
+        saveSession(key, bytes)
+        break
+      case Operation.ClearSession:
+        clearSession(key)
+        break
     }
     return Empty
   })

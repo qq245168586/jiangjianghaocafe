@@ -126,6 +126,12 @@ async function run() {
       for (const role of roles) await rejects(route,role,'notExposed','{}',404)
       continue
     }
+    if (scope==='renewable') {
+      await rejects(route,'guest','missingRefresh',undefined,401)
+      await rejects(route,'guest','malformedRefresh',undefined,401,{headers:{'X-Session-Mode':'app','X-Refresh-Token':randomUUID()}})
+      await rejects(route,'guest','unexpectedBody','{}',400)
+      continue
+    }
     const allowed = permissions[scope]
     assert.ok(allowed || ['open','monitor'].includes(scope), 'unknown scope: '+id)
     if (allowed) {

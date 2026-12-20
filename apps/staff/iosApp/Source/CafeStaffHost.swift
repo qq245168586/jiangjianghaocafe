@@ -11,20 +11,33 @@ struct CafeStaffHost: App {
 
     var body: some Scene {
         WindowGroup {
-            StaffRoot()
-                .ignoresSafeArea()
-                .onChange(of: phase) { state in
-                    if state == .active { AppleNotificationsKt.resumeNotifications() }
+            Group {
+                #if DEBUG && CAFE_ENV_PICKER
+                DebugEnvironments { origin in
+                    StaffRoot { MainViewControllerKt.MainViewController(origin: origin) }
+                        .ignoresSafeArea()
                 }
+                #else
+                StaffRoot { MainViewControllerKt.MainViewController() }
+                    .ignoresSafeArea()
+                #endif
+            }
+            .onChange(of: phase) { state in
+                if state == .active { AppleNotificationsKt.resumeNotifications() }
+            }
         }
     }
 }
 
 private struct StaffRoot: UIViewControllerRepresentable {
+    let makeScreen: () -> UIViewController
+
     func makeUIViewController(context: Context) -> UIViewController {
         installStaffFiles()
+        AppleLoginKt.installSessionVault(vault: StaffSessionVault())
+        AppleLoginKt.installAppleLogin(host: StaffLoginHost())
         LoginCipherKt.installLoginSealer(handler: sealLogin)
-        return MainViewControllerKt.MainViewController()
+        return makeScreen()
     }
 
     func updateUIViewController(_ controller: UIViewController, context: Context) {}

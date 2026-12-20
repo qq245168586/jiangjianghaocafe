@@ -1,0 +1,150 @@
+{
+  "fields": true,
+  "ios": {
+    "attributed": true,
+    "images": 20,
+    "only_reads": true,
+    "roles": {
+      "ADMIN": {
+        "access": true,
+        "calls": 21,
+        "exited": true,
+        "identity": true,
+        "paths": {
+          "/api/v1/common/sessions/current": 1,
+          "/api/v1/staff/catalog": 3,
+          "/api/v1/staff/categories": 1,
+          "/api/v1/staff/customers": 3,
+          "/api/v1/staff/messages": 3,
+          "/api/v1/staff/orders": 3,
+          "/api/v1/staff/reports/sales": 3,
+          "/api/v1/staff/sales": 3,
+          "/api/v1/staff/sessions": 1
+        },
+        "statuses": {
+          "200": 21
+        }
+      },
+      "ORDER_MANAGER": {
+        "access": true,
+        "calls": 8,
+        "exited": true,
+        "identity": true,
+        "paths": {
+          "/api/v1/common/sessions/current": 1,
+          "/api/v1/staff/orders": 2,
+          "/api/v1/staff/orders/{id}": 2,
+          "/api/v1/staff/orders/{id}/payment": 2,
+          "/api/v1/staff/sessions": 1
+        },
+        "statuses": {
+          "200": 8
+        }
+      },
+      "SALES": {
+        "access": true,
+        "calls": 9,
+        "exited": true,
+        "identity": true,
+        "paths": {
+          "/api/v1/common/sessions/current": 1,
+          "/api/v1/staff/catalog": 1,
+          "/api/v1/staff/categories": 1,
+          "/api/v1/staff/customers": 1,
+          "/api/v1/staff/messages": 1,
+          "/api/v1/staff/orders": 1,
+          "/api/v1/staff/reports/sales": 1,
+          "/api/v1/staff/sales": 1,
+          "/api/v1/staff/sessions": 1
+        },
+        "statuses": {
+          "200": 9
+        }
+      }
+    },
+    "statuses": {
+      "200": 61
+    },
+    "three_logins": true,
+    "total": 61,
+    "version_matches": true
+  },
+  "media_anonymous": true,
+  "profile_denied": true,
+  "total": 113,
+  "unique": true,
+  "web": {
+    "attributed": true,
+    "images": 16,
+    "only_reads": true,
+    "roles": {
+      "ADMIN": {
+        "access": true,
+        "calls": 12,
+        "exited": true,
+        "identity": true,
+        "paths": {
+          "/api/v1/common/sessions/current": 1,
+          "/api/v1/staff/catalog": 1,
+          "/api/v1/staff/categories": 1,
+          "/api/v1/staff/customers": 1,
+          "/api/v1/staff/employees": 1,
+          "/api/v1/staff/messages": 1,
+          "/api/v1/staff/orders": 1,
+          "/api/v1/staff/orders/{id}": 1,
+          "/api/v1/staff/orders/{id}/payment": 1,
+          "/api/v1/staff/reports/sales": 1,
+          "/api/v1/staff/sales": 1,
+          "/api/v1/staff/sessions": 1
+        },
+        "statuses": {
+          "200": 12
+        }
+      },
+      "ORDER_MANAGER": {
+        "access": true,
+        "calls": 8,
+        "exited": true,
+        "identity": true,
+        "paths": {
+          "/api/v1/common/sessions/current": 1,
+          "/api/v1/staff/orders": 1,
+          "/api/v1/staff/orders/{id}": 2,
+          "/api/v1/staff/orders/{id}/parcel": 1,
+          "/api/v1/staff/orders/{id}/payment": 2,
+          "/api/v1/staff/sessions": 1
+        },
+        "statuses": {
+          "200": 8
+        }
+      },
+      "SALES": {
+        "access": true,
+        "calls": 11,
+        "exited": true,
+        "identity": true,
+        "paths": {
+          "/api/v1/common/sessions/current": 1,
+          "/api/v1/staff/catalog": 1,
+          "/api/v1/staff/categories": 1,
+          "/api/v1/staff/customers": 1,
+          "/api/v1/staff/messages": 1,
+          "/api/v1/staff/orders": 1,
+          "/api/v1/staff/orders/{id}": 1,
+          "/api/v1/staff/orders/{id}/payment": 1,
+          "/api/v1/staff/reports/sales": 1,
+          "/api/v1/staff/sales": 1,
+          "/api/v1/staff/sessions": 1
+        },
+        "statuses": {
+          "200": 11
+        }
+      }
+    },
+    "statuses": {
+      "200": 50
+    },
+    "three_logins": true,
+    "total": 50
+  }
+}

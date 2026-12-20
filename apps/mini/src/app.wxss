@@ -238,6 +238,63 @@ image {
 .catalog .filters button {
   width: auto;
   max-width: 100%;
+  word-break: break-all;
+}
+.facet-panel {
+  margin: 10px 0;
+}
+.catalog .facet-panel .plain {
+  width: auto;
+  min-height: 34px;
+  color: var(--caramel);
+}
+.catalog .facet-panel .facet-toggle {
+  font-weight: 600;
+  color: var(--espresso);
+}
+.facet-count {
+  padding: 0 6px;
+  border-radius: 10px;
+  color: var(--paper);
+  background: var(--caramel);
+  line-height: 18px;
+}
+.facet-arrow {
+  width: 14px;
+  height: 14px;
+  transform: rotate(90deg);
+}
+.facet-arrow.open {
+  transform: rotate(-90deg);
+}
+.facet-list {
+  margin-top: 4px;
+  background: var(--paper);
+  border-radius: var(--border);
+  padding: 0 13px;
+}
+.facet-group {
+  padding: 12px 0;
+}
+.facet-group + .facet-group {
+  border-top: 1px solid var(--line);
+}
+.facet-label {
+  display: block;
+  font-size: var(--small);
+  color: var(--muted);
+  margin-bottom: 7px;
+  word-break: break-all;
+}
+.facet-group .filters button {
+  background: var(--cream);
+}
+.facet-group .filters button.chosen {
+  background: var(--espresso);
+  color: var(--paper);
+}
+.facet-panel .tag {
+  word-break: break-all;
 }
 .filters button,
 .tag {
@@ -477,4 +534,13 @@ image {
 .operator text {
   color: var(--caramel);
   letter-spacing: 1px;
+}
+.product-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.attribute-value {
+  max-width: 65%;
+  overflow-wrap: anywhere;
+  text-align: right;
 }

@@ -83,6 +83,7 @@ internal class ManagementHttp(
         if (!signedURL(origin, url, scope)) throw ApiException(Errors.Forbidden)
         checkSession()
         val response = if (bytes == null) http.get(url) else http.put(url) {
+            writeOrigin(origin)
             contentType(ContentType.parse(checkNotNull(mime)))
             setBody(bytes)
         }

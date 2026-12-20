@@ -7,7 +7,6 @@ import (
 	"net/url"
 	"os"
 	"strings"
-	"time"
 
 	"yuroast.local/server/internal/commerce"
 )
@@ -65,7 +64,7 @@ func (a *api) optionalActor(r *http.Request) (commerce.User, error) {
 	if strings.TrimSpace(h) == "" || h == bearer {
 		return commerce.User{}, nil
 	}
-	return a.auth.authenticate(h, func(commerce.Role) bool { return true })
+	return a.auth.authenticate(r, func(commerce.Role) bool { return true })
 }
 func (a *api) registerTeam() {
 	a.route(get+staffList, adminOnly, func(u commerce.User, _ *http.Request) (any, error) { return a.service.Employees(u) })
@@ -111,7 +110,7 @@ func (a *api) registerTeam() {
 		}
 		return a.service.Verify(u, b.ID, b.Code)
 	}))
-	a.route(post+staff+"/password", nil, withCredential(a.credentials, resetPurpose, func(b passwordChange) (any, error) {
+	a.route(post+staff+"/password", nil, withCredential(a.credentials, resetPurpose, func(_ *http.Request, b passwordChange) (any, error) {
 		return a.service.ResetPassword(b.Proof, b.Password)
 	}))
 }
@@ -119,17 +118,12 @@ func (a *api) registerTeam() {
 // Revalidate under the same lock as logout. If token upload and logout race,
 // the old login can never recreate a device after it was revoked.
 func (s *sessions) device(actor commerce.User, header, id string, input device, remove bool) (commerce.Ack, error) {
-	token, ok := strings.CutPrefix(header, bearer)
-	if !ok {
-		return commerce.Ack{}, commerce.Unauthorized
-	}
-	digest := sha256.Sum256([]byte(token))
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	g, ok := s.active[digest]
-	if !ok || actor != g.user || !time.Now().Before(g.expiresAt) {
+	g, ok := s.authorizeLocked(header, false)
+	if !ok || actor != g.User {
 		return commerce.Ack{}, commerce.Unauthorized
 	}
-	login := commerce.DeviceSession{Header: header, Epoch: g.epoch, ExpiresAt: g.expiresAt}
+	login := commerce.DeviceSession{Header: g.ID, Epoch: g.Epoch, ExpiresAt: g.ExpiresAt}
 	return s.service.Device(actor, login, id, input.Platform, input.Token, remove)
 }

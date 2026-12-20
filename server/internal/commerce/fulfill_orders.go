@@ -115,12 +115,9 @@ func (s *Service) CancelOrder(actor User, id string) (Ack, error) {
 		// share this lock. A real provider requires query and close before release.
 		delete(st.Fulfillment.Attempts, id)
 		for _, line := range row.Order.Items {
-			p, ok := st.product(line.SKUID)
-			if !ok {
-				return Ack{}, InternalError
+			if err := st.restoreStock(row, line.SKUID, line.Quantity, cancelAction, actor.ID, s.now()); err != nil {
+				return Ack{}, err
 			}
-			p.Available += line.Quantity
-			st.recordMovement(line.SKUID, line.Quantity, cancelAction, actor.ID, s.now())
 		}
 		row.Order.Status = Closed
 		st.Orders[id] = row

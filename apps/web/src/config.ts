@@ -24,7 +24,8 @@ function tunnelOrigin(raw: string): string {
 }
 
 const configured = import.meta.env.VITE_API_BASE_URL ?? ''
-export const API_BASE_URL = import.meta.env.MODE === 'ip-test'
+const pinnedPreview = import.meta.env.MODE === 'ip-test' || import.meta.env.MODE === 'preview-https'
+export const API_BASE_URL = pinnedPreview
   ? (configured === window.location.origin ? configured : '')
   : import.meta.env.MODE === 'tunnel'
     ? tunnelOrigin(window.location.origin)

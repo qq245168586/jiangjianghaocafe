@@ -8,9 +8,10 @@ import (
 )
 
 const (
-	adjustAction   = "stock.adjust"
-	maxStockReason = 240
-	maxBatch       = 100
+	adjustAction         = "stock.adjust"
+	overflowPendingCount = "OVERFLOW_PENDING_COUNT"
+	maxStockReason       = 240
+	maxBatch             = 100
 )
 
 type InventoryChange struct {
@@ -71,12 +72,15 @@ func (s *Service) StockLedger(actor User, skuID string) ([]Movement, int, error)
 	}
 	return result, s.data.Catalog.Revisions[skuID] + initialVersion, nil
 }
+
+// Until dispatch, cancellation, expiry or a verified full refund may
+// release the entire reservation. Payment alone does not free that space.
 func (st *state) lockedBags(skuID string) int {
 	locked := 0
 	for _, row := range st.Orders {
-		if row.Order.Status == Unpaid {
+		if row.Order.Status == Unpaid || row.Order.Status == ToShip {
 			for _, line := range row.Order.Items {
-				if line.SKUID == skuID {
+				if line.SKUID == skuID && st.tracksStock(row, skuID) {
 					locked += line.Quantity
 				}
 			}
@@ -124,13 +128,13 @@ func (s *Service) AdjustStock(actor User, id, key string, in InventoryChange) (M
 		}
 		// Manual adjustments use their own sequence; ordinary checkout activity
 		// is rechecked against current available bags inside this transaction.
-		if index.Revisions[id]+initialVersion != in.Version {
+		if p.Unlimited || index.Revisions[id]+initialVersion != in.Version {
 			return Movement{}, InvalidStatus
 		}
 		if in.QuantityDelta < -p.Available {
 			return Movement{}, InsufficientStock
 		}
-		if in.QuantityDelta > maxShelfBags-p.Available-st.lockedBags(id) {
+		if in.QuantityDelta > 0 && in.QuantityDelta > maxShelfBags-p.Available-st.lockedBags(id) {
 			return Movement{}, InvalidInput
 		}
 		m := Movement{ID: newID(), SKUID: id, QuantityDelta: in.QuantityDelta, Reason: in.Reason, At: s.now(), Operator: actor.ID}
@@ -147,4 +151,37 @@ func (s *Service) AdjustStock(actor User, id, key string, in InventoryChange) (M
 		st.audit(actor, adjustAction, id, m.At)
 		return m, nil
 	})
+}
+
+// Legacy rows have epoch zero. An order made without stock tracking can
+// never create stock when cancelled, even if the SKU has changed modes.
+const untrackedStock = -1
+
+func (st *state) tracksStock(row orderRecord, id string) bool {
+	return row.StockEpochs[id] == st.Catalog.Specs[id].StockEpoch
+}
+
+func (st *state) restoreStock(row orderRecord, id string, quantity int, reason, actor string, now time.Time) error {
+	p, ok := st.product(id)
+	if !ok {
+		return InternalError
+	}
+	if p.Unlimited || !st.tracksStock(row, id) {
+		return nil
+	}
+	room := maxShelfBags - p.Available
+	// An inspection is discretionary new stock, not a release of held units.
+	if reason == restockReturned && quantity > room-st.lockedBags(id) {
+		return InvalidStatus
+	}
+	st.recordMovement(id, quantity, reason, actor, now)
+	if quantity > room {
+		// A legacy snapshot may already be overcommitted. Never block a
+		// verified refund. Move excess units out of saleable inventory for
+		// a manual count, keeping both movements in the same transaction.
+		st.recordMovement(id, room-quantity, overflowPendingCount, actor, now)
+		quantity = room
+	}
+	p.Available += quantity
+	return nil
 }

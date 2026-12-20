@@ -26,6 +26,7 @@ const (
 var errSnapshot = errors.New("invalid development snapshot")
 
 type orderRecord struct {
+	StockEpochs       map[string]int `json:",omitempty"`
 	Order             Order
 	ShipTo            Customer // Immutable at submission. Never returned from list endpoints.
 	PaidAt, ShippedAt time.Time
@@ -54,6 +55,7 @@ type state struct {
 	Bindings      map[string]string
 	Clients       ClientState
 	Catalog       CatalogState
+	Knowledge     knowledgeState
 	Fulfillment   FulfillmentState
 	Team          TeamState
 	Ephemeral     verificationState `json:"-"`
@@ -73,7 +75,11 @@ type state struct {
 // persistence shape. Verification grants, device bindings and push jobs stay in memory.
 func (st *state) clone() (state, error) {
 	var next state
-	raw, err := json.Marshal(st)
+	// Library values are immutable strings and metadata. Detach just their
+	// maps so checkout does not marshal every document and JPEG in the library.
+	base := *st
+	base.Knowledge = knowledgeState{}
+	raw, err := json.Marshal(base)
 	if err != nil {
 		return next, err
 	}
@@ -82,6 +88,12 @@ func (st *state) clone() (state, error) {
 		return next, err
 	}
 	next.pending = slices.Clone(st.pending)
+	next.Knowledge = knowledgeState{
+		Folders:  maps.Clone(st.Knowledge.Folders),
+		Articles: maps.Clone(st.Knowledge.Articles),
+		Contents: maps.Clone(st.Knowledge.Contents),
+		index:    maps.Clone(st.Knowledge.index),
+	}
 	next.Team.Devices = maps.Clone(st.Team.Devices)
 	next.Ephemeral = st.Ephemeral.clone()
 	return next, nil
@@ -162,7 +174,10 @@ func readSnapshot(path string, destination *state, aead cipher.AEAD) error {
 	if err != nil {
 		return err
 	}
-	return decodeSnapshot(raw, destination, aead)
+	if err = decodeSnapshot(raw, destination, aead); err != nil {
+		return err
+	}
+	return destination.Knowledge.reindex()
 }
 
 func decodeSnapshot(raw []byte, destination *state, aead cipher.AEAD) error {

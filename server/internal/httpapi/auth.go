@@ -4,12 +4,13 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
-	"encoding/base64"
+	"net/http"
 	"os"
 	"strings"
 	"sync"
 	"time"
 
+	jose "github.com/go-jose/go-jose/v4"
 	"yuroast.local/server/internal/commerce"
 )
 
@@ -38,16 +39,14 @@ type session struct {
 	User  commerce.User `json:"user"`
 }
 
-type grant struct {
-	epoch     int
-	user      commerce.User
-	expiresAt time.Time
-}
-
 type sessions struct {
 	service   *commerce.Service
 	mu        sync.Mutex
-	active    map[[sha256.Size]byte]grant
+	active    map[string]grant
+	now       func() time.Time
+	enc       jose.Encrypter
+	key       []byte
+	path      string
 	passwords map[string]commerce.PasswordVerifier
 	// Only high-entropy mini-program test codes use a fast token digest.
 	credentials map[string][sha256.Size]byte
@@ -62,7 +61,7 @@ func newSessions(c Credentials) (*sessions, error) {
 		return nil, commerce.InvalidInput
 	}
 	out := &sessions{
-		active:    make(map[[sha256.Size]byte]grant),
+		active:    make(map[string]grant),
 		passwords: make(map[string]commerce.PasswordVerifier),
 		credentials: map[string][sha256.Size]byte{
 			commerce.BuyerID: sha256.Sum256([]byte(c.BuyerCode)),
@@ -82,7 +81,7 @@ func newSessions(c Credentials) (*sessions, error) {
 		}
 		out.passwords[id] = verifier
 	}
-	return out, nil
+	return out, out.setup()
 }
 
 func (s *sessions) enableDevelopmentGuest(c Credentials) {
@@ -91,7 +90,7 @@ func (s *sessions) enableDevelopmentGuest(c Credentials) {
 	}
 }
 
-func (api *api) login(account, secret string, allowed audience) (session, error) {
+func (api *api) login(r *http.Request, account, secret string, allowed audience) (any, error) {
 	if strings.TrimSpace(account) == "" || strings.TrimSpace(secret) == "" {
 		return session{}, commerce.InvalidInput
 	}
@@ -107,46 +106,39 @@ func (api *api) login(account, secret string, allowed audience) (session, error)
 	if !ok || !allowed(user.Role) {
 		return session{}, commerce.Unauthorized
 	}
-	var bytes [tokenSize]byte
-	if _, err := rand.Read(bytes[:]); err != nil {
-		return session{}, commerce.InternalError
+	mode := r.Header.Get(sessionMode)
+	if len(r.Header.Values(sessionMode)) > 1 || (mode != "" && ((user.Role == commerce.Buyer && mode != miniMode) || (user.Role != commerce.Buyer && mode != webMode && mode != nativeMode))) {
+		return nil, commerce.InvalidInput
 	}
-	token := base64.RawURLEncoding.EncodeToString(bytes[:])
 	api.auth.mu.Lock()
 	defer api.auth.mu.Unlock()
-	now := time.Now()
 	for key, entry := range api.auth.active {
-		if !now.Before(entry.expiresAt) {
+		if !api.auth.now().Before(entry.ExpiresAt) {
 			delete(api.auth.active, key)
 		}
 	}
 	if len(api.auth.active) >= maxSessions {
-		return session{}, commerce.InternalError
+		return nil, commerce.InternalError
 	}
-	api.auth.active[sha256.Sum256([]byte(token))] = grant{user: user, epoch: epoch, expiresAt: now.Add(sessionTTL)}
-	return session{Token: token, User: user}, nil
+	return api.auth.issue(grant{ID: rand.Text(), User: user, Epoch: epoch, Mode: mode, LoginID: recordActor(r, user, "")})
 }
 
-func (s *sessions) authenticate(header string, allowed audience) (commerce.User, error) {
-	token, found := strings.CutPrefix(header, bearer)
-	if !found {
-		return commerce.User{}, commerce.Unauthorized
-	}
+func (s *sessions) authenticate(r *http.Request, allowed audience) (commerce.User, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	key := sha256.Sum256([]byte(token))
-	g, ok := s.active[key]
-	if !ok || !time.Now().Before(g.expiresAt) || !s.service.SessionValid(g.user, g.epoch) {
-		delete(s.active, key)
+	g, ok := s.authorizeLocked(r.Header.Get(authorizationHeader), false)
+	if !ok {
 		return commerce.User{}, commerce.Unauthorized
 	}
-	if !allowed(g.user.Role) {
+	recordActor(r, g.User, g.LoginID)
+	if !allowed(g.User.Role) {
 		return commerce.User{}, commerce.Forbidden
 	}
-	return g.user, nil
+	return g.User, nil
 }
 
 type revocation struct {
+	Web     bool   `json:"-"`
 	ID      string `json:"id"`
 	State   string `json:"state"`
 	Version int    `json:"version"`
@@ -154,23 +146,23 @@ type revocation struct {
 
 // Authenticate and remove the exact grant under the same lock. No client can
 // supply a different session identifier or target another device.
-func (s *sessions) revoke(header string) (revocation, error) {
-	const revoked = "REVOKED"
-	const initialVersion = 1
-	token, ok := strings.CutPrefix(header, bearer)
+func (s *sessions) revoke(r *http.Request) (revocation, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	g, ok := s.authorizeLocked(r.Header.Get(authorizationHeader), true)
 	if !ok {
 		return revocation{}, commerce.Unauthorized
 	}
-	digest := sha256.Sum256([]byte(token))
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	grant, ok := s.active[digest]
-	delete(s.active, digest)
-	if !ok || !time.Now().Before(grant.expiresAt) || !s.service.SessionValid(grant.user, grant.epoch) {
-		return revocation{}, commerce.Unauthorized
+	delete(s.active, g.ID)
+	if g.Mode != "" && s.persist() != nil {
+		s.active[g.ID] = g
+		return revocation{}, commerce.InternalError
 	}
-	if err := s.service.UnlinkSession(grant.user, header); err != nil {
+	recordActor(r, g.User, g.LoginID)
+	if err := s.service.UnlinkSession(g.User, g.ID); err != nil {
 		return revocation{}, err
 	}
-	return revocation{ID: grant.user.ID, State: revoked, Version: initialVersion}, nil
+	cookie, err := r.Cookie(cookieName)
+	clearWeb := g.Mode == webMode && err == nil && sha256.Sum256([]byte(cookie.Value)) == g.Refresh
+	return revocation{ID: g.User.ID, State: "REVOKED", Version: 1, Web: clearWeb}, nil
 }

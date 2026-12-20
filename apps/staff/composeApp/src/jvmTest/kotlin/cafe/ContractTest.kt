@@ -47,7 +47,8 @@ class ContractTest {
         val tests = listOf(ComposeTest::class.java, FlowTest::class.java, WorkspaceTest::class.java,
             PrivacyTest::class.java, ExtendedProtectionTest::class.java, LocalServiceTest::class.java,
             ContractTest::class.java, DomainTest::class.java, AlignmentTest::class.java,
-            CatalogTest::class.java, NotificationBridgeTest::class.java)
+            CatalogTest::class.java, CatalogOptionsTest::class.java, NotificationBridgeTest::class.java,
+            DeviceSessionTest::class.java)
         val known = tests.flatMap { type -> type.declaredMethods
             .filter { it.isAnnotationPresent(org.junit.Test::class.java) }
             .map { type.simpleName + "." + it.name }
@@ -68,8 +69,12 @@ class ContractTest {
         val harmony = staff.resolve("composeApp/src/ohosMain/kotlin/cafe/ArkController.kt").readText()
         assertTrue(android.contains("setContent { App() }"))
         assertTrue(ios.contains("ComposeUIViewController { App() }"))
+        assertTrue(ios.contains("ComposeUIViewController { StaffSession(origin) }"))
+        assertTrue(ios.contains("if (!kotlin.native.Platform.isDebugBinary) return MainViewController()"))
+        val swift = staff.resolve("iosApp/Source/CafeStaffHost.swift").readText()
+        assertTrue(swift.contains("MainViewControllerKt.MainViewController(origin: origin)"))
         assertTrue(harmony.contains("ComposeArkUIViewController(env) { App() }"))
-        assertTrue(staff.resolve("iosApp/Source/CafeStaffHost.swift").readText().contains("MainViewControllerKt.MainViewController()"))
+        assertTrue(swift.contains("MainViewControllerKt.MainViewController()"))
         assertTrue(staff.resolve("harmonyApp/entry/src/main/ets/pages/Index.ets").readText().contains("host.createScreen()"))
     }
 }

@@ -1,5 +1,5 @@
 import { Role, ApiError, ErrorCode, errorText, CustomerType, OrderStatus } from '@client'
-import type { StaffClient, CreateCustomer, Customer } from '@client'
+import type { StaffClient, CreateCustomer, Customer, User } from '@client'
 import { POLL_INTERVAL_MS } from './config'
 import {
   Tab, Tool, Panel, initialState, closedPanel, emptyFilters, fieldsFor, isAdmin, isDispatcher, canShip,
@@ -10,6 +10,7 @@ import { Draft } from './fields'
 import { directoryEntry } from './privacy'
 
 type Listener = () => void
+type WorkspaceClient = StaffClient & { restoreSession?: () => Promise<User | undefined> }
 const latestFirst = (a: { createdAt: string }, b: { createdAt: string }) =>
   Date.parse(b.createdAt) - Date.parse(a.createdAt)
 
@@ -26,7 +27,7 @@ async function snapshot(client: StaffClient, role: Role): Promise<Snapshot> {
 }
 
 /** A store belongs to one mounted workspace. No cross-session globals. */
-export function createWorkspaceStore(client: StaffClient, apiAvailable: boolean) {
+export function createWorkspaceStore(client: WorkspaceClient, apiAvailable: boolean) {
   const listeners = new Set<Listener>()
   let state = initialState()
   let generation = 0
@@ -156,8 +157,16 @@ export function createWorkspaceStore(client: StaffClient, apiAvailable: boolean)
     patch({ password: '' })
     if (!apiAvailable) { patch({ error: zh.apiMissing }); return }
     if (!account.trim() || !password) { patch({ error: zh.credentials }); return }
+    return enter(async () => (await client.staffLogin(account.trim(), password)).user)
+  }
+  function restoreSession() {
+    if (state.user || state.busy || !apiAvailable || !client.restoreSession) return
+    return enter(client.restoreSession)
+  }
+  function enter(identify: () => Promise<User | undefined>) {
     return run(async active => {
-      const { user } = await client.staffLogin(account.trim(), password)
+      const user = await identify()
+      if (!user) return
       if (!active()) {
         if (!state.user && !state.busy) client.setToken('')
         return
@@ -256,5 +265,5 @@ export function createWorkspaceStore(client: StaffClient, apiAvailable: boolean)
     setField, setDraft, navigate, openTool, selectOwner, clear, close, login, logout, refresh, poll,
     openOrder, openMessage, openCustomer, ship, transfer, create,
   }
-  return { subscribe, getState, actions, resetSession }
+  return { subscribe, getState, actions, resetSession, restoreSession }
 }

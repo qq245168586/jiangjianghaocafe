@@ -1,0 +1,25 @@
+[Unit]
+Description=Management preview on loopback behind HTTPS
+Wants=jjh-ip-api.service
+After=jjh-ip-api.service
+
+[Service]
+DynamicUser=yes
+RuntimeDirectory=jjh-preview-nginx
+RuntimeDirectoryMode=0700
+ExecStart=/usr/sbin/nginx -e stderr -c /etc/jjh-preview/nginx.conf -g "daemon off;"
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=4s
+RuntimeMaxSec=infinity
+LimitCORE=0
+CapabilityBoundingSet=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

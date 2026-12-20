@@ -6,13 +6,16 @@
     "inputs": [
       "onLoad 读取系统状态栏高度",
       "onShow 或重试读取在售商品列表",
-      "输入框 detail.value 为搜索文本",
-      "data-name 为在售分类，data-id 为可见规格 ID"
+      "搜索商品名、产地、规格、属性、标签或描述",
+      "data-name 为在售分类，data-id 为可见规格 ID",
+      "属性筛选使用在售商品的属性名 data-name 和候选值 data-value，选项可多选及取消"
     ],
     "outputs": [
       "输出推荐、分类、筛选结果与空状态",
-      "点商品进入详情，点加号只加一袋，不跳转",
-      "售罄、未知规格不修改购物袋，网络失败可重试"
+      "点商品进入详情，点加号仅将所选规格加一件",
+      "售罄、未知规格不修改购物袋，网络失败可重试",
+      "同属性任一选项匹配、不同属性同时满足，与搜索词交集展示。切换品类清除已选属性，清空筛选恢复全部。",
+      "保留咖啡豆原分类细项，兼容旧商品产地、烘焙度和风味。属性候选从在售商品动态提取，换页重读后剔除失效选择。"
     ],
     "bindings": [
       "bind:retry=reload",
@@ -20,6 +23,8 @@
       "bindtap=reset",
       "bindtap=detail",
       "bindtap=choose",
+      "bindtap=toggleFacets",
+      "bindtap=toggleValue",
       "catchtap=addItem"
     ],
     "state": [
@@ -30,6 +35,9 @@
       "filter",
       "shown",
       "filters",
+      "facets",
+      "selected",
+      "facetsOpen",
       "feature",
       "products",
       "image",
@@ -46,7 +54,13 @@
       "mini.catalog.sold",
       "mini.catalog.offline",
       "mini.catalog.privacy",
-      "mini.catalog.labels"
+      "mini.catalog.labels",
+      "mini.catalog.attributes",
+      "mini.catalog.groups",
+      "mini.catalog.combine",
+      "mini.catalog.narrow",
+      "mini.catalog.custom",
+      "mini.catalog.refresh"
     ]
   },
   {
@@ -55,11 +69,11 @@
     "permission": "public",
     "inputs": [
       "路由 id 为在售规格 ID",
-      "步进事件 detail.value 为 1 至可售量的整数"
+      "选择当前商品的在售规格 ID，数量为正整数，不超过该规格可购上限"
     ],
     "outputs": [
-      "显示单袋价格、重量与小计",
-      "加袋写入规格数量，立即购买携带 id 和 quantity 前往确认页",
+      "展示描述、属性、标签与所选规格的价格、小计，未设库存隐藏余量，显式零库存售罄",
+      "切换规格重置数量为一，加入购物袋或立即购买始终使用所选 SKU",
       "未知或下架规格不可操作"
     ],
     "bindings": [
@@ -67,7 +81,8 @@
       "bind:change=change",
       "bindtap=cart",
       "bindtap=addItem",
-      "bindtap=buy"
+      "bindtap=buy",
+      "bindtap=switchSpec"
     ],
     "state": [
       "busy",
@@ -77,14 +92,18 @@
       "item",
       "quantity",
       "amount",
-      "bagIcon"
+      "bagIcon",
+      "variants"
     ],
     "cases": [
       "mini.product.detail",
       "mini.product.quantity",
       "mini.product.direct",
       "mini.product.missing",
-      "mini.product.stale"
+      "mini.product.stale",
+      "mini.product.nonCoffee",
+      "mini.product.variant",
+      "mini.product.unlimited"
     ]
   },
   {

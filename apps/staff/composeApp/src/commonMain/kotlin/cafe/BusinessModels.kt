@@ -10,14 +10,20 @@ import kotlin.time.Instant
 @Serializable internal data class Bean(
     val name: String, val origin: String, val category: String, val roast: String,
     val flavor: String, val mainImage: String, val version: Int = 0,
+    val categoryId: String? = null, val description: String = "",
+    val attributes: List<CatalogAttribute> = emptyList(), val tags: List<String> = emptyList(),
+    val initialSpec: CatalogSpec? = null,
 )
 
 @Serializable internal data class Product(
     val id: String, val name: String, val origin: String, val roast: String,
-    val flavor: String, val weightGrams: Int, val priceFen: Long, val available: Int,
+    val flavor: String, val weightGrams: Int, val priceFen: Long, val available: Int = 0,
     val category: String? = null, val process: String? = null,
     val artworkKey: String? = null, val featured: Boolean = false,
     val threshold: Int = 0, val specVersion: Int = 0, val specCode: String? = null,
+    val categoryId: String? = null, val description: String = "",
+    val attributes: List<CatalogAttribute> = emptyList(), val tags: List<String> = emptyList(),
+    val specName: String? = null, val unlimited: Boolean = false,
 )
 
 @Serializable internal data class BeanDetail(

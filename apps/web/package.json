@@ -9,12 +9,21 @@
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "test:ui": "npm run test:contracts && npm run test:store && node tests/management.mjs",
+    "test:editor": "node tests/article-editor.mjs",
+    "test:session": "node tests/web-session.mjs && node tests/web-session-tabs.mjs",
     "test:contracts": "npm run typecheck && node tests/contracts.mjs",
-    "test:store": "node --test --test-reporter=spec tests/store.mjs",
+    "test:store": "node --test --test-reporter=spec tests/store.mjs tests/catalog.mjs",
     "test:mutation": "node tests/mutations.mjs"
   },
   "dependencies": {
     "lucide-react": "1.8.0",
+    "prosemirror-commands": "1.7.2",
+    "prosemirror-history": "1.5.3",
+    "prosemirror-keymap": "1.2.3",
+    "prosemirror-model": "1.25.13",
+    "prosemirror-state": "1.4.4",
+    "prosemirror-tables": "1.8.5",
+    "prosemirror-view": "1.44.4",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

@@ -2,6 +2,7 @@ package commerce
 
 import (
 	"math"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -226,7 +227,7 @@ func TestCatalogIntegerAndDateBoundaries(t *testing.T) {
 	if _, err := s.AdjustStock(a.admin, p.ID, "limit", InventoryChange{Reason: "count", QuantityDelta: 1, Version: 1, RoastDate: "9999-01-01"}); err != InvalidInput {
 		t.Fatal(err)
 	}
-	if got := s.Products()[0]; got != p {
+	if got := s.Products()[0]; !reflect.DeepEqual(got, p) {
 		t.Fatal("inventory mutated")
 	}
 	for _, value := range []string{"=SUM(0)", " +1", "-2", "@hidden", "\t=1"} {

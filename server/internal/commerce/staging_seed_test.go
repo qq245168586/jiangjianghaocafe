@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"sync"
 	"testing"
@@ -29,7 +30,7 @@ func TestSeedShowcasePreservesAndExtendsCatalog(t *testing.T) {
 		}
 		for _, old := range before {
 			found := slices.IndexFunc(after, func(b BeanDetail) bool { return b.ID == old.ID })
-			if found < 0 || old.Visible != after[found].Visible || old.Bean.Version != after[found].Bean.Version || !slices.Equal(old.SKUs, after[found].SKUs) {
+			if found < 0 || old.Visible != after[found].Visible || old.Bean.Version != after[found].Bean.Version || !reflect.DeepEqual(old.SKUs, after[found].SKUs) {
 				t.Fatal("existing catalog changed", old.ID)
 			}
 		}

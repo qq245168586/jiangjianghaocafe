@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "姜姜好咖啡 · 业务接口",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "单商家测试契约。使用模拟身份和交易。支付和退款需配置隔离验签环境。金额为人民币分，重量为克，时间为 RFC 3339。"
   },
   "servers": [
@@ -90,14 +90,63 @@
           "M20"
         ],
         "security": [],
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Session-Mode",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mini"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Session"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Session"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RenewedSession"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Authorization": {
+                "description": "新协议返回 Bearer 和 15 分钟有效的加密 JWT。省略模式的旧客户端仅支持原会话格式。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "X-Session-ID": {
+                "description": "登录关联标记，不能用于鉴权。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "X-Refresh-Token": {
+                "description": "移动端续签凭据，每次成功轮换。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "Set-Cookie": {
+                "description": "网页通过 Secure、HttpOnly、SameSite=Strict Cookie 保存续签凭据。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
                 }
               }
             }
@@ -837,14 +886,64 @@
           "W03"
         ],
         "security": [],
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Session-Mode",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "app",
+                "web"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Session"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Session"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RenewedSession"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Authorization": {
+                "description": "新协议返回 Bearer 和 15 分钟有效的加密 JWT。省略模式的旧客户端仅支持原会话格式。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "X-Session-ID": {
+                "description": "登录关联标记，不能用于鉴权。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "X-Refresh-Token": {
+                "description": "移动端续签凭据，每次成功轮换。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "Set-Cookie": {
+                "description": "网页通过 Secure、HttpOnly、SameSite=Strict Cookie 保存续签凭据。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
                 }
               }
             }
@@ -6083,13 +6182,1417 @@
         }
       }
     },
+    "/api/v1/staff/knowledge": {
+      "get": {
+        "operationId": "knowledge",
+        "tags": [
+          "网页专用"
+        ],
+        "summary": "浏览知识库",
+        "description": "仅返回文件夹和文档摘要，客户与订单管理员不可读。",
+        "x-stage": "local",
+        "x-clients": [
+          "Web"
+        ],
+        "x-access": "staff",
+        "x-pages": [],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeIndex"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数缺失、格式错误或存在未知字段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色或操作范围不符",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或不可查看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务冲突，读取最新状态后再处理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/knowledge/articles/{id}": {
+      "get": {
+        "operationId": "article",
+        "tags": [
+          "网页专用"
+        ],
+        "summary": "查看文档",
+        "description": "按需读取正文和内嵌图片。",
+        "x-stage": "local",
+        "x-clients": [
+          "Web"
+        ],
+        "x-access": "staff",
+        "x-pages": [],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Article"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数缺失、格式错误或存在未知字段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色或操作范围不符",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或不可查看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务冲突，读取最新状态后再处理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateArticle",
+        "tags": [
+          "网页专用"
+        ],
+        "summary": "编辑文档",
+        "description": "校验版本，避免覆盖他人修改。",
+        "x-stage": "local",
+        "x-clients": [
+          "Web"
+        ],
+        "x-access": "admin",
+        "x-pages": [],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Article"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数缺失、格式错误或存在未知字段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色或操作范围不符",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或不可查看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务冲突，读取最新状态后再处理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArticleInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/knowledge/search": {
+      "post": {
+        "operationId": "searchKnowledge",
+        "tags": [
+          "网页专用"
+        ],
+        "summary": "全文检索",
+        "description": "全库搜索标题、段落与表格，返回匹配片段。",
+        "x-stage": "local",
+        "x-clients": [
+          "Web"
+        ],
+        "x-access": "staff",
+        "x-pages": [],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeResults"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数缺失、格式错误或存在未知字段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色或操作范围不符",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或不可查看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务冲突，读取最新状态后再处理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeQuery"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/knowledge/folders": {
+      "post": {
+        "operationId": "createFolder",
+        "tags": [
+          "网页专用"
+        ],
+        "summary": "新建文件夹",
+        "description": "根目录用空字符串，版本填零。",
+        "x-stage": "local",
+        "x-clients": [
+          "Web"
+        ],
+        "x-access": "admin",
+        "x-pages": [],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数缺失、格式错误或存在未知字段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色或操作范围不符",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或不可查看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务冲突，读取最新状态后再处理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/knowledge/folders/{id}": {
+      "put": {
+        "operationId": "updateFolder",
+        "tags": [
+          "网页专用"
+        ],
+        "summary": "编辑文件夹",
+        "description": "可改名和移动，不能移入自身或其子目录。",
+        "x-stage": "local",
+        "x-clients": [
+          "Web"
+        ],
+        "x-access": "admin",
+        "x-pages": [],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数缺失、格式错误或存在未知字段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色或操作范围不符",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或不可查看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务冲突，读取最新状态后再处理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/knowledge/folders/{id}/delete": {
+      "post": {
+        "operationId": "deleteFolder",
+        "tags": [
+          "网页专用"
+        ],
+        "summary": "删除文件夹",
+        "description": "必须为空，校验版本。",
+        "x-stage": "local",
+        "x-clients": [
+          "Web"
+        ],
+        "x-access": "admin",
+        "x-pages": [],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeRemoved"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数缺失、格式错误或存在未知字段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色或操作范围不符",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或不可查看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务冲突，读取最新状态后再处理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeRevision"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/knowledge/articles": {
+      "post": {
+        "operationId": "createArticle",
+        "tags": [
+          "网页专用"
+        ],
+        "summary": "新建文档",
+        "description": "仅内部可见，版本填零。",
+        "x-stage": "local",
+        "x-clients": [
+          "Web"
+        ],
+        "x-access": "admin",
+        "x-pages": [],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Article"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数缺失、格式错误或存在未知字段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色或操作范围不符",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或不可查看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务冲突，读取最新状态后再处理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArticleInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/knowledge/articles/{id}/delete": {
+      "post": {
+        "operationId": "deleteArticle",
+        "tags": [
+          "网页专用"
+        ],
+        "summary": "删除文档",
+        "description": "仅允许删除指定版本。",
+        "x-stage": "local",
+        "x-clients": [
+          "Web"
+        ],
+        "x-access": "admin",
+        "x-pages": [],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeRemoved"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数缺失、格式错误或存在未知字段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色或操作范围不符",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或不可查看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务冲突，读取最新状态后再处理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeRevision"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/categories": {
+      "get": {
+        "operationId": "categories",
+        "tags": [
+          "管理共用"
+        ],
+        "summary": "查询品类",
+        "description": "读取品类、属性名、单选或多选候选值及标签模板。",
+        "x-stage": "local",
+        "x-clients": [
+          "Web",
+          "iOS",
+          "Android",
+          "鸿蒙"
+        ],
+        "x-access": "staff",
+        "x-pages": [
+          "A09",
+          "B17",
+          "W26"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductCategory"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数缺失、格式错误或存在未知字段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色或操作范围不符",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或不可查看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务冲突，读取最新状态后再处理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCategory",
+        "tags": [
+          "管理共用"
+        ],
+        "summary": "新增品类",
+        "description": "品类名称唯一，每个属性最多配置十个候选值，默认单选。",
+        "x-stage": "local",
+        "x-clients": [
+          "Web",
+          "iOS",
+          "Android",
+          "鸿蒙"
+        ],
+        "x-access": "admin",
+        "x-pages": [
+          "B17",
+          "W26"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductCategory"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数缺失、格式错误或存在未知字段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色或操作范围不符",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或不可查看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务冲突，读取最新状态后再处理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/categories/{id}": {
+      "put": {
+        "operationId": "updateCategory",
+        "tags": [
+          "管理共用"
+        ],
+        "summary": "编辑品类",
+        "description": "校验品类版本。省略候选组保留同名配置，空数组清空选项。已有商品属性和标签不变。",
+        "x-stage": "local",
+        "x-clients": [
+          "Web",
+          "iOS",
+          "Android",
+          "鸿蒙"
+        ],
+        "x-access": "admin",
+        "x-pages": [
+          "B17",
+          "W26"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductCategory"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数缺失、格式错误或存在未知字段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色或操作范围不符",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或不可查看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务冲突，读取最新状态后再处理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryInput"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteCategory",
+        "tags": [
+          "管理共用"
+        ],
+        "summary": "删除品类",
+        "description": "只允许删除未被商品使用的自建品类。",
+        "x-stage": "local",
+        "x-clients": [
+          "Web",
+          "iOS",
+          "Android",
+          "鸿蒙"
+        ],
+        "x-access": "admin",
+        "x-pages": [
+          "B17",
+          "W26"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数缺失、格式错误或存在未知字段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色或操作范围不符",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或不可查看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务冲突，读取最新状态后再处理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/catalog": {
       "get": {
         "operationId": "catalog",
         "tags": [
           "管理共用"
         ],
-        "summary": "查询豆单",
+        "summary": "查询商品",
         "description": "销售只读在售商品，老板可查草稿。",
         "x-stage": "local",
         "x-clients": [
@@ -6195,7 +7698,7 @@
           "管理共用"
         ],
         "summary": "创建商品",
-        "description": "草稿至少配置一项完整规格方可上架。",
+        "description": "选定品类后必须同时提交首个规格。历史草稿仍需具备规格方可上架。",
         "x-stage": "local",
         "x-clients": [
           "Web",
@@ -8924,6 +10427,164 @@
         }
       }
     },
+    "/api/v1/common/sessions/refresh": {
+      "post": {
+        "operationId": "sessionRefresh",
+        "tags": [
+          "跨端基础"
+        ],
+        "summary": "会话续签",
+        "description": "使用请求头中的设备续签凭据单次换取新凭据。网页七天，移动端三十天。",
+        "x-stage": "local",
+        "x-clients": [
+          "微信",
+          "Web",
+          "iOS",
+          "Android",
+          "鸿蒙"
+        ],
+        "x-access": "renewable",
+        "x-pages": [
+          "A02",
+          "W03",
+          "M19"
+        ],
+        "security": [
+          {
+            "WebRefresh": []
+          },
+          {
+            "AppRefresh": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Session-Mode",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "app",
+                "web",
+                "mini"
+              ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Session-ID",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenewedSession"
+                }
+              }
+            },
+            "headers": {
+              "Authorization": {
+                "description": "新协议返回 Bearer 和 15 分钟有效的加密 JWT。省略模式的旧客户端仅支持原会话格式。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "X-Session-ID": {
+                "description": "登录关联标记，不能用于鉴权。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "X-Refresh-Token": {
+                "description": "移动端续签凭据，每次成功轮换。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "Set-Cookie": {
+                "description": "网页通过 Secure、HttpOnly、SameSite=Strict Cookie 保存续签凭据。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数缺失、格式错误或存在未知字段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色或操作范围不符",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或不可查看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务冲突，读取最新状态后再处理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/common/sessions/current": {
       "delete": {
         "operationId": "logout",
@@ -9536,6 +11197,290 @@
   },
   "components": {
     "schemas": {
+      "FolderInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "parentId",
+          "version"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          },
+          "parentId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "Folder": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "parentId",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parentId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "ArticleInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "folderId",
+          "version",
+          "content"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "folderId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "description": "文档块数组的 JSON 字符串，支持段落、标题、表格和内嵌 JPEG，最大 2800000 字节。"
+          }
+        }
+      },
+      "ArticleSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "folderId",
+          "version",
+          "updatedBy",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "folderId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "updatedBy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Article": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "folderId",
+          "version",
+          "updatedBy",
+          "updatedAt",
+          "content"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "folderId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "updatedBy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "description": "文档块数组的 JSON 字符串，支持段落、标题、表格和内嵌 JPEG，最大 2800000 字节。"
+          }
+        }
+      },
+      "KnowledgeHit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "folderId",
+          "version",
+          "updatedBy",
+          "updatedAt",
+          "snippet"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "folderId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "updatedBy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "snippet": {
+            "type": "string"
+          }
+        }
+      },
+      "KnowledgeResults": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hits"
+        ],
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeHit"
+            }
+          }
+        }
+      },
+      "KnowledgeQuery": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      },
+      "KnowledgeIndex": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "folders",
+          "articles"
+        ],
+        "properties": {
+          "folders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Folder"
+            }
+          },
+          "articles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArticleSummary"
+            }
+          }
+        }
+      },
+      "KnowledgeRevision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "KnowledgeRemoved": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
       "Health": {
         "type": "object",
         "additionalProperties": false,
@@ -9659,6 +11604,18 @@
             "type": "string",
             "minLength": 1
           },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        }
+      },
+      "RenewedSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "user"
+        ],
+        "properties": {
           "user": {
             "$ref": "#/components/schemas/User"
           }
@@ -9789,6 +11746,166 @@
           }
         }
       },
+      "ProductAttribute": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "value"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      },
+      "CategoryAttributeOptions": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "values"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "对应 attributeNames 中的一项，每个属性最多配置一组候选值。"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "maxItems": 10,
+            "uniqueItems": true,
+            "description": "允许空列表。候选值去除首尾空白后不得为空，组内忽略大小写去重。多选候选值不能包含顿号。"
+          },
+          "multiple": {
+            "type": "boolean",
+            "default": false,
+            "description": "多选时以顿号「、」连接，保存为商品属性原有的 value 字段，总长度不超过 128 个字符。仍允许手工输入。"
+          }
+        }
+      },
+      "CategoryInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "attributeNames",
+          "tags"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "attributeNames": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 20
+          },
+          "attributeOptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryAttributeOptions"
+            },
+            "maxItems": 20,
+            "description": "品类属性的候选值模板。更新时省略字段可保留仍存在的同名属性配置，显式传 [] 清空。不覆盖商品已保存的属性。"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 20
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "ProductCategory": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "attributeNames",
+          "tags",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "attributeNames": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 20
+          },
+          "attributeOptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryAttributeOptions"
+            },
+            "maxItems": 20,
+            "description": "品类属性的候选值模板。更新时省略字段可保留仍存在的同名属性配置，显式传 [] 清空。不覆盖商品已保存的属性。"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 20
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      },
       "Product": {
         "type": "object",
         "additionalProperties": false,
@@ -9808,17 +11925,45 @@
             "minLength": 1,
             "description": "可售规格 ID，与提交时的 skuId 一致。"
           },
+          "productId": {
+            "type": "string",
+            "minLength": 1
+          },
           "name": {
             "type": "string",
             "minLength": 1
           },
           "origin": {
             "type": "string",
-            "minLength": 1
+            "maxLength": 128
           },
           "category": {
             "type": "string",
             "minLength": 1
+          },
+          "categoryId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductAttribute"
+            },
+            "maxItems": 20
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 20
           },
           "process": {
             "type": "string",
@@ -9833,15 +11978,15 @@
           },
           "roast": {
             "type": "string",
-            "minLength": 1
+            "maxLength": 128
           },
           "flavor": {
             "type": "string",
-            "minLength": 1
+            "maxLength": 128
           },
           "weightGrams": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "maximum": 9007199254740991
           },
           "priceFen": {
@@ -9853,6 +11998,14 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "unlimited": {
+            "type": "boolean",
+            "description": "为真时不显示库存，不以 available 限制购买数量。"
+          },
+          "specName": {
+            "type": "string",
+            "minLength": 1
           },
           "threshold": {
             "type": "integer",
@@ -10012,6 +12165,10 @@
             "type": "string",
             "minLength": 1
           },
+          "specName": {
+            "type": "string",
+            "minLength": 1
+          },
           "quantity": {
             "type": "integer",
             "minimum": 1,
@@ -10024,7 +12181,7 @@
           },
           "weightGrams": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "maximum": 9007199254740991
           }
         }
@@ -11087,23 +13244,51 @@
           },
           "origin": {
             "type": "string",
-            "minLength": 1
+            "maxLength": 128
           },
           "category": {
             "type": "string",
             "minLength": 1
           },
-          "roast": {
+          "categoryId": {
             "type": "string",
             "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductAttribute"
+            },
+            "maxItems": 20
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 20
+          },
+          "roast": {
+            "type": "string",
+            "maxLength": 128
           },
           "flavor": {
             "type": "string",
-            "minLength": 1
+            "maxLength": 128
           },
           "mainImage": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
+          },
+          "initialSpec": {
+            "$ref": "#/components/schemas/Spec",
+            "description": "创建带品类的商品必须提供首个规格，原子保存，更新商品时不传。",
+            "writeOnly": true
           },
           "specIds": {
             "type": "array",
@@ -11163,7 +13348,7 @@
           },
           "weightGrams": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "maximum": 9007199254740991
           },
           "priceFen": {
@@ -11175,6 +13360,24 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "specName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "自定义规格名称，非称重商品可将重量设为 0。",
+            "maxLength": 64
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "新规格未设置即不限库存，显式 0 为售罄。保留旧版无规格名称的库存流水模式。"
+          },
+          "previousStock": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "修改有限库存时须提供上次读取的可售数，冲突时重新加载。"
           },
           "version": {
             "type": "integer",
@@ -11586,6 +13789,16 @@
       }
     },
     "securitySchemes": {
+      "WebRefresh": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Secure-CafeRefresh"
+      },
+      "AppRefresh": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Refresh-Token"
+      },
       "Bearer": {
         "type": "http",
         "scheme": "bearer"

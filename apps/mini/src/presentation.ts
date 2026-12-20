@@ -8,7 +8,15 @@ import {
   type OrderLine,
   type Product,
 } from '@client'
-import { describe, styleFor, weight, chinaTime, guidance, quantityAllowed } from './resources'
+import {
+  describe,
+  styleFor,
+  weight,
+  chinaTime,
+  guidance,
+  quantityLimit,
+  quantityAllowed,
+} from './resources'
 
 const maskedPhone = '****'
 const phonePattern = /^(\d{3})\d{4}(\d{4})$/
@@ -32,6 +40,13 @@ export function presentCustomer({
 export function publicProduct({
   id,
   name,
+  productId,
+  categoryId,
+  description,
+  specName,
+  attributes,
+  tags,
+  unlimited,
   origin,
   category,
   process,
@@ -46,6 +61,13 @@ export function publicProduct({
   return {
     id,
     name,
+    productId,
+    categoryId,
+    description,
+    specName,
+    unlimited,
+    attributes: attributes?.map(({ name, value }) => ({ name, value })),
+    tags,
     origin,
     category,
     process,
@@ -63,7 +85,8 @@ export function presentProduct(product: Product) {
     ...publicProduct(product),
     art: styleFor(product.artworkKey),
     description: describe(product),
-    weightLabel: weight(product.weightGrams),
+    limit: quantityLimit(product),
+    weightLabel: product.specName || weight(product.weightGrams),
     price: money(product.priceFen),
   }
 }
@@ -77,7 +100,7 @@ export function presentLine(item: OrderLine) {
     weightGrams,
     artworkKey,
     art: styleFor(item.artworkKey),
-    weightLabel: weight(item.weightGrams),
+    weightLabel: item.specName || weight(item.weightGrams),
     price: money(item.priceFen),
     amount: money(item.priceFen * item.quantity),
   }
@@ -107,7 +130,7 @@ export function presentBasket(products: Product[], direct?: DirectPurchase) {
     items: raw.map((line) => ({ ...presentLine(line), available: line.available })),
     count: raw.reduce((acc, item) => acc + item.quantity, 0),
     amount: money(summary.amount),
-    weight: weight(summary.grams),
+    weight: raw.length && raw.every((item) => item.weightGrams > 0) ? weight(summary.grams) : '',
     valid: raw.length > 0 && raw.every((item) => quantityAllowed(item.quantity, item.available)),
   }
 }

@@ -6,6 +6,19 @@
 
 发布前提交改动并保持 Git 工作区干净。在本机项目根目录执行 `npm run deploy:test`，从当前 `HEAD` 构建网页和 Go 程序。预发布网页以 Vite 的 `tunnel` 模式构建，由远端 Go 服务提供 `/admin/` 静态资源和同源业务接口。保持隧道连接，在本机运行 `npm run test:management` 验收部署。详见[部署与本机联调指南](../../tools/swagger/README.md)。
 
+## HTTPS 测试站
+
+在本目录将 `CAFE_TEST_DOMAIN` 设为已授权的测试域名，只填小写主机名。用同一个变量生成 HTTPS 源，省略默认端口和尾斜杠。
+
+```sh
+node --test tests/ip-test.mjs
+CAFE_TEST_DOMAIN="${CAFE_TEST_DOMAIN:?请先设置测试域名}" \
+  VITE_API_BASE_URL="https://${CAFE_TEST_DOMAIN}" \
+  npm run build -- --mode preview-https --base /admin/
+```
+
+每份构建仅供一个 HTTPS 源的 `/admin/` 使用。域名和 API 源不匹配时构建失败。通过 HTTP、其他域名或其他端口打开页面时，管理端禁用 API 请求。登录和文件摘要使用浏览器原生 Web Crypto。测试站需在同源 `/media/products/` 下提供与 IP 内测相同的八张 PNG 商品图。
+
 ## 受限 IP 内测
 
 只在隔离的模拟环境中使用独立构建。将 `TEST_IPV4` 设为已获授权的测试服务器 IPv4，在本目录运行以下命令。
@@ -15,7 +28,9 @@ node --test tests/ip-test.mjs
 VITE_API_BASE_URL="http://${TEST_IPV4}" npm run build -- --mode ip-test --base /admin/
 ```
 
-这个构建只接受指定 IP 的同源 HTTP 80 请求。它不会修改服务器监听、网络访问范围或正式构建。限制来源 IP、独立账号、限时和销毁测试数据由测试环境落实。HTTP 无法验证页面或服务器公钥的来源，登录密文也无法保护后续的会话令牌和业务数据。请仅使用独立临时密码和模拟资料。
+这个构建默认只接受指定 IP 的同源 HTTP 80 请求。用临时子域名联调时，单独构建一份网页，同时设置 `CAFE_TEST_DOMAIN` 为完整测试主机名、`VITE_API_BASE_URL` 为对应的 HTTP 源。两者必须精确匹配。构建产物每份只认一个源，IP 版和子域名版应分别部署。构建命令不会修改 DNS、服务器监听、网络访问范围或正式构建。
+
+测试入口需同时校验来源 IP、主机名、请求来源和路径，导出与上传地址应与当前网页同源。独立账号、限时和销毁测试数据由测试环境落实。HTTP 无法验证页面或服务器公钥的来源，登录密文也无法保护后续的会话令牌和业务数据。请仅使用独立临时密码和模拟资料。
 
 ## 本机开发
 
@@ -26,7 +41,7 @@ npm ci
 npm run dev
 ```
 
-浏览器打开 [本机管理端](http://127.0.0.1:5173/)。老板 `admin`、销售 `sales` 与订单管理员 `orders` 分别使用服务端启动时的 `CAFE_ADMIN_PASSWORD`、`CAFE_SALES_PASSWORD`、`CAFE_ORDER_PASSWORD`。登录提交时立即清空密码，令牌仅在内存中使用。刷新后需要重新登录。主动退出会请求撤销服务端会话，网络失败时显示本机退出提示。
+浏览器打开 [本机管理端](http://127.0.0.1:5173/)。老板 `admin`、销售 `sales` 与订单管理员 `orders` 分别使用服务端启动时的 `CAFE_ADMIN_PASSWORD`、`CAFE_SALES_PASSWORD`、`CAFE_ORDER_PASSWORD`。登录提交时立即清空密码，本机 HTTP 联调刷新后需要重新登录。同源 HTTPS 站点的访问令牌只留内存，浏览器用受保护的 Cookie 在 7 天内恢复登录，成功续签后重新计时。主动退出会请求撤销服务端会话，网络失败时显示本机退出提示。
 
 - 默认开发地址为 `http://127.0.0.1:8080`。如需修改，在本目录的 `.env.local` 中设置 `VITE_API_BASE_URL`，只填源站，不带路径。发布构建要求 HTTPS，缺失或无效时禁止请求。前端环境变量不得存放密钥。
 - `npm run build` 依次执行 TypeScript 严格类型检查和构建，产物在 `dist/`。未配置正式服务时请用 `npm run dev` 联调。
@@ -65,3 +80,9 @@ npm run dev
 在 macOS 安装 Chrome、Go、项目根目录的 Playwright 依赖，以及本目录的 npm 依赖。保持本机 5173、18081 端口空闲，执行 `npm run test:ui`。脚本在回环地址启动临时 Go 服务和 Web 前端，每次生成随机凭证并使用隔离内存数据，结束时关闭进程。截图保存在 `.e2e/`，不要随发布包上传。
 
 脚本验证销售与老板的权限差异、客户查重、归属转交、历史订单、发货和窄屏布局。独立的采购人测试代码通过小程序接口创建真实本地订单，检查两个身份都只收到一次提醒，未付款时均无发货入口。采购人测试代码不打入管理端构建产物。
+
+## 团队知识库
+
+在经营管理中打开知识库。老板可新建文件夹和文档，在文档内排版文字、插入表格、图片和链接，点“保存文档”后销售可见。可用空格组合多个关键词，例如“南山 果香”。搜索覆盖全部文件夹，点命中片段查看原文。当前仅在管理网页提供编辑和阅读。
+
+按 [验收清单](../../docs/qa/knowledge-and-sessions/README.md) 复测。独立检查编辑器用 `npm run test:editor`，会话和多标签页用 `npm run test:session`。完整页面回归用 `npm run test:ui`。

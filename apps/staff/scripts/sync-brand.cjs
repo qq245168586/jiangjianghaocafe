@@ -76,7 +76,7 @@ export const INK = '${espresso}';
 export const PANEL = '#FFFFFF';
 `)
 
-for (const mode of ['Debug', 'Release']) {
+for (const mode of ['Debug', 'Test', 'Release']) {
   const file = 'iosApp/Config/Info-' + mode + '.plist'
   write(file, read(file).replace(/(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]+/, '$1' + name))
 }

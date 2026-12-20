@@ -20,6 +20,8 @@ dist/
 .cache/
 .local/
 *.enc
+*.sessions
+.sessions-*
 .cafe-*
 *.pfx
 *.sqlite*

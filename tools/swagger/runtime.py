@@ -73,7 +73,7 @@ def build():
 
 
 @contextmanager
-def backend(binary, port, public_port, persistent=None):
+def backend(binary, port, public_port, persistent=None, *, access_log=None):
     """A distinct signing key, TLS trust root, and login set for each process."""
     channel = SimpleNamespace(
         app_id="mock-test-app",
@@ -123,7 +123,7 @@ def backend(binary, port, public_port, persistent=None):
             )
         trust = ssl.create_default_context(cafile=env["CAFE_TLS_CERT"])
         base = f"https://{LOOPBACK}:{port}"
-        process = subprocess.Popen([str(binary)], env=env)
+        process = subprocess.Popen([str(binary)], env=env, stdout=access_log)
         try:
             with httpx.Client(base_url=base, verify=trust, trust_env=False, timeout=3) as http:
                 for _ in range(100):

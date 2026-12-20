@@ -170,7 +170,8 @@ import androidx.compose.ui.unit.sp
             StatusLabel(order.status)
         }
         val lines = order.items.joinToString(Copy.gap) { line ->
-            line.name + Copy.itemMark + line.quantity + Copy.bags
+            listOfNotNull(line.name, line.specName?.takeIf { it.isNotBlank() }).joinToString(Copy.gap) +
+                Copy.itemMark + line.quantity + Copy.bags
         }
         Text(lines, color = Style.muted, maxLines = 2, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
         HorizontalDivider(color = Style.border)

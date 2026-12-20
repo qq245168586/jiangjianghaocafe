@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
         Caption(Copy.orderSales + Copy.separator + order.salesName)
         HorizontalDivider()
         order.items.forEach { line ->
-            PairLine(line.name + Copy.gap + weight(line.weightGrams.toLong()) + Copy.itemMark + line.quantity + Copy.bags,
+            PairLine(line.name + Copy.gap + line.displaySpec() + Copy.itemMark + line.quantity + Copy.bags,
                 money(line.quantity * line.priceFen))
         }
         HorizontalDivider()

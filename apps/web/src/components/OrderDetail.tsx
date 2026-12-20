@@ -1,3 +1,4 @@
+import { specTitle } from '@staff/catalog'
 import { Truck } from 'lucide-react'
 import { money, type Order, type Parcel, type PayState } from '@client'
 import { zh } from '@staff/zh'
@@ -20,7 +21,7 @@ export function OrderReceipt({ order }: {order:Order}) {
         <div className="row item" key={item.skuId}>
           <div>
             <b>{item.name}</b>
-            <p>{item.weightGrams} {zh.weight} {zh.times} {item.quantity} {zh.bag}</p>
+            <p>{specTitle(item)} {zh.times} {item.quantity} {item.specName ? zh.pieces : zh.bag}</p>
           </div>
           <b>{money(item.priceFen * item.quantity)}</b>
         </div>

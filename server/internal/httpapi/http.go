@@ -67,6 +67,10 @@ func reply(w http.ResponseWriter, result any, err error) {
 		result = struct {
 			Code commerce.Code `json:"code"`
 		}{code}
+	} else if login, ok := result.(sessionResponse); ok {
+		login.writeHeaders(w)
+	} else if logout, ok := result.(revocation); ok && logout.Web {
+		setCookie(w, "", -1)
 	} else if registration, ok := result.(pushRegistration); ok {
 		w.Header().Set(pushTransportHeader, apnsTransport)
 		result = registration.ack
@@ -79,12 +83,16 @@ func reply(w http.ResponseWriter, result any, err error) {
 }
 
 func read[T any](r *http.Request) (T, error) {
+	return readLimited[T](r, maxBody)
+}
+
+func readLimited[T any](r *http.Request, limit int64) (T, error) {
 	var zero T
 	media, _, err := mime.ParseMediaType(r.Header.Get(contentType))
 	if err != nil || media != jsonType {
 		return zero, commerce.InvalidInput
 	}
-	raw, err := io.ReadAll(http.MaxBytesReader(nil, r.Body, maxBody))
+	raw, err := io.ReadAll(http.MaxBytesReader(nil, r.Body, limit))
 	defer clear(raw)
 	var body T
 	if err != nil || !canonicalCommand[T](raw) || json.Unmarshal(raw, &body) != nil {
@@ -150,7 +158,7 @@ func localOnly(next http.Handler, stagingPort string) http.Handler {
 			w.Header().Set("Vary", originHeader)
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Set("Access-Control-Allow-Methods", allowedMethods)
-			w.Header().Set("Access-Control-Allow-Headers", authorizationHeader+","+contentType+","+idempotencyHeader)
+			w.Header().Set("Access-Control-Allow-Headers", authorizationHeader+","+contentType+","+idempotencyHeader+","+sessionMode+","+refreshHeader+","+sessionLabel)
 			if r.Method == http.MethodOptions {
 				w.WriteHeader(http.StatusNoContent)
 				return

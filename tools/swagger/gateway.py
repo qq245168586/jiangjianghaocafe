@@ -17,12 +17,15 @@ from swagger_ui_bundle import swagger_ui_path
 import catalog
 import clients
 import fulfill
+import knowledge
 from auth_envelope import CHALLENGE_PATH, LOGIN, PROTECTED_PATHS, envelope_only, seal_credentials
 from runtime import API, LOOPBACK, ROOT
 
 HERE = Path(__file__).resolve().parent
 FIXTURE = json.loads((HERE / "fixtures.json").read_text())
 ALLOWED_HEADERS = {
+    "x-session-mode", "x-session-id", "x-refresh-token",
+    "user-agent",
     "authorization",
     "content-type",
     "idempotency-key",
@@ -32,7 +35,7 @@ ALLOWED_HEADERS = {
     "wechatpay-signature",
     "wechatpay-signature-type",
 }
-FORWARD = {"content-type", "content-disposition", "x-stock-version", "x-push-transport"}
+FORWARD = {"authorization", "x-session-id", "x-refresh-token", "content-type", "content-disposition", "x-stock-version", "x-push-transport", "x-request-id"}
 ROLE_LOGIN = {"buyer": "mini", "guest": "mini", "admin": "staff", "sales": "staff", "orders": "staff"}
 # Trigger the browser's masked form without entering secrets in the Swagger editor.
 FORM_PLACEHOLDER = "input.in.browser.form.only"
@@ -64,6 +67,7 @@ def schema():
     examples = {
         **catalog.EXAMPLES,
         **clients.EXAMPLES,
+        **knowledge.EXAMPLES,
         **getattr(fulfill, "EXAMPLES", {}),
         **FIXTURE["bodies"],
         "staffLogin": {"envelope": FORM_PLACEHOLDER},
@@ -74,6 +78,7 @@ def schema():
         **getattr(fulfill, "PARAMS", {}),
         **FIXTURE["parameters"],
         **clients.PARAMS,
+        **knowledge.PARAMS,
     }
     for group in spec["paths"].values():
         for op in group.values():
@@ -217,6 +222,8 @@ def application(env):
         if request.scope["query_string"]:
             url += "?" + request.scope["query_string"].decode("ascii")
         limit = 2 * 1024 * 1024 if raw.startswith(b"/mock-storage/") else 65536
+        if request.scope["route"].name in knowledge.ARTICLE_WRITES:
+            limit = knowledge.ARTICLE_REQUEST_BYTES
         data = bytearray()
         async for chunk in request.stream():
             if len(data) + len(chunk) > limit:

@@ -115,6 +115,7 @@ async function check() {
   assert.equal((await admin.messages()).filter(m=>m.orderId===own.id).length,1)
   assert.equal((await sales.messages()).filter(m=>m.orderId===own.id).length,0)
   await management({admin,sales,base,owner,employee,ready,order,created})
+  await knowledge({admin,sales,dispatch,unauthorizedStaff})
   for (const client of [buyer, sales, admin, dispatch]) {
     const receipt = await client.logout()
     assert.equal(receipt.state,'REVOKED')
@@ -130,8 +131,61 @@ async function check() {
   fs.writeFileSync(at('.local/tdd/sdk-results.json'),JSON.stringify([...received].sort()))
   console.log('OK',received.size,'operations · 4 sessions · 8 simultaneous retries · scope, inventory, transfer, notifications and shipping verified')
 }
+async function knowledge({admin,sales,dispatch,unauthorizedStaff}) {
+  const {ErrorCode}=require('../.local/client')
+  const forbidden={code:ErrorCode.Forbidden}
+  const conflict={code:ErrorCode.InvalidStatus}
+  for(const user of [dispatch,unauthorizedStaff]) await assert.rejects(user.knowledge(),forbidden)
+  const folder={name:'Origins',parentId:'',version:0}
+  await assert.rejects(sales.createFolder(folder),forbidden)
+  const created=await admin.createFolder(folder)
+  const edited=await admin.updateFolder(created.id,{...folder,version:created.version,name:'Suppliers'})
+  assert.equal(edited.version,created.version+1)
+  const text=value=>({type:'text',text:value})
+  const content=JSON.stringify([
+    {type:'paragraph',children:[text('云南庄园')]},
+    {type:'table',children:[{type:'row',children:[
+      {type:'cell',children:[text('工厂')]},
+      {type:'cell',children:[text('Lot'),{...text('42'),bold:true}]},
+    ]}]},
+  ])
+  const input={title:'生产资料',folderId:edited.id,content,version:0}
+  await assert.rejects(sales.createArticle(input),forbidden)
+  const doc=await admin.createArticle(input)
+  await assert.rejects(admin.deleteFolder(edited.id,edited.version),conflict)
+  const tree=await sales.knowledge()
+  assert.deepEqual(tree.folders,[edited])
+  assert.equal(tree.articles[0].id,doc.id)
+  assert.equal('content' in tree.articles[0],false)
+  assert.deepEqual(await sales.article(doc.id),doc)
+  const {hits}=await sales.searchKnowledge('云南 lot42')
+  assert.equal(hits.length,1)
+  assert.equal(hits[0].id,doc.id)
+  assert.ok(hits[0].snippet.includes('云南')||hits[0].snippet.includes('Lot42'))
+  const revision={...input,title:'财务资料',content:'[]',version:doc.version}
+  const changed=await admin.updateArticle(doc.id,revision)
+  await assert.rejects(admin.updateArticle(doc.id,revision),conflict)
+  assert.deepEqual((await sales.searchKnowledge('云南')).hits,[])
+  await assert.rejects(sales.deleteArticle(doc.id,changed.version),forbidden)
+  assert.equal((await admin.deleteArticle(doc.id,changed.version)).id,doc.id)
+  await assert.rejects(sales.article(doc.id),{code:ErrorCode.NotFound})
+  assert.equal((await admin.deleteFolder(edited.id,edited.version)).id,edited.id)
+  assert.deepEqual(await sales.knowledge(),{folders:[],articles:[]})
+}
 async function management({admin,sales,base,owner,employee,ready,order,created}) {
   const {ExportKind,UploadKind,Role,ErrorCode}=require('../.local/client')
+  const template={name:'Filters',attributeNames:['Material'],tags:[]}
+  const attributeOptions=[{name:'Material',values:['Paper','Steel'],multiple:true}]
+  const category=await admin.createCategory({...template,attributeOptions})
+  assert.deepEqual(category.attributeOptions,attributeOptions)
+  assert.deepEqual((await sales.categories()).find(row=>row.id===category.id),category)
+  const revised=await admin.updateCategory(category.id,{...template,tags:['Light'],version:category.version})
+  assert.equal(revised.version,category.version+1)
+  assert.deepEqual(revised.attributeOptions,attributeOptions)
+  const cleared=await admin.updateCategory(category.id,{...template,attributeOptions:[],version:revised.version})
+  assert.deepEqual(cleared.attributeOptions,[])
+  await assert.rejects(sales.deleteCategory(category.id),{code:ErrorCode.Forbidden})
+  assert.equal((await admin.deleteCategory(category.id)).id,category.id)
   const {examples}=require('../server/internal/commerce/client_fixtures.json')
   const forbidden={code:ErrorCode.Forbidden}
   const conflict={code:ErrorCode.InvalidStatus}

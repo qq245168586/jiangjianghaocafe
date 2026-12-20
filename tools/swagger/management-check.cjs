@@ -3,12 +3,13 @@ const {chromium}=require('playwright')
 const {execFileSync}=require('node:child_process')
 const {isIPv4}=require('node:net')
 const http=require('node:http')
+const https=require('node:https')
 const path=require('node:path')
 const fs=require('node:fs')
 const assert=require('node:assert/strict')
 const copy=require('../../packages/staff/resources/zh-CN.json')
 const roles=['admin','sales','orders']
-const {base,target,ipLogin}=configuration(process.argv.slice(2))
+const {base,target,ipLogin,secure}=configuration(process.argv.slice(2))
 const originalArt=['sun','gold','mist','pine']
 const productArt=[...originalArt,'kenya','huila','mandheling','harbor']
 const productURL=key=>base+'/media/products/'+key+'.png'
@@ -17,19 +18,24 @@ const deliverySettingsLabel='配送设置'
 function configuration(args){
   if(!args.length)return {base:'http://127.0.0.1:8000',target:path.join(__dirname,'../../.local/launch/web')}
   const [flag,origin]=args
-  assert(args.length===2 && flag==='--ip-test' && origin.startsWith('http://') && isIPv4(origin.slice(7)),
-    'Expected --ip-test http://<IPv4> with no port or path')
+  const secure=flag==='--https-test' && /^https:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(origin)
+  const legacy=flag==='--ip-test' && origin?.startsWith('http://') && isIPv4(origin.slice(7))
+  assert(args.length===2 && (secure || legacy),
+    'Expected --https-test https://<domain> or --ip-test http://<IPv4> with no port or path')
   const folder=path.join(__dirname,'../../.local/experience')
   let login
   try{
     login=JSON.parse(fs.readFileSync(path.join(folder,'accounts.json'),'utf8'))
   }catch{
-    throw new Error('Missing or invalid IP test accounts file')
+    throw new Error('Missing or invalid test accounts file')
   }
   // Check the origin before making any requests. This mode never uses the SSH credentials.
   assert(login?.origin===origin && roles.every(role=>typeof login[role]==='string' && login[role].trim()),
-    'IP test origin or accounts do not match')
-  return {base:origin,target:path.join(folder,'web-check'),ipLogin:login}
+    'Test origin or accounts do not match')
+  const qaRound=process.env.CAFE_QA_ROUND
+  if(qaRound)assert(/^\d{8}\/round-\d{2}$/.test(qaRound),'Invalid QA output directory')
+  const target=qaRound ? path.join(folder,'../qa-'+qaRound,'integration','web') : path.join(folder,secure?'https/qa':'web-check')
+  return {base:origin,target,ipLogin:login,secure}
 }
 
 function credentials(){
@@ -45,7 +51,8 @@ function credentials(){
 // Inspect the reverse proxy directly, without redirects, system proxies or any credentials.
 function ipStatus(resource,method='GET',headers={}){
   return new Promise((resolve,reject)=>{
-    const req=http.request(base+resource,{method,headers,agent:false,signal:AbortSignal.timeout(12500)},res=>{
+    const client=secure?https:http
+    const req=client.request(base+resource,{method,headers,agent:false,signal:AbortSignal.timeout(12500)},res=>{
       res.resume()
       resolve(res.statusCode)
     })
@@ -131,13 +138,13 @@ async function verify(){
   if(ipLogin){
     const status=await ipStatus('/api/v1/staff/sessions','POST',{Origin:'https://foreign.invalid'})
     assert.equal(status,403,'Cross-origin login')
-    console.log('IP test blocked paths and cross-origin login PASS')
+    console.log(secure?'HTTPS':'IP','test blocked paths and cross-origin login PASS')
   }
   const login=credentials()
   fs.mkdirSync(target,{recursive:true,mode:0o700})
   // This disposable test process must exercise HTTP directly. Chrome's automatic
   // upgrade otherwise opens its HTTPS confirmation dialog outside the page.
-  const args=ipLogin?['--no-proxy-server','--disable-features=HttpsFirstBalancedModeAutoEnable,HttpsUpgrades']:[]
+  const args=ipLogin&&!secure?['--no-proxy-server','--disable-features=HttpsFirstBalancedModeAutoEnable,HttpsUpgrades']:[]
   const browser=await chromium.launch({channel:'chrome',args})
   const totals={}
   let allIDs
@@ -186,16 +193,20 @@ async function verify(){
         const handshake=req.method()==='GET' && path==='/api/v1/staff/login-challenge'
         const logout=req.method()==='DELETE' && path==='/api/v1/common/sessions/current'
         const read=req.method()==='GET' && (role!=='orders' || /^\/api\/v1\/staff\/orders(?:\/[^/]+(?:\/(?:payment|parcel))?)?$/.test(path))
-        if(!handshake && !auth && !logout && !read){faults.push('unexpected API');return route.abort()}
+        const renew=secure && req.method()==='POST' && path==='/api/v1/common/sessions/refresh' && !req.postData() &&
+          req.headers()['x-session-mode']==='web' && !req.headers().authorization
+        const search=secure && role!=='orders' && req.method()==='POST' && path==='/api/v1/staff/knowledge/search'
+        if(!handshake && !auth && !logout && !read && !renew && !search){faults.push('unexpected API');return route.abort()}
         return route.continue()
       })
       page.on('pageerror',()=>faults.push('client error'))
       page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(base+'/'))faults.push('external request')})
-      page.on('response',r=>{if(r.status()>=400)faults.push(r.status())})
-      page.on('console',m=>{if(m.type()==='error')faults.push('console error')})
+      page.on('response',r=>{if(r.status()>=400 && !(secure && r.url()===base+'/api/v1/common/sessions/refresh' && r.status()===401))faults.push(r.status())})
+      page.on('console',m=>{if(m.type()==='error' && !(secure && m.location().url===base+'/api/v1/common/sessions/refresh' && m.text().includes('401')))faults.push('console error')})
       const save=label=>page.screenshot({path:path.join(target,role+'-'+label+'.png'),animations:'disabled',fullPage:label==='catalog'})
       const tab=label=>page.locator('nav').getByRole('button',{name:label,exact:true})
       await page.goto(base+'/admin/')
+      if(secure)assert.equal(await page.evaluate(()=>window.isSecureContext && !!crypto.subtle),true)
       if(ipLogin)assert.equal(page.url(),base+'/admin/')
       await page.locator('.login form').waitFor()
       if(owner)await save('login')
@@ -205,16 +216,36 @@ async function verify(){
       await page.locator('form button.primary').click()
       const rows=await (await orders).json()
       assert(Array.isArray(rows) && rows.length)
+      if(secure){
+        const cookie=()=>page.context().cookies().then(jar=>jar.find(c=>c.name==='__Secure-CafeRefresh'))
+        const prior=await cookie()
+        assert(prior?.httpOnly && prior.secure && prior.sameSite==='Strict')
+        assert(Math.abs(prior.expires-Date.now()/1000-7*86400)<180)
+        const renewed=page.waitForResponse(r=>r.url()===base+'/api/v1/common/sessions/refresh')
+        const reloaded=page.waitForResponse(r=>r.url()===base+'/api/v1/staff/orders')
+        await page.reload()
+        const response=await renewed
+        assert.equal(response.status(),200)
+        assert.deepEqual(Object.keys(await response.json()),['user'])
+        assert((await response.headerValue('authorization'))?.startsWith('Bearer '))
+        assert(!await response.headerValue('x-refresh-token'))
+        const current=await cookie()
+        assert(current && current.value!==prior.value)
+        assert.deepEqual((await (await reloaded).json()).map(r=>r.id).sort(),rows.map(r=>r.id).sort())
+      }
       totals[role]=rows.length
       const ids=rows.map(r=>r.id).sort()
       if(owner)allIDs=ids
-      if(role==='sales')assert(rows.every(r=>r.salesId===role))
+      if(role==='sales'){
+        assert(rows.every(r=>r.salesId===role))
+        assert(ids.every(id=>allIDs.includes(id)), 'Sales order outside admin scope')
+      }
       if(role==='orders'){
         assert.deepEqual(ids,allIDs)
         await inspectDispatch(page,rows,save)
       }else{
         await page.locator('.metrics strong').first().waitFor()
-        assert.equal(await page.locator('nav button').count(),owner?7:6)
+        assert.equal(await page.locator('nav button').count(),owner?8:7)
         assert.equal(await tab(copy.staffTeam).count(),owner?1:0)
         await page.locator('.chart-dot').first().waitFor()
         await save('overview')
@@ -234,6 +265,15 @@ async function verify(){
         photos=await inspectCatalog(page)
         assert.equal(await page.getByText(copy.newBean,{exact:true}).count(),owner?1:0)
         await save('catalog')
+        if(secure){
+          await tab(copy.knowledge).click()
+          await page.locator('.kb-library').waitFor()
+          assert.equal(await page.getByRole('button',{name:'新建文档'}).count(),owner?1:0)
+          const done=page.waitForResponse(r=>r.url()===base+'/api/v1/staff/knowledge/search')
+          await page.getByRole('searchbox').fill('工厂')
+          assert.equal((await done).status(),200)
+          await page.locator('.kb-empty,.kb-result').first().waitFor()
+        }
         await tab(copy.reports).click()
         await page.locator('.reports tbody tr').first().waitFor()
         if(!owner)assert.equal(await page.locator('.reports tbody tr').count(),1)
@@ -255,8 +295,18 @@ async function verify(){
         await save('messages')
       }
       assert.equal(await page.getByText(deliverySettingsLabel,{exact:true}).count(),0)
+      const signOut=page.waitForResponse(r=>r.url()===base+'/api/v1/common/sessions/current')
       await page.locator('.profile button').click()
       await page.locator('.login form').waitFor()
+      assert.equal((await signOut).status(),200)
+      if(secure){
+        await (await signOut).finished()
+        const noSession=page.waitForResponse(r=>r.url()===base+'/api/v1/common/sessions/refresh')
+        await page.reload()
+        assert.equal((await noSession).status(),401)
+        await page.locator('.login form').waitFor()
+        assert(!(await page.context().cookies()).some(c=>c.name==='__Secure-CafeRefresh'))
+      }
       assert.deepEqual(faults,[])
       console.log(role,'PASS orders:',totals[role],'product images:',photos)
       await page.close()
@@ -264,4 +314,4 @@ async function verify(){
     assert(totals.admin>totals.sales)
   }finally{await browser.close()}
 }
-verify().catch(e=>{console.error(e.name, e.message.split('\n')[0].slice(0,125));process.exitCode=1})
+verify().catch(e=>{console.error(e.stack?.split('\n').find(line=>line.includes('management-check.cjs:'))?.trim(), e.name, e.message.split('\n')[0].slice(0,125));process.exitCode=1})

@@ -4,7 +4,8 @@ import type {
   Revocation, Session, Transport, User,
 } from './models'
 import type {
-  Bean, BeanDetail, Export, FileLink, InventoryChange, Invitation, InviteLink,
+  Folder, FolderInput, Article, ArticleInput, KnowledgeIndex, KnowledgeHit,
+  Bean, BeanDetail, CategoryInput, ProductCategory, Export, FileLink, InventoryChange, Invitation, InviteLink,
   LicenseData, Movement, Parcel, PayState, Publish, Receipt, Report, ReportQuery,
   Settings, Spec, StaffInvite, StockLedger, Upload, UploadTicket,
 } from './management'
@@ -16,7 +17,9 @@ export * from './locale'
 const version = '/api/v1'
 const staff = version + '/staff'
 const mini = version + '/mini'
+const knowledge = staff + '/knowledge'
 const paths = {
+  knowledge, folders: knowledge + '/folders', articles: knowledge + '/articles', searchKnowledge: knowledge + '/search',
   logout: version + '/common/sessions/current',
   loginChallenge: staff + '/login-challenge',
   staffLogin: staff + '/sessions',
@@ -29,6 +32,7 @@ const paths = {
   messages: staff + '/messages',
   sales: staff + '/sales',
   catalog: staff + '/catalog',
+  categories: staff + '/categories',
   sku: staff + '/skus',
   reports: staff + '/reports/sales',
   employees: staff + '/employees',
@@ -142,6 +146,15 @@ export function createStaffClient(transport: Transport) {
 
   return {
     setToken, logout,
+    knowledge: () => request<KnowledgeIndex>(paths.knowledge),
+    article: (id: string) => request<Article>(resource(paths.articles, id)),
+    searchKnowledge: (query: string) => request<{hits: KnowledgeHit[]}>(paths.searchKnowledge, http.create, {query}),
+    createFolder: (input: FolderInput) => request<Folder>(paths.folders, http.create, input),
+    updateFolder: (id: string, input: FolderInput) => request<Folder>(resource(paths.folders, id), http.replace, input),
+    deleteFolder: (id: string, version: number) => request<{id:string}>(resource(paths.folders, id) + '/delete', http.create, {version}),
+    createArticle: (input: ArticleInput) => request<Article>(paths.articles, http.create, input),
+    updateArticle: (id: string, input: ArticleInput) => request<Article>(resource(paths.articles, id), http.replace, input),
+    deleteArticle: (id: string, version: number) => request<{id:string}>(resource(paths.articles, id) + '/delete', http.create, {version}),
     staffLogin: (account: string, password: string) => login(paths.staffLogin, { account, password }),
     staffOrders: () => request<Order[]>(paths.staffOrders),
     staffOrder: (id: string) => request<Order>(resource(paths.staffOrders, id)),
@@ -161,6 +174,11 @@ export function createStaffClient(transport: Transport) {
     readFile: (id: string) => request<FileLink>(resource(paths.files, id) + '/link'),
     ocr: (id: string) => request<LicenseData>(resource(paths.files, id) + '/ocr', http.create),
     catalog: () => request<BeanDetail[]>(paths.catalog),
+    categories: () => request<ProductCategory[]>(paths.categories),
+    createCategory: (input: CategoryInput) => request<ProductCategory>(paths.categories, http.create, input),
+    updateCategory: (id: string, input: CategoryInput) =>
+      request<ProductCategory>(resource(paths.categories, id), http.replace, input),
+    deleteCategory: (id: string) => request<Receipt>(resource(paths.categories, id), http.remove),
     createBean: (input: Bean) => request<BeanDetail>(paths.catalog, http.create, input),
     updateBean: (id: string, input: Bean) => request<BeanDetail>(resource(paths.catalog, id), http.replace, input),
     publish: (id: string, input: Publish) =>

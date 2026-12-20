@@ -75,18 +75,25 @@ type Transfer struct {
 	Version int    `json:"version"`
 }
 type Product struct {
-	Category    string `json:"category,omitempty"`
-	Process     string `json:"process,omitempty"`
-	ArtworkKey  string `json:"artworkKey,omitempty"`
-	Featured    bool   `json:"featured,omitempty"`
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Origin      string `json:"origin"`
-	Roast       string `json:"roast"`
-	Flavor      string `json:"flavor"`
-	WeightGrams int    `json:"weightGrams"`
-	PriceFen    int64  `json:"priceFen"`
-	Available   int    `json:"available"`
+	ProductID   string             `json:"productId,omitempty"`
+	CategoryID  string             `json:"categoryId,omitempty"`
+	Description string             `json:"description,omitempty"`
+	Attributes  []ProductAttribute `json:"attributes,omitempty"`
+	Tags        []string           `json:"tags,omitempty"`
+	SpecName    string             `json:"specName,omitempty"`
+	Unlimited   bool               `json:"unlimited,omitempty"`
+	Category    string             `json:"category,omitempty"`
+	Process     string             `json:"process,omitempty"`
+	ArtworkKey  string             `json:"artworkKey,omitempty"`
+	Featured    bool               `json:"featured,omitempty"`
+	ID          string             `json:"id"`
+	Name        string             `json:"name"`
+	Origin      string             `json:"origin"`
+	Roast       string             `json:"roast"`
+	Flavor      string             `json:"flavor"`
+	WeightGrams int                `json:"weightGrams"`
+	PriceFen    int64              `json:"priceFen"`
+	Available   int                `json:"available"`
 	// Only the owner's catalog carries edit metadata. Omitted threshold means zero.
 	Threshold   int    `json:"threshold,omitempty"`
 	SpecVersion int    `json:"specVersion,omitempty"`
@@ -102,6 +109,7 @@ type LineRequest struct {
 	ExpectedPriceFen int64  `json:"expectedPriceFen"`
 }
 type Line struct {
+	SpecName    string `json:"specName,omitempty"`
 	ArtworkKey  string `json:"artworkKey,omitempty"`
 	SKUID       string `json:"skuId"`
 	Name        string `json:"name"`

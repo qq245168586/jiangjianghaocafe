@@ -1,11 +1,30 @@
-import { Role, type OrderStatus, type Product } from './models'
+import { Role, type OrderStatus, type Product, type ProductMetadata } from './models'
 
 export interface Receipt {
   id: string
   state: string
   version: number
 }
-export interface Bean {
+export interface CategoryAttributeOptions {
+  name: string
+  values: string[]
+  multiple?: boolean
+}
+export interface CategoryInput {
+  name: string
+  description?: string
+  attributeNames: string[]
+  /** Omitting groups preserves matching suggestions on update. An empty array clears them. */
+  attributeOptions?: CategoryAttributeOptions[]
+  tags: string[]
+  version?: number
+}
+export interface ProductCategory extends CategoryInput {
+  id: string
+  version: number
+}
+export interface Bean extends ProductMetadata {
+  initialSpec?: Spec
   name: string
   origin: string
   category: string
@@ -26,6 +45,9 @@ export interface Publish {
   version: number
 }
 export interface Spec {
+  specName?: string
+  stock?: number
+  previousStock?: number
   code: string
   weightGrams: number
   priceFen: number
@@ -130,3 +152,11 @@ export interface Parcel {
   trackingNo: string
   history: TrackingEvent[]
 }
+
+export interface FolderInput { name: string; parentId: string; version: number }
+export interface Folder extends FolderInput { id: string }
+export interface ArticleInput { title: string; folderId: string; version: number; content: string }
+export interface ArticleSummary extends Omit<ArticleInput, 'content'> { id: string; updatedAt: string; updatedBy: string }
+export interface Article extends ArticleSummary { content: string }
+export interface KnowledgeIndex { folders: Folder[]; articles: ArticleSummary[] }
+export interface KnowledgeHit extends ArticleSummary { snippet: string }

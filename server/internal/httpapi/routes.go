@@ -53,7 +53,7 @@ func (a *api) route(pattern string, check audience, fn action) {
 	a.mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
 		var actor commerce.User
 		if check != nil {
-			user, err := a.auth.authenticate(r.Header.Get(authorizationHeader), check)
+			user, err := a.auth.authenticate(r, check)
 			if err != nil {
 				reply(w, nil, err)
 				return
@@ -104,18 +104,22 @@ func newAPI(service *commerce.Service, c Credentials) (*api, error) {
 		}{healthOK}, nil
 	})
 	a.route(get+loginChallengePath, nil, gate.issue)
-	a.route(post+staff+sessionsPath, nil, withCredential(gate, loginPurpose, func(b staffLogin) (any, error) {
-		return a.login(b.Account, b.Password, staffOnly)
+	a.route(post+staff+sessionsPath, nil, withCredential(gate, loginPurpose, func(r *http.Request, b staffLogin) (any, error) {
+		return a.login(r, b.Account, b.Password, staffOnly)
 	}))
-	a.route(post+mini+sessionsPath, nil, withBody(func(_ commerce.User, _ *http.Request, b miniLogin) (any, error) {
-		return a.login(a.auth.buyerID(b.Code), b.Code, buyerOnly)
+	a.route(post+mini+sessionsPath, nil, withBody(func(_ commerce.User, r *http.Request, b miniLogin) (any, error) {
+		return a.login(r, a.auth.buyerID(b.Code), b.Code, buyerOnly)
 	}))
 	a.route(remove+logoutPath, nil, func(_ commerce.User, r *http.Request) (any, error) {
-		return a.auth.revoke(r.Header.Get(authorizationHeader))
+		return a.auth.revoke(r)
 	})
-	auth.service = service
+	if err := auth.restore(service); err != nil {
+		return nil, err
+	}
+	a.route(post+refreshPath, nil, auth.refresh)
 	a.registerTeam()
 	a.registerCatalog()
+	a.registerKnowledge()
 	a.registerClients()
 	a.registerFulfillment()
 	a.registerMini()

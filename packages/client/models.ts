@@ -43,7 +43,18 @@ export interface CreateCustomer {
   address: string
   salesId?: string
 }
-export interface Product {
+export interface ProductAttribute {
+  name: string
+  value: string
+}
+export interface ProductMetadata {
+  categoryId?: string
+  description?: string
+  attributes?: ProductAttribute[]
+  tags?: string[]
+}
+export interface Product extends ProductMetadata {
+  productId?: string
   id: string
   name: string
   origin: string
@@ -56,12 +67,18 @@ export interface Product {
   weightGrams: number
   priceFen: number
   available: number
+  unlimited?: boolean
+  specName?: string
+  specCode?: string
+  specVersion?: number
+  threshold?: number
 }
 export interface PlaceOrder {
   customerVersion: number
   items: { skuId: string; quantity: number; expectedPriceFen: number }[]
 }
 export interface OrderLine {
+  specName?: string
   artworkKey?: string
   skuId: string
   name: string

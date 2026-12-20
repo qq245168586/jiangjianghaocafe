@@ -1,0 +1,20 @@
+{
+  "passed": {
+    "web": 12,
+    "mini": 7,
+    "ios": 7,
+    "database": 5
+  },
+  "total": 31,
+  "sha256": {
+    "README.md": "e4e4edd250fc2ff7286bd1b4c07d4d86e89f287c1b81b6f0733649a760ffb6c5",
+    "database-cases.md": "308a87d9c38d91b9179493611ad15900071f531c642152dd73a4d52ba297d5e0",
+    "ios-cases.md": "5d51293a5817f90b8d5e6ddca03e1baa299ac46d3585e28a3a35d3d64c79612f",
+    "mini-cases.md": "d96a6bbca99285ea0ddc0bb151a752a1d106cf01fb33e857e01e59baf62a8534",
+    "round-01/database.md": "f58c8fdbcb48c08037e1beda8d72adab988c43bad6fd7a8f8c128ec689c777cf",
+    "round-01/ios.md": "ef6b0bec93ab06c417a8ec8dbd1a93453e576e195cf2c28413e28db343bb785d",
+    "round-01/mini.md": "f322d46f76a6ad95e3c819d9ea8c44ec5f38df155358ee5b0a72a8054eeb6081",
+    "round-01/web.md": "524b21e6db65edf3fd5d56e1449a7640ff3604c54fb58ca9150b890a8bc13556",
+    "web-cases.md": "80abad3d35dfab32c04ec3e33152f27d661ff3be1be376760a5255a959dc8af5"
+  }
+}

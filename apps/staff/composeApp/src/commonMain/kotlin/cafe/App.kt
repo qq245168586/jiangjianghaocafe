@@ -45,17 +45,22 @@ internal object A11y {
 }
 
 @Composable fun App() {
+    StaffSession(API_ORIGIN)
+}
+
+@Composable internal fun StaffSession(origin: String) {
     val scope = rememberCoroutineScope()
     val transport = remember { newTransport() }
-    val state = remember { WorkspaceController(StaffApi(API_ORIGIN, transport), scope) }
+    val state = remember(origin, transport) { WorkspaceController(StaffApi(origin, transport), scope, origin) }
     DisposableEffect(transport) { onDispose { transport.close() } }
-    LaunchedEffect(state.user?.id) {
+    LaunchedEffect(state) { state.restore() }
+    LaunchedEffect(state, state.user?.id) {
         while (state.user != null) {
             delay(PollMs)
             state.poll()
         }
     }
-    ManagementScreen(state, API_ORIGIN.isNotEmpty())
+    ManagementScreen(state, origin.isNotEmpty())
 }
 
 @Composable internal fun ManagementScreen(state: WorkspaceController, configured: Boolean) {
@@ -63,7 +68,8 @@ internal object A11y {
         Surface(Modifier.fillMaxSize(), color = Style.canvas) {
             Box(Modifier.safeDrawingPadding().imePadding(), contentAlignment = Alignment.TopCenter) {
                 val user = state.user
-                if (user == null) SignIn(state, configured) else key(user.id, user.role) {
+                if (state.restoring) CircularProgressIndicator()
+                else if (user == null) SignIn(state, configured) else key(user.id, user.role) {
                     if (user.ordersOnly) DispatchBoard(state, user) else OrderAlerts(state) {
                         CompositionLocalProvider(LocalCatalogApi provides state.management) { Dashboard(state, user) }
                     }
@@ -73,17 +79,28 @@ internal object A11y {
     }
 }
 
+internal interface LoginInputHost {
+    @Composable fun Fields(origin: String, busy: Boolean, clear: Boolean,
+        changed: (String, String, Boolean) -> Unit, submit: () -> Unit)
+    fun save(origin: String, account: String, password: String)
+}
+
+// Installed by the iOS host. Only the visible login form owns a draft.
+internal var loginInputHost: LoginInputHost? = null
+
 @Composable private fun SignIn(state: WorkspaceController, configured: Boolean) {
     var account by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var reveal by remember { mutableStateOf(false) }
+    var rememberLogin by remember { mutableStateOf(false) }
+    val fields = loginInputHost
     val focus = LocalFocusManager.current
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val enabled = !state.busy && account.isNotBlank() && password.isNotBlank() && configured
     val signIn = {
         if (enabled) {
             focus.clearFocus()
-            state.login(account, password)
+            state.login(account, password, if (rememberLogin && fields != null) fields::save else null)
             password = ""
             reveal = false
         }
@@ -111,21 +128,29 @@ internal object A11y {
         Spacer(Modifier.height(if (typing) 14.dp else 36.dp))
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(Copy.welcome, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            OutlinedTextField(account, { account = it }, Modifier.testTag(A11y.Account).fillMaxWidth(), singleLine = true,
-                enabled = !state.busy, leadingIcon = { Symbol(Glyph.UserRound, Style.muted) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false, imeAction = ImeAction.Next),
-                keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Next) }),
-                label = { Text(Copy.account) }, shape = Style.control)
-            OutlinedTextField(password, { password = it }, Modifier.testTag(A11y.Password).fillMaxWidth(), singleLine = true,
-                enabled = !state.busy, leadingIcon = { Symbol(Glyph.LockKeyhole, Style.muted) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { signIn() }),
-                visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = {
-                    IconButton(onClick = { reveal = !reveal }, modifier = Modifier.semantics {
-                        contentDescription = if (reveal) Copy.hidePassword else Copy.showPassword
-                    }) { Symbol(if (reveal) Glyph.EyeOff else Glyph.Eye, Style.muted) }
-                }, label = { Text(Copy.password) }, shape = Style.control)
+            if (fields != null) {
+                fields.Fields(state.origin, state.busy, password.isEmpty(), { name, secret, save ->
+                    account = name
+                    password = secret
+                    rememberLogin = save
+                }, signIn)
+            } else {
+                OutlinedTextField(account, { account = it }, Modifier.testTag(A11y.Account).fillMaxWidth(), singleLine = true,
+                    enabled = !state.busy, leadingIcon = { Symbol(Glyph.UserRound, Style.muted) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false, imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Next) }),
+                    label = { Text(Copy.account) }, shape = Style.control)
+                OutlinedTextField(password, { password = it }, Modifier.testTag(A11y.Password).fillMaxWidth(), singleLine = true,
+                    enabled = !state.busy, leadingIcon = { Symbol(Glyph.LockKeyhole, Style.muted) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { signIn() }),
+                    visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(onClick = { reveal = !reveal }, modifier = Modifier.semantics {
+                            contentDescription = if (reveal) Copy.hidePassword else Copy.showPassword
+                        }) { Symbol(if (reveal) Glyph.EyeOff else Glyph.Eye, Style.muted) }
+                    }, label = { Text(Copy.password) }, shape = Style.control)
+            }
             if (!configured) Caption(Copy.unconfigured)
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Spacer(Modifier.height(2.dp))
@@ -158,6 +183,20 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
     var ranking by remember { mutableStateOf(false) }
     var team by remember { mutableStateOf(false) }
     val api = state.management
+    var categoryId by remember { mutableStateOf<String?>(null) }
+    val category = state.categories.firstOrNull { it.id == categoryId }
+    val facets = remember(category, state.data.catalog) {
+        category?.let { CategoryFilters(it, state.data.catalog) }
+    }
+    var selected by remember(categoryId) { mutableStateOf<AttributeSelection>(emptyMap()) }
+    var expanded by remember(categoryId) { mutableStateOf(true) }
+    val active = remember(facets, selected) { facets?.available(selected).orEmpty() }
+    LaunchedEffect(section, api, state.refreshId) {
+        if (section == Section.Catalog && api != null) state.fetchCategories()
+    }
+    LaunchedEffect(state.categories) {
+        if (state.categories.none { it.id == categoryId }) categoryId = null
+    }
     LaunchedEffect(detail?.id) {
         if (detail != null) {
             ranking = false
@@ -255,7 +294,7 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
                                 if (section == Section.Customers) Button(onClick = { state.registering = true },
                                     shape = Style.control, enabled = !state.busy) { Text(Copy.register) }
                                 if (section == Section.Catalog && user.role == Role.ADMIN)
-                                    NewBeanAction(state) { beanId = it; query = "" }
+                                    NewBeanAction(state) { beanId = it; query = ""; categoryId = null }
                                 if (section == Section.Messages) FilterChip(unread, {
                                     unread = !unread
                                     listState.requestScrollToItem(0)
@@ -320,8 +359,17 @@ private val menu = linkedMapOf(Section.Overview to Glyph.LayoutGrid, Section.Ord
                             }
                             Section.Catalog -> {
                                 item { Lookup(Copy.productQuery, query, ::search) }
-                                val rows = state.data.catalog.filter {
-                                    matches(query, it.bean.name, it.bean.origin, it.bean.flavor, it.bean.category, it.bean.roast)
+                                item { CategoryFilter(state, categoryId) {
+                                    categoryId = it
+                                    listState.requestScrollToItem(0)
+                                } }
+                                if (facets != null && facets.groups.isNotEmpty()) item {
+                                    CatalogFilterControls(facets.groups, active, expanded, { expanded = !expanded }) {
+                                        selected = it
+                                    }
+                                }
+                                val rows = state.data.catalog.filter { row ->
+                                    (facets?.accepts(row.id, active) ?: (categoryId == null)) && row.matchesCatalog(query)
                                 }
                                 if (rows.isEmpty()) item { Caption(Copy.empty) }
                                 items(rows, key = { it.id }) { row -> BeanRow(row) { beanId = row.id } }

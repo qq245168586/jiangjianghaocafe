@@ -2,6 +2,27 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CafeDebugEnvironments</key>
+	<dict>
+		<key>title</key>
+		<string>选择服务环境</string>
+		<key>hint</key>
+		<string>选择后进入登录页。重新启动 App 可切换环境。</string>
+		<key>testName</key>
+		<string>测试环境</string>
+		<key>testOrigin</key>
+		<string>https://$(CAFE_TEST_DOMAIN)</string>
+		<key>developmentName</key>
+		<string>开发环境</string>
+		<key>developmentOrigin</key>
+		<string>$(CAFE_API_BASE_URL)</string>
+		<key>productionName</key>
+		<string>正式环境</string>
+		<key>productionOrigin</key>
+		<string>$(CAFE_PRODUCTION_ORIGIN)</string>
+		<key>unavailable</key>
+		<string>尚未启用</string>
+	</dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -22,6 +43,8 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>验证身份后，填入你在这台 iPhone 上保存的员工账号和密码。</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>

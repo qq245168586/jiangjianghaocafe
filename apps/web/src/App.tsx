@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { bindActions, project, View } from './views'
 import { CustomerDetail } from './components/CustomerDetail'
 import { CustomerForm } from './components/CustomerForm'
@@ -10,7 +10,7 @@ import { Catalogue } from './components/Catalogue'
 import { Reports, Team } from './components/Management'
 import { Input } from '@staff/fields'
 import {
-  ChartNoAxesCombined, Coffee, Users, CalendarDays, LayoutDashboard, ClipboardList, Building2, Bell, LogOut, RefreshCw, Plus,
+  BookOpenText, ChartNoAxesCombined, Coffee, Users, CalendarDays, LayoutDashboard, ClipboardList, Building2, Bell, LogOut, RefreshCw, Plus,
 } from 'lucide-react'
 import { zh } from '@staff/zh'
 import { Panel, Tab, useWorkspace } from '@staff/workspace'
@@ -22,6 +22,8 @@ import { Dashboard } from './components/Dashboard'
 import { Directory, Inbox } from './components/Directories'
 import { DetailDrawer } from './components/DetailDrawer'
 import { SalesPicker } from './components/SalesPicker'
+
+const Knowledge = lazy(() => import('./components/Knowledge').then(m => ({default:m.Knowledge})))
 
 type Model = ReturnType<typeof bindActions>
 const panels = {
@@ -39,6 +41,7 @@ const destinations = {
 
 const tools = {
   [Tool.Catalog]: { icon: Coffee, owner:false, content: (vm:Model) => <Catalogue admin={vm.admin} /> },
+  [Tool.Knowledge]: { icon: BookOpenText, owner:false, content: (vm:Model) => <Suspense fallback={<p role="status">{zh.loading}</p>}><Knowledge admin={vm.admin} /></Suspense> },
   [Tool.Reports]: { icon: ChartNoAxesCombined, owner:false, content: (vm:Model) => <Reports admin={vm.admin} /> },
   [Tool.Team]: { icon: Users, owner:true, content: (vm:Model) => <Team customers={vm.customers} sales={vm.sales} onOwner={vm.selectOwner} /> },
 }

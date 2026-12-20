@@ -14,7 +14,11 @@ private data class StockAttempt(val id: String, val change: InventoryChange, val
     override fun toString() = Copy.masked
 }
 
-internal class WorkspaceController(private val api: StaffRepository, private val scope: CoroutineScope) {
+internal class WorkspaceController(
+    private val api: StaffRepository,
+    private val scope: CoroutineScope,
+    val origin: String = "",
+) {
     val management: ManagementApi? get() = api.management
     var loaded by mutableStateOf(false)
         private set
@@ -22,6 +26,32 @@ internal class WorkspaceController(private val api: StaffRepository, private val
         private set
     var data by mutableStateOf(Workspace())
         private set
+    var categories by mutableStateOf(listOf(defaultCategory()))
+        private set
+    var categoryError by mutableStateOf<String?>(null)
+        private set
+    private var categoryRequest = 0
+    private fun defaultCategory() = ProductCategory(CoffeeCategory, Copy.defaultCategory, 0)
+
+    suspend fun fetchCategories() {
+        val client = management ?: return
+        val current = ++categoryRequest
+        try {
+            val result = client.categories()
+            currentCoroutineContext().ensureActive()
+            if (current != categoryRequest || management !== client) return
+            categories = result.ifEmpty { listOf(defaultCategory()) }
+            categoryError = null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: ApiException) {
+            if (current == categoryRequest && management === client) {
+                if (e.code == Errors.Auth) signOut() else categoryError = e.label()
+            }
+        } catch (_: Exception) {
+            if (current == categoryRequest && management === client) categoryError = Copy.problem
+        }
+    }
     var owner by mutableStateOf<String?>(null)
     private var editing by mutableStateOf(false)
     var registering: Boolean
@@ -47,6 +77,8 @@ internal class WorkspaceController(private val api: StaffRepository, private val
         private set
     var busy by mutableStateOf(false)
         private set
+    var restoring by mutableStateOf(false)
+        private set
     private var generation = 0
     private var running: Job? = null
 
@@ -71,11 +103,15 @@ internal class WorkspaceController(private val api: StaffRepository, private val
         running?.cancel()
         running = null
         busy = false
+        restoring = false
         loaded = false
         NotificationBridge.clear()
         api.signOut()
         user = null
         data = Workspace()
+        categoryRequest++
+        categories = listOf(defaultCategory())
+        categoryError = null
         owner = null
         section = Section.Overview
         close()
@@ -97,8 +133,10 @@ internal class WorkspaceController(private val api: StaffRepository, private val
             } catch (e: CancellationException) {
                 throw e
             } catch (e: ApiException) {
+                currentCoroutineContext().ensureActive()
                 fail(e)
             } catch (_: Exception) {
+                currentCoroutineContext().ensureActive()
                 error = Copy.problem
             } finally {
                 if (coroutineContext[Job]?.isCancelled != true) busy = false
@@ -112,6 +150,9 @@ internal class WorkspaceController(private val api: StaffRepository, private val
         if (current == generation) {
             data = if (user?.ordersOnly == true) Workspace(orders = result.orders)
                 else result.copy(customers = result.customers.map(Customer::maskPhone))
+            if (stock != null && data.catalog.none { row -> row.skus.any { it.id == stock?.skuId && !it.unlimited } }) {
+                closeStock()
+            }
             loaded = true
             profile = data.customers.find { it.id == profile?.id }
             val before = detail
@@ -123,12 +164,31 @@ internal class WorkspaceController(private val api: StaffRepository, private val
         }
     }
 
-    fun login(account: String, password: String) {
+    fun restore() {
+        if (user != null || busy || !origin.startsWith("https:")) return
+        restoring = true
+        execute {
+            try {
+                val actor = api.restore() ?: return@execute
+                currentCoroutineContext().ensureActive()
+                user = actor
+                load()
+            } finally {
+                restoring = false
+            }
+        }
+    }
+
+    fun login(account: String, password: String, onAuthenticated: ((String, String, String) -> Unit)? = null) {
         if (user != null || account.isBlank() || password.isBlank()) return
         execute {
-            val accountUser = api.login(account.trim(), password)
+            val name = account.trim()
+            val accountUser = api.login(name, password)
             currentCoroutineContext().ensureActive()
             user = accountUser
+            if (origin.startsWith("https:") && ALLOWED_ORIGIN.matches(origin)) {
+                onAuthenticated?.invoke(origin, name, password)
+            }
             load()
         }
     }
@@ -227,7 +287,7 @@ internal class WorkspaceController(private val api: StaffRepository, private val
     private fun hasSku(sku: Product) = data.catalog.any { entry -> sku in entry.skus }
 
     fun openStock(sku: Product) {
-        if (user?.role != Role.ADMIN || !hasSku(sku)) return
+        if (user?.role != Role.ADMIN || sku.unlimited || !hasSku(sku)) return
         execute {
             closeStock()
             val ticket = stockEpoch
@@ -239,7 +299,7 @@ internal class WorkspaceController(private val api: StaffRepository, private val
 
     @OptIn(ExperimentalUuidApi::class)
     fun adjustStock(sku: Product, delta: Int, reason: String, batch: String? = null, roastDate: String? = null) {
-        if (user?.role != Role.ADMIN || busy) return
+        if (user?.role != Role.ADMIN || busy || sku.unlimited) return
         val snapshot = stock?.takeIf { it.skuId == sku.id } ?: return
         if (!hasSku(sku)) {
             error = Copy.changed

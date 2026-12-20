@@ -91,8 +91,10 @@ internal fun matches(query: String, vararg values: String): Boolean {
         CatalogArt(row.bean.mainImage)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(row.bean.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            Text(listOfNotNull(sku?.let { weight(it.weightGrams.toLong()) }, row.bean.roast).joinToString(Copy.gap),
+            Text(listOfNotNull(sku?.displaySpec(), row.bean.roast.takeIf(String::isNotBlank),
+                if (row.skus.size > 1) row.skus.size.toString() + Copy.specCount else null).joinToString(Copy.gap),
                 fontSize = 13.sp, color = Style.muted)
+            if (row.bean.tags.isNotEmpty()) Caption(row.bean.tags.joinToString(Copy.gap))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(sku?.let { compactMoney(it.priceFen) } ?: Copy.none, Modifier.weight(1f),
                     fontWeight = FontWeight.SemiBold)
@@ -117,9 +119,15 @@ internal fun matches(query: String, vararg values: String): Boolean {
                 CatalogArt(row.bean.mainImage)
                 Column(Modifier.weight(1f)) {
                     Text(row.bean.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                    Caption(listOf(row.bean.origin, row.bean.category, row.bean.roast).joinToString(Copy.gap))
-                    Caption(row.bean.flavor)
+                    Caption(listOf(row.bean.origin, row.bean.category, row.bean.roast)
+                        .filter(String::isNotBlank).joinToString(Copy.gap))
+                    if (row.bean.flavor.isNotBlank()) Caption(row.bean.flavor)
                 }
+            }
+            if (row.bean.description.isNotBlank()) Text(row.bean.description)
+            if (row.bean.tags.isNotEmpty()) Caption(row.bean.tags.joinToString(Copy.gap))
+            row.bean.attributes.forEach { field ->
+                Text(field.name + Copy.separator + field.value)
             }
             if (canEdit) Row(horizontalArrangement = Arrangement.spacedBy(Style.gap)) {
                 OutlinedButton({ editingBean = row }, Modifier.weight(1f), enabled = enabled, shape = Style.control) {
@@ -140,15 +148,17 @@ internal fun matches(query: String, vararg values: String): Boolean {
         row.skus.forEach { item ->
             key(item.id) {
                 Panel {
-                    PairLine(weight(item.weightGrams.toLong()), money(item.priceFen))
+                    PairLine(item.displaySpec(), money(item.priceFen))
+                    if (!item.specName.isNullOrBlank() && item.weightGrams > 0 &&
+                        item.specName != weight(item.weightGrams.toLong())) Caption(weight(item.weightGrams.toLong()))
                     if (canEdit && item.specVersion > 0) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(item.specCode ?: item.id, Modifier.weight(1f), color = Style.muted)
                             TextButton({ editingSpec = item }, enabled = enabled) { Text(Copy.editSpec) }
                         }
                     }
-                    PairLine(Copy.stock, item.available.toString() + Copy.bags, Brand.caramel)
-                    if (manager) {
+                    if (!item.unlimited) PairLine(Copy.stock, item.available.toString() + Copy.bags, Brand.caramel)
+                    if (manager && !item.unlimited) {
                         val ledger = state.stock?.takeIf { it.skuId == item.id }
                         if (ledger != null) StockEditor(state, item, ledger)
                         else Button({ state.openStock(item) }, Modifier.fillMaxWidth(),
@@ -168,6 +178,10 @@ internal fun matches(query: String, vararg values: String): Boolean {
 }
 
 private val stockLabels = mapOf(
+    "SET_STOCK" to Copy.stockSet,
+    "RETURN_INSPECTED" to Copy.stockReturned,
+    "UNSHIPPED_REFUND" to Copy.stockRefund,
+    "OVERFLOW_PENDING_COUNT" to Copy.stockPendingCount,
     "RESERVE" to Copy.stockReserved, "EXPIRE" to Copy.stockReleased,
     "cancelOrder" to Copy.stockReleased, "RESTOCK" to Copy.stockReturned,
 )
